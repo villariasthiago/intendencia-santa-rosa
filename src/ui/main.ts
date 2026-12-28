@@ -1,5 +1,5 @@
-import { config } from "../core/config";
 import { crearMapa, type Eleccion } from "./mapa";
+import { iniciarPartida } from "./partida";
 import "./estilos.css";
 
 const panel = document.querySelector<HTMLElement>("#panel")!;
@@ -9,8 +9,7 @@ panel.innerHTML = `
     <option value="">Elegí un barrio</option>
   </select>
   <p id="eleccion" aria-live="polite">Tocá un barrio en el mapa.</p>
-  <p>Vas a gobernar la ciudad durante ${config.mesesDeMandato} meses.</p>
-  <button type="button" disabled>Empezar (pronto)</button>
+  <div id="juego"></div>
 `;
 
 const selector = panel.querySelector<HTMLSelectElement>("#barrio")!;
@@ -29,6 +28,10 @@ try {
   selector.append(...mapa.barrios.map((nombre) => new Option(nombre, nombre)));
   selector.disabled = false;
   selector.addEventListener("change", () => mapa.elegirBarrio(selector.value));
+  iniciarPartida(panel.querySelector<HTMLElement>("#juego")!, mapa.barrios, (barrio) => {
+    mapa.elegirBarrio(barrio);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
 } catch (error) {
   console.error(error);
   contenedor.innerHTML = "<p>No se pudo cargar el mapa. Probá recargar la página.</p>";

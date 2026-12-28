@@ -1,0 +1,265 @@
+[
+  {
+    "id": "baches",
+    "tipo": "baches",
+    "titulo": "Baches en la avenida",
+    "descripcion": "Los autos esquivan pozos y los vecinos juntan firmas.",
+    "opciones": [
+      {
+        "id": "parche",
+        "texto": "Bacheo rápido",
+        "costo": 40,
+        "aprobacion": 1,
+        "meses": 0
+      },
+      {
+        "id": "repavimentar",
+        "texto": "Repavimentar el tramo",
+        "costo": 160,
+        "aprobacion": 5,
+        "meses": 2
+      }
+    ]
+  },
+  {
+    "id": "tierra",
+    "tipo": "calles de tierra",
+    "titulo": "Calle de tierra intransitable",
+    "descripcion": "Con dos gotas no entra ni la ambulancia.",
+    "opciones": [
+      {
+        "id": "perfilar",
+        "texto": "Pasar la máquina",
+        "costo": 30,
+        "aprobacion": 1,
+        "meses": 0
+      },
+      {
+        "id": "enripiar",
+        "texto": "Enripiar",
+        "costo": 90,
+        "aprobacion": 3,
+        "meses": 1
+      },
+      {
+        "id": "asfaltar",
+        "texto": "Asfaltar la cuadra",
+        "costo": 240,
+        "aprobacion": 7,
+        "meses": 3
+      }
+    ]
+  },
+  {
+    "id": "luminarias",
+    "tipo": "luminarias",
+    "titulo": "Cuadras a oscuras",
+    "descripcion": "Hay varias luces quemadas y los vecinos se quejan.",
+    "opciones": [
+      {
+        "id": "reponer",
+        "texto": "Cambiar las lámparas",
+        "costo": 35,
+        "aprobacion": 2,
+        "meses": 0
+      },
+      {
+        "id": "led",
+        "texto": "Recambio a LED",
+        "costo": 130,
+        "aprobacion": 4,
+        "meses": 1
+      }
+    ]
+  },
+  {
+    "id": "agua",
+    "tipo": "agua",
+    "titulo": "Falta de presión de agua",
+    "descripcion": "A la tarde no sale agua de las canillas.",
+    "opciones": [
+      {
+        "id": "cisterna",
+        "texto": "Mandar camiones cisterna",
+        "costo": 45,
+        "aprobacion": 1,
+        "meses": 0
+      },
+      {
+        "id": "caneria",
+        "texto": "Renovar la cañería",
+        "costo": 220,
+        "aprobacion": 6,
+        "meses": 2
+      }
+    ]
+  },
+  {
+    "id": "cloacas",
+    "tipo": "cloacas",
+    "titulo": "Pérdida de cloacas",
+    "descripcion": "Hay líquido cloacal en la calle.",
+    "opciones": [
+      {
+        "id": "desobstruir",
+        "texto": "Desobstruir",
+        "costo": 50,
+        "aprobacion": 2,
+        "meses": 0
+      },
+      {
+        "id": "cambiar",
+        "texto": "Cambiar el tramo roto",
+        "costo": 200,
+        "aprobacion": 6,
+        "meses": 2
+      }
+    ]
+  },
+  {
+    "id": "anegamiento",
+    "tipo": "anegamientos",
+    "titulo": "Calles anegadas por la lluvia",
+    "descripcion": "El agua entró en algunas casas.",
+    "opciones": [
+      {
+        "id": "bombear",
+        "texto": "Bombear el agua",
+        "costo": 55,
+        "aprobacion": 2,
+        "meses": 0
+      },
+      {
+        "id": "desagues",
+        "texto": "Limpiar los desagües",
+        "costo": 100,
+        "aprobacion": 4,
+        "meses": 1
+      },
+      {
+        "id": "obra",
+        "texto": "Obra de drenaje",
+        "costo": 280,
+        "aprobacion": 8,
+        "meses": 3
+      }
+    ]
+  },
+  {
+    "id": "microbasural",
+    "tipo": "basura",
+    "titulo": "Microbasural en un baldío",
+    "descripcion": "Se acumulan restos de poda y escombros.",
+    "opciones": [
+      {
+        "id": "limpiar",
+        "texto": "Levantar la basura",
+        "costo": 30,
+        "aprobacion": 1,
+        "meses": 0
+      },
+      {
+        "id": "punto",
+        "texto": "Limpiar y poner contenedores",
+        "costo": 95,
+        "aprobacion": 4,
+        "meses": 1
+      }
+    ]
+  },
+  {
+    "id": "recoleccion",
+    "tipo": "basura",
+    "titulo": "La recolección no pasa",
+    "descripcion": "Las bolsas se juntan en las veredas.",
+    "opciones": [
+      {
+        "id": "refuerzo",
+        "texto": "Mandar un camión de refuerzo",
+        "costo": 40,
+        "aprobacion": 2,
+        "meses": 0
+      },
+      {
+        "id": "recorrido",
+        "texto": "Rediseñar los recorridos",
+        "costo": 110,
+        "aprobacion": 4,
+        "meses": 1
+      }
+    ]
+  },
+  {
+    "id": "transporte",
+    "tipo": "transporte",
+    "titulo": "El colectivo pasa poco",
+    "descripcion": "Hay quienes esperan más de una hora.",
+    "opciones": [
+      {
+        "id": "frecuencia",
+        "texto": "Sumar un coche en hora pico",
+        "costo": 70,
+        "aprobacion": 3,
+        "meses": 0
+      },
+      {
+        "id": "paradas",
+        "texto": "Mejorar recorrido y paradas",
+        "costo": 150,
+        "aprobacion": 5,
+        "meses": 2
+      }
+    ]
+  },
+  {
+    "id": "arbolado",
+    "tipo": "arbolado",
+    "titulo": "Árboles con ramas peligrosas",
+    "descripcion": "Una rama cayó cerca de una escuela.",
+    "opciones": [
+      {
+        "id": "podar",
+        "texto": "Podar lo urgente",
+        "costo": 25,
+        "aprobacion": 1,
+        "meses": 0
+      },
+      {
+        "id": "plan",
+        "texto": "Plan de poda y reposición",
+        "costo": 85,
+        "aprobacion": 3,
+        "meses": 1
+      }
+    ]
+  },
+  {
+    "id": "plaza",
+    "tipo": "plazas",
+    "titulo": "La plaza está abandonada",
+    "descripcion": "Juegos rotos y pasto sin cortar.",
+    "opciones": [
+      {
+        "id": "cortar",
+        "texto": "Cortar el pasto",
+        "costo": 20,
+        "aprobacion": 1,
+        "meses": 0
+      },
+      {
+        "id": "juegos",
+        "texto": "Arreglar juegos y bancos",
+        "costo": 100,
+        "aprobacion": 4,
+        "meses": 1
+      },
+      {
+        "id": "renovar",
+        "texto": "Renovar la plaza",
+        "costo": 210,
+        "aprobacion": 7,
+        "meses": 3
+      }
+    ]
+  }
+]

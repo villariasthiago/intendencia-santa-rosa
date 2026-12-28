@@ -1,0 +1,29 @@
+import { config } from "./config";
+import type { Estado } from "./tipos";
+
+/** Cuánto subieron los precios desde el primer mes. */
+export function factorDePrecios(mes: number): number {
+  return (1 + config.inflacionMensual) ** (mes - 1);
+}
+
+export function ingresos({ mes, subasDeTasas }: Estado): number {
+  const { coparticipacion, tasas, transferencias } = config.ingresos;
+  const base = coparticipacion + tasas * (1 + config.tasas.suba * subasDeTasas) + transferencias;
+  const factor = (1 + config.inflacionMensual * config.indexacionDeIngresos) ** (mes - 1);
+  return Math.round(base * factor);
+}
+
+export function gastosFijos({ mes }: Estado): number {
+  return Math.round((config.gastos.sueldos + config.gastos.servicios) * factorDePrecios(mes));
+}
+
+/** Cuotas de obras y préstamos que vencen este mes. */
+export function cuotas({ obras, cuotasDePrestamo }: Estado): number {
+  const deObras = obras.filter((o) => !o.terminada).reduce((suma, o) => suma + o.cuota, 0);
+  return deObras + (cuotasDePrestamo > 0 ? config.prestamo.cuota : 0);
+}
+
+/** Se puede gastar quedando en rojo, pero solo hasta el descubierto máximo. */
+export function alcanza(caja: number, costo: number): boolean {
+  return caja - costo >= -config.descubiertoMaximo;
+}

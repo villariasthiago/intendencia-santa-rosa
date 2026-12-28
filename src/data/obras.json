@@ -1,0 +1,58 @@
+[
+  {
+    "id": "cordon",
+    "nombre": "Cordón cuneta barrial",
+    "costoTotal": 240,
+    "cuotas": 4,
+    "aprobacion": 4,
+    "grande": false
+  },
+  {
+    "id": "sum",
+    "nombre": "Salón de usos múltiples barrial",
+    "costoTotal": 320,
+    "cuotas": 5,
+    "aprobacion": 5,
+    "grande": false
+  },
+  {
+    "id": "playon",
+    "nombre": "Playón deportivo barrial",
+    "costoTotal": 180,
+    "cuotas": 3,
+    "aprobacion": 3,
+    "grande": false
+  },
+  {
+    "id": "garita",
+    "nombre": "Refugios para el colectivo",
+    "costoTotal": 120,
+    "cuotas": 2,
+    "aprobacion": 2,
+    "grande": false
+  },
+  {
+    "id": "desague",
+    "nombre": "Desagüe pluvial troncal",
+    "costoTotal": 1200,
+    "cuotas": 8,
+    "aprobacion": 12,
+    "grande": true
+  },
+  {
+    "id": "pavimento",
+    "nombre": "Plan de pavimento",
+    "costoTotal": 1500,
+    "cuotas": 10,
+    "aprobacion": 14,
+    "grande": true
+  },
+  {
+    "id": "cloacal",
+    "nombre": "Ampliación de la red cloacal",
+    "costoTotal": 1000,
+    "cuotas": 8,
+    "aprobacion": 10,
+    "grande": true
+  }
+]

@@ -1,0 +1,84 @@
+import concejo from "../data/concejales.json";
+import obrasJson from "../data/obras.json";
+import reclamosJson from "../data/reclamos.json";
+
+export type PlantillaReclamo = (typeof reclamosJson)[number];
+export type Opcion = PlantillaReclamo["opciones"][number];
+export type Obra = (typeof obrasJson)[number];
+export type Concejal = (typeof concejo.concejales)[number];
+
+export const plantillas: PlantillaReclamo[] = reclamosJson;
+export const obras: Obra[] = obrasJson;
+export const concejales: Concejal[] = concejo.concejales;
+export const bloques = concejo.bloques;
+
+export const GRAVEDADES = ["nuevo", "grave", "protesta"] as const;
+export type Gravedad = (typeof GRAVEDADES)[number];
+
+export interface Reclamo {
+  id: number;
+  plantillaId: string;
+  barrio: string;
+  gravedad: Gravedad;
+  /** Presente cuando ya se decidió el arreglo y todavía no terminó. */
+  arreglo?: { mesesRestantes: number; aprobacion: number };
+}
+
+export interface ObraEnMarcha {
+  obraId: string;
+  cuota: number;
+  cuotasPagadas: number;
+  terminada: boolean;
+}
+
+export type Ordenanza = { tipo: "tasas" } | { tipo: "prestamo" } | { tipo: "obra"; obraId: string };
+
+export interface Compromiso {
+  concejalId: string;
+  obraId: string;
+  /** Clave de la ordenanza por la que se prometió el voto. */
+  ordenanza: string;
+  venceMes: number;
+  votado: boolean;
+}
+
+export interface Voto {
+  concejalId: string;
+  aFavor: boolean;
+}
+
+export interface Resumen {
+  mes: number;
+  ingresos: number;
+  gastos: number;
+  cuotas: number;
+  cambioDeAprobacion: number;
+  sucesos: string[];
+}
+
+export type Fin =
+  | { motivo: "caja" }
+  | { motivo: "aprobacion" }
+  | { motivo: "mandato"; puntaje: number };
+
+export interface Estado {
+  azar: number;
+  barrios: string[];
+  mes: number;
+  caja: number;
+  aprobacion: number;
+  mesesEnRojo: number;
+  subasDeTasas: number;
+  cuotasDePrestamo: number;
+  reclamos: Reclamo[];
+  proximoReclamo: number;
+  reclamosResueltos: number;
+  obras: ObraEnMarcha[];
+  lealtades: Record<string, number>;
+  compromisos: Compromiso[];
+  votadasEsteMes: string[];
+  resumen?: Resumen;
+  fin?: Fin;
+}
+
+export type Resultado = { ok: true; estado: Estado } | { ok: false; motivo: string };

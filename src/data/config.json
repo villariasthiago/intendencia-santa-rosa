@@ -2,5 +2,61 @@
   "ficticio": true,
   "mesesDeMandato": 12,
   "aprobacionMinima": 20,
-  "mesesConCajaNegativaParaPerder": 2
+  "mesesConCajaNegativaParaPerder": 2,
+  "cajaInicial": 800,
+  "descubiertoMaximo": 500,
+  "aprobacionInicial": 55,
+  "desgasteMensual": 1,
+  "ingresos": {
+    "coparticipacion": 1230,
+    "tasas": 500,
+    "transferencias": 200
+  },
+  "gastos": {
+    "sueldos": 1250,
+    "servicios": 450
+  },
+  "inflacionMensual": 0.03,
+  "indexacionDeIngresos": 0.9,
+  "reclamos": {
+    "minimoPorMes": 2,
+    "maximoPorMes": 4,
+    "castigo": {
+      "nuevo": 2,
+      "grave": 3,
+      "protesta": 3
+    },
+    "recargo": {
+      "nuevo": 1,
+      "grave": 1.3,
+      "protesta": 1.6
+    }
+  },
+  "concejo": {
+    "puntosParaVotarAFavor": 50,
+    "pesoAprobacion": 0.5,
+    "pesoInteres": 15,
+    "plazoDeCompromiso": 2,
+    "castigoPorIncumplir": 25
+  },
+  "tasas": {
+    "suba": 0.1,
+    "aprobacion": -5,
+    "maximoDeSubas": 2
+  },
+  "prestamo": {
+    "monto": 900,
+    "cuotas": 10,
+    "cuota": 115
+  },
+  "puntaje": {
+    "pesos": {
+      "aprobacion": 40,
+      "caja": 20,
+      "obras": 20,
+      "reclamos": 20
+    },
+    "cajaDeReferencia": 1500,
+    "obrasDeReferencia": 4
+  }
 }

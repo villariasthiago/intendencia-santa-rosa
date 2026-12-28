@@ -81,8 +81,64 @@ button {
   border-radius: 0.5rem;
 }
 
-button:disabled {
-  background: #555;
+#juego button {
+  margin-bottom: 0.5rem;
+  padding: 0.5rem 0.75rem;
+}
+
+#juego button.enlace {
+  color: #111;
+  background: none;
+  text-decoration: underline;
+  text-align: left;
+}
+
+#juego .reclamo button.enlace {
+  width: auto;
+  min-height: 44px;
+  margin: 0;
+  padding-inline: 0;
+}
+
+.marcador {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  padding: 0.5rem 0;
+  border-block: 2px solid #111;
+  font-weight: 700;
+}
+
+.reclamo,
+.resumen {
+  margin-bottom: 1rem;
+  padding: 0.75rem;
+  border: 2px solid #777;
+  border-radius: 0.5rem;
+}
+
+.reclamo.grave,
+.reclamo.protesta {
+  border-width: 4px;
+  border-color: #111;
+}
+
+.reclamo h3,
+.resumen h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.estado,
+.puntaje {
+  font-weight: 700;
+}
+
+.rojo,
+.aviso {
+  color: #a30000;
+  font-weight: 700;
 }
 
 footer {
@@ -100,8 +156,11 @@ footer {
     grid-template-columns: 2fr 1fr;
   }
 
+  /* El mapa queda quieto mientras el panel se desplaza. */
   #mapa {
-    height: auto;
-    min-height: 70dvh;
+    position: sticky;
+    top: 0;
+    align-self: start;
+    height: calc(100dvh - 2rem);
   }
 }

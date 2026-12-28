@@ -1,0 +1,92 @@
+import { describe, expect, it } from "vitest";
+import { config } from "../src/core/config";
+import { cerrarMes, resolverReclamo } from "../src/core/juego";
+import { avanzarReclamos, costoDe, generarReclamos, plantillaDe } from "../src/core/reclamos";
+import { plantillas, type Reclamo } from "../src/core/tipos";
+import { estadoDe, partida } from "./ayudas";
+
+const reclamo: Reclamo = { id: 1, plantillaId: "baches", barrio: "Centro", gravedad: "nuevo" };
+const conReclamo = () => ({ ...partida(), reclamos: [reclamo] });
+
+describe("reclamos", () => {
+  it("aparecen entre 2 y 4 por mes, en barrios de la lista", () => {
+    for (let semilla = 1; semilla <= 50; semilla++) {
+      const { reclamos, barrios } = partida(semilla);
+      expect(reclamos.length).toBeGreaterThanOrEqual(2);
+      expect(reclamos.length).toBeLessThanOrEqual(4);
+      for (const r of reclamos) expect(barrios).toContain(r.barrio);
+    }
+  });
+
+  it("la misma semilla da la misma partida", () => {
+    expect(partida(7)).toEqual(partida(7));
+    expect(partida(7).reclamos).not.toEqual(partida(8).reclamos);
+  });
+
+  it("no repite el mismo problema en el mismo barrio", () => {
+    let estado = { ...partida(), barrios: ["Centro"], reclamos: [] as Reclamo[] };
+    for (let i = 0; i < 20; i++) estado = generarReclamos(estado);
+    expect(estado.reclamos).toHaveLength(plantillas.length);
+    expect(new Set(estado.reclamos.map((r) => r.plantillaId)).size).toBe(plantillas.length);
+  });
+
+  it("ignorado empeora hasta la protesta y ahí se queda", () => {
+    const uno = avanzarReclamos([reclamo]);
+    const dos = avanzarReclamos(uno.reclamos);
+    const tres = avanzarReclamos(dos.reclamos);
+    expect([uno, dos, tres].map((p) => p.reclamos[0].gravedad)).toEqual([
+      "grave",
+      "protesta",
+      "protesta",
+    ]);
+    expect(uno.aprobacion).toBe(-config.reclamos.castigo.nuevo);
+    expect(dos.sucesos[0]).toContain("Protesta");
+  });
+
+  it("cuesta más caro cuanto más grave", () => {
+    const opcion = plantillaDe(reclamo).opciones[0];
+    expect(costoDe(opcion, { ...reclamo, gravedad: "protesta" }, 1)).toBeGreaterThan(
+      costoDe(opcion, reclamo, 1),
+    );
+  });
+
+  it("sin plazo se resuelve en el acto", () => {
+    const antes = conReclamo();
+    const despues = estadoDe(resolverReclamo(antes, 1, "parche"));
+    expect(despues.reclamos).toHaveLength(0);
+    expect(despues.reclamosResueltos).toBe(1);
+    expect(despues.caja).toBe(antes.caja - 40);
+    expect(despues.aprobacion).toBe(antes.aprobacion + 1);
+    expect(antes.reclamos).toEqual([reclamo]);
+  });
+
+  it("con plazo mejora la aprobación recién al terminar y mientras tanto no empeora", () => {
+    const decidido = estadoDe(resolverReclamo(conReclamo(), 1, "repavimentar"));
+    expect(decidido.aprobacion).toBe(config.aprobacionInicial);
+    const uno = avanzarReclamos(decidido.reclamos);
+    expect(uno.reclamos[0].gravedad).toBe("nuevo");
+    expect(uno.aprobacion).toBe(0);
+    const dos = avanzarReclamos(uno.reclamos);
+    expect(dos.reclamos).toHaveLength(0);
+    expect(dos.aprobacion).toBe(5);
+    expect(dos.resueltos).toBe(1);
+  });
+
+  it("rechaza lo que no corresponde", () => {
+    const decidido = estadoDe(resolverReclamo(conReclamo(), 1, "repavimentar"));
+    expect(resolverReclamo(decidido, 1, "parche").ok).toBe(false);
+    expect(resolverReclamo(conReclamo(), 99, "parche").ok).toBe(false);
+    expect(resolverReclamo(conReclamo(), 1, "nada").ok).toBe(false);
+    expect(resolverReclamo({ ...conReclamo(), caja: -480 }, 1, "parche")).toEqual({
+      ok: false,
+      motivo: "No alcanza la caja.",
+    });
+  });
+
+  it("cada mes nuevo trae reclamos nuevos", () => {
+    const antes = partida();
+    const despues = estadoDe(cerrarMes(antes));
+    expect(despues.mes).toBe(2);
+    expect(despues.proximoReclamo).toBeGreaterThan(antes.proximoReclamo);
+  });
+});

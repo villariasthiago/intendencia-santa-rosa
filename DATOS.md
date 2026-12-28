@@ -32,4 +32,14 @@
 
 ## Valores ficticios
 
-Todo lo que está en `src/data/config.json` es un valor de juego, no un dato real.
+Nada de esto es un dato real. Los montos son "millones de pesos" de juego.
+
+| Archivo en `src/data/` | Contenido |
+|---|---|
+| `config.json` | Caja, ingresos, gastos, inflación, castigos, préstamo, tasas y puntaje |
+| `reclamos.json` | Reclamos, opciones, costos, efectos y plazos |
+| `obras.json` | Obras, costos, cuotas y efectos |
+| `concejales.json` | Concejales, bloques, lealtades e intereses (todos inventados) |
+
+Los números se ajustaron con partidas simuladas (`tests/equilibrio.test.ts`), no con datos
+de la ciudad.

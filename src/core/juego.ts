@@ -1,0 +1,200 @@
+/** Punto de entrada del motor. Ninguna función modifica el estado que recibe. */
+import { alcanza, cuotas, gastosFijos, ingresos } from "./caja";
+import { claveDe, revisarCompromisos, votar } from "./concejo";
+import { config } from "./config";
+import { avanzarObras, buscarObra, cuotaDe, ponerEnMarcha } from "./obras";
+import { puntaje } from "./puntaje";
+import { avanzarReclamos, costoDe, generarReclamos, plantillaDe } from "./reclamos";
+import {
+  concejales,
+  type Estado,
+  type Fin,
+  type Ordenanza,
+  type Resultado,
+  type Voto,
+} from "./tipos";
+
+const acotar = (aprobacion: number) => Math.max(0, Math.min(100, aprobacion));
+const no = (motivo: string) => ({ ok: false, motivo }) as const;
+const si = (estado: Estado) => ({ ok: true, estado }) as const;
+const TERMINADA = "La partida ya terminó.";
+
+export function nuevaPartida(barrios: string[], semilla: number): Estado {
+  if (barrios.length === 0) throw new Error("Hacen falta barrios para jugar");
+  return generarReclamos({
+    azar: semilla >>> 0,
+    barrios,
+    mes: 1,
+    caja: config.cajaInicial,
+    aprobacion: config.aprobacionInicial,
+    mesesEnRojo: 0,
+    subasDeTasas: 0,
+    cuotasDePrestamo: 0,
+    reclamos: [],
+    proximoReclamo: 1,
+    reclamosResueltos: 0,
+    obras: [],
+    lealtades: Object.fromEntries(concejales.map((c) => [c.id, c.lealtad])),
+    compromisos: [],
+    votadasEsteMes: [],
+  });
+}
+
+export function resolverReclamo(estado: Estado, reclamoId: number, opcionId: string): Resultado {
+  if (estado.fin) return no(TERMINADA);
+  const reclamo = estado.reclamos.find((r) => r.id === reclamoId);
+  if (!reclamo) return no("Ese reclamo no existe.");
+  if (reclamo.arreglo) return no("Ese reclamo ya se está atendiendo.");
+  const opcion = plantillaDe(reclamo).opciones.find((o) => o.id === opcionId);
+  if (!opcion) return no("Esa opción no existe.");
+  const costo = costoDe(opcion, reclamo, estado.mes);
+  if (!alcanza(estado.caja, costo)) return no("No alcanza la caja.");
+
+  const caja = estado.caja - costo;
+  // Sin plazo: se resuelve en el acto.
+  if (opcion.meses === 0) {
+    return si({
+      ...estado,
+      caja,
+      aprobacion: acotar(estado.aprobacion + opcion.aprobacion),
+      reclamos: estado.reclamos.filter((r) => r.id !== reclamoId),
+      reclamosResueltos: estado.reclamosResueltos + 1,
+    });
+  }
+  const arreglo = { mesesRestantes: opcion.meses, aprobacion: opcion.aprobacion };
+  return si({
+    ...estado,
+    caja,
+    reclamos: estado.reclamos.map((r) => (r.id === reclamoId ? { ...r, arreglo } : r)),
+  });
+}
+
+/** Motivo por el que una obra no se puede empezar, si lo hay. */
+function impedimento(estado: Estado, obraId: string): string | undefined {
+  if (!buscarObra(obraId)) return "Esa obra no existe.";
+  if (estado.obras.some((o) => o.obraId === obraId)) return "Esa obra ya se hizo o está en marcha.";
+  if (!alcanza(estado.caja, cuotaDe(obraId, estado.mes))) return "No alcanza la caja.";
+}
+
+export function iniciarObra(estado: Estado, obraId: string): Resultado {
+  if (estado.fin) return no(TERMINADA);
+  const motivo = impedimento(estado, obraId);
+  if (motivo) return no(motivo);
+  if (buscarObra(obraId)!.grande) return no("Una obra grande la tiene que aprobar el Concejo.");
+  return si(ponerEnMarcha(estado, obraId));
+}
+
+function impedimentoDeOrdenanza(estado: Estado, ordenanza: Ordenanza): string | undefined {
+  if (estado.votadasEsteMes.includes(claveDe(ordenanza))) return "Ya se votó este mes.";
+  if (ordenanza.tipo === "tasas" && estado.subasDeTasas >= config.tasas.maximoDeSubas) {
+    return "No se pueden subir más las tasas.";
+  }
+  if (ordenanza.tipo === "prestamo" && estado.cuotasDePrestamo > 0) {
+    return "Ya estás pagando un préstamo.";
+  }
+  if (ordenanza.tipo === "obra") {
+    const motivo = impedimento(estado, ordenanza.obraId);
+    if (motivo) return motivo;
+    if (!buscarObra(ordenanza.obraId)!.grande) return "Esa obra no necesita al Concejo.";
+  }
+}
+
+export function proponerOrdenanza(
+  estado: Estado,
+  ordenanza: Ordenanza,
+): { ok: true; estado: Estado; aprobada: boolean; votos: Voto[] } | { ok: false; motivo: string } {
+  if (estado.fin) return no(TERMINADA);
+  const motivo = impedimentoDeOrdenanza(estado, ordenanza);
+  if (motivo) return no(motivo);
+
+  const clave = claveDe(ordenanza);
+  const { aprobada, votos } = votar(estado, ordenanza);
+  let nuevo: Estado = {
+    ...estado,
+    votadasEsteMes: [...estado.votadasEsteMes, clave],
+    compromisos: estado.compromisos.map((c) =>
+      c.ordenanza === clave ? { ...c, votado: true } : c,
+    ),
+  };
+  if (aprobada && ordenanza.tipo === "tasas") {
+    nuevo.subasDeTasas++;
+    nuevo.aprobacion = acotar(nuevo.aprobacion + config.tasas.aprobacion);
+  } else if (aprobada && ordenanza.tipo === "prestamo") {
+    nuevo.caja += config.prestamo.monto;
+    nuevo.cuotasDePrestamo = config.prestamo.cuotas;
+  } else if (aprobada && ordenanza.tipo === "obra") {
+    nuevo = ponerEnMarcha(nuevo, ordenanza.obraId);
+  }
+  return { ok: true, estado: nuevo, aprobada, votos };
+}
+
+/** Se le promete a un concejal una obra barrial a cambio de su voto en una ordenanza. */
+export function negociar(
+  estado: Estado,
+  concejalId: string,
+  obraId: string,
+  ordenanza: Ordenanza,
+): Resultado {
+  if (estado.fin) return no(TERMINADA);
+  if (!(concejalId in estado.lealtades)) return no("Ese concejal no existe.");
+  const obra = buscarObra(obraId);
+  if (!obra || obra.grande) return no("Solo se puede prometer una obra barrial.");
+  if (estado.obras.some((o) => o.obraId === obraId)) return no("Esa obra ya está hecha o en marcha.");
+  if (estado.compromisos.some((c) => c.obraId === obraId)) return no("Esa obra ya está prometida.");
+  if (estado.compromisos.some((c) => c.concejalId === concejalId)) {
+    return no("Ya tenés un compromiso pendiente con esa persona.");
+  }
+  const motivo = impedimentoDeOrdenanza(estado, ordenanza);
+  if (motivo) return no(motivo);
+  const venceMes = estado.mes + config.concejo.plazoDeCompromiso;
+  const compromiso = { concejalId, obraId, ordenanza: claveDe(ordenanza), venceMes, votado: false };
+  return si({ ...estado, compromisos: [...estado.compromisos, compromiso] });
+}
+
+export function cerrarMes(estado: Estado): Resultado {
+  if (estado.fin) return no(TERMINADA);
+
+  const entra = ingresos(estado);
+  const gastos = gastosFijos(estado);
+  const enCuotas = cuotas(estado);
+  const caja = estado.caja + entra - gastos - enCuotas;
+
+  const obras = avanzarObras(estado.obras);
+  const reclamos = avanzarReclamos(estado.reclamos);
+  const concejo = revisarCompromisos(estado);
+  const aprobacion = acotar(
+    estado.aprobacion + obras.aprobacion + reclamos.aprobacion - config.desgasteMensual,
+  );
+  const mesesEnRojo = caja < 0 ? estado.mesesEnRojo + 1 : 0;
+
+  const nuevo: Estado = {
+    ...estado,
+    caja,
+    aprobacion,
+    mesesEnRojo,
+    obras: obras.obras,
+    reclamos: reclamos.reclamos,
+    reclamosResueltos: estado.reclamosResueltos + reclamos.resueltos,
+    cuotasDePrestamo: Math.max(0, estado.cuotasDePrestamo - 1),
+    lealtades: concejo.lealtades,
+    compromisos: concejo.compromisos,
+    votadasEsteMes: [],
+    resumen: {
+      mes: estado.mes,
+      ingresos: entra,
+      gastos,
+      cuotas: enCuotas,
+      cambioDeAprobacion: aprobacion - estado.aprobacion,
+      sucesos: [...obras.sucesos, ...reclamos.sucesos, ...concejo.sucesos],
+    },
+  };
+
+  let fin: Fin | undefined;
+  if (mesesEnRojo >= config.mesesConCajaNegativaParaPerder) fin = { motivo: "caja" };
+  else if (aprobacion < config.aprobacionMinima) fin = { motivo: "aprobacion" };
+  else if (estado.mes >= config.mesesDeMandato) {
+    fin = { motivo: "mandato", puntaje: puntaje(nuevo) };
+  }
+  if (fin) return si({ ...nuevo, fin });
+  return si(generarReclamos({ ...nuevo, mes: estado.mes + 1 }));
+}
