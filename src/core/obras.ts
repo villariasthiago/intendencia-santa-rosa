@@ -1,5 +1,5 @@
 import { factorDePrecios } from "./caja";
-import { obras, type Estado, type ObraEnMarcha } from "./tipos";
+import { obras, type Estado, type ObraEnMarcha, type Suceso } from "./tipos";
 
 export function buscarObra(obraId: string) {
   return obras.find((o) => o.id === obraId);
@@ -25,7 +25,7 @@ export function ponerEnMarcha(estado: Estado, obraId: string, barrio?: string): 
 
 /** Cierre de mes: cada obra en marcha paga una cuota y avanza. */
 export function avanzarObras(enMarcha: ObraEnMarcha[]) {
-  const sucesos: string[] = [];
+  const sucesos: Suceso[] = [];
   let aprobacion = 0;
   const actualizadas = enMarcha.map((o) => {
     if (o.terminada) return o;
@@ -35,7 +35,8 @@ export function avanzarObras(enMarcha: ObraEnMarcha[]) {
     if (terminada) {
       aprobacion += obra.aprobacion;
       const donde = o.barrio ? ` (${o.barrio})` : "";
-      sucesos.push(`Se inauguró: ${obra.nombre}${donde}.`);
+      const texto = `Se inauguró: ${obra.nombre}${donde}.`;
+      sucesos.push({ tipo: "inauguracion", texto, detalle: obra.nombre });
     }
     return { ...o, cuotasPagadas, terminada };
   });

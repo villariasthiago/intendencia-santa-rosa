@@ -101,7 +101,7 @@ describe("concejo", () => {
     const vencido = revisarCompromisos({ ...prometido, mes: prometido.compromisos[0].venceMes });
     expect(vencido.compromisos).toHaveLength(0);
     expect(vencido.lealtades.c6).toBe(100 - config.concejo.castigoPorIncumplir);
-    expect(vencido.sucesos[0]).toContain("No cumpliste");
+    expect(vencido.sucesos[0].texto).toContain("No cumpliste");
   });
 
   it("rechaza promesas inválidas", () => {

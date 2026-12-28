@@ -40,7 +40,7 @@ describe("reclamos", () => {
       "protesta",
     ]);
     expect(uno.aprobacion).toBe(-config.reclamos.castigo.nuevo);
-    expect(dos.sucesos[0]).toContain("Protesta");
+    expect(dos.sucesos[0].texto).toContain("Protesta");
   });
 
   it("cuesta más caro cuanto más grave", () => {

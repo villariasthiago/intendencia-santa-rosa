@@ -1,6 +1,7 @@
 [
   {
     "id": "cordon",
+    "resuelve": [],
     "icono": "🧱",
     "nombre": "Cordón cuneta barrial",
     "costoTotal": 144,
@@ -10,6 +11,7 @@
   },
   {
     "id": "sum",
+    "resuelve": [],
     "icono": "🏠",
     "nombre": "Salón de usos múltiples barrial",
     "costoTotal": 190,
@@ -19,6 +21,7 @@
   },
   {
     "id": "playon",
+    "resuelve": [],
     "icono": "🏀",
     "nombre": "Playón deportivo barrial",
     "costoTotal": 108,
@@ -28,6 +31,7 @@
   },
   {
     "id": "garita",
+    "resuelve": [],
     "icono": "🚏",
     "nombre": "Refugios para el colectivo",
     "costoTotal": 72,
@@ -37,6 +41,7 @@
   },
   {
     "id": "desague",
+    "resuelve": ["anegamientos"],
     "icono": "🌊",
     "nombre": "Desagüe pluvial troncal",
     "costoTotal": 1200,
@@ -46,6 +51,7 @@
   },
   {
     "id": "pavimento",
+    "resuelve": ["baches", "calles de tierra"],
     "icono": "🛣️",
     "nombre": "Plan de pavimento",
     "costoTotal": 1500,
@@ -55,6 +61,7 @@
   },
   {
     "id": "cloacal",
+    "resuelve": ["cloacas"],
     "icono": "🔧",
     "nombre": "Ampliación de la red cloacal",
     "costoTotal": 1000,

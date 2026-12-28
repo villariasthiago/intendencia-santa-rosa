@@ -1,0 +1,19 @@
+{
+  "ficticio": true,
+  "nombre": "La Hoja del Médano",
+  "titulares": {
+    "finCaja": ["Municipio intervenido: se vaciaron las arcas"],
+    "finAprobacion": ["El intendente deja el cargo en medio del descontento"],
+    "finMandato": ["Termina la gestión: llegó la hora del balance"],
+    "protesta": ["Protesta en {detalle}: vecinos en la calle", "Arde el reclamo en {detalle}"],
+    "promesaRota": ["{detalle}: «El intendente no cumplió»"],
+    "aprobada": ["El Concejo dio luz verde: {detalle}", "Salió en el Concejo: {detalle}"],
+    "rechazada": ["El Concejo frenó: {detalle}", "Revés para el intendente en el Concejo: {detalle}"],
+    "inauguracion": ["Corte de cinta: {detalle}", "Ya funciona: {detalle}"],
+    "cajaEnRojo": ["Las cuentas municipales, en rojo"],
+    "caida": ["Crece el malestar en la ciudad"],
+    "suba": ["Buen mes para la gestión", "La ciudad nota las mejoras"],
+    "vuelta": ["El parche no aguantó en {detalle}"],
+    "calma": ["Mes tranquilo en el municipio", "Sin grandes novedades en la ciudad"]
+  }
+}

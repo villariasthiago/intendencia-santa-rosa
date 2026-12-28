@@ -1,42 +1,29 @@
 /** Panel de juego. Las reglas están en src/core. */
 import { cuotas, gastosFijos, ingresos } from "../core/caja";
+import { claveDe } from "../core/concejo";
 import { config } from "../core/config";
 import { deserializar, serializar } from "../core/guardado";
-import { cerrarMes, iniciarObra, nuevaPartida, resolverReclamo } from "../core/juego";
+import {
+  cerrarMes,
+  iniciarObra,
+  nuevaPartida,
+  proponerOrdenanza,
+  resolverReclamo,
+} from "../core/juego";
 import { cuotaDe } from "../core/obras";
 import { costoDe, plantillaDe } from "../core/reclamos";
 import { obras, type Estado, type Obra, type Reclamo, type Resultado } from "../core/tipos";
+import { ORDENANZAS, seccionDeConcejo } from "./concejo";
+import { tapa } from "./diario";
+import { boton, crear, meses, plata } from "./dom";
+import { resultado } from "./final";
 import type { Mapa } from "./mapa";
 import { claveDeReclamo, marcadoresDe, type Marcador } from "./marcadores";
 
 const CLAVE = "intendencia-santa-rosa";
 const GRAVEDAD = { nuevo: "Nuevo", grave: "Grave", protesta: "Protesta" };
-const FINALES = {
-  caja: "La caja estuvo en rojo dos meses seguidos. Te intervinieron la municipalidad.",
-  aprobacion: "La aprobación se derrumbó. Tuviste que dejar el cargo.",
-  mandato: "Terminaste tu mandato.",
-};
-
-const plata = (n: number) => `$${n.toLocaleString("es-AR")} M`;
-const meses = (n: number) => (n === 1 ? "1 mes" : `${n} meses`);
-
-function crear<K extends keyof HTMLElementTagNameMap>(
-  etiqueta: K,
-  texto = "",
-  clase = "",
-): HTMLElementTagNameMap[K] {
-  const e = document.createElement(etiqueta);
-  e.textContent = texto;
-  if (clase) e.className = clase;
-  return e;
-}
-
-function boton(texto: string, alTocar: () => void, clase = "") {
-  const b = crear("button", texto, clase);
-  b.type = "button";
-  b.addEventListener("click", alTocar);
-  return b;
-}
+const PESTANAS = { reclamos: "Reclamos", obras: "Obras", concejo: "Concejo" };
+type Pestana = keyof typeof PESTANAS;
 
 // El navegador puede tener bloqueado el almacenamiento: se juega igual, sin guardar.
 function leer(): string | null {
@@ -63,8 +50,28 @@ export function iniciarPartida(contenedor: HTMLElement, mapa: Mapa) {
 
   let barrioElegido: string | undefined;
   let elegido: string | undefined;
-  let obrasAbiertas = false;
+  let pestana: Pestana = "reclamos";
+  let ordenanza = claveDe(ORDENANZAS[0]);
+  let mensaje = "";
   let mesEncuadrado: number | undefined;
+
+  // El diario y el final se muestran por encima de todo.
+  const dialogo = crear("dialog", "", "ventana");
+  document.body.append(dialogo);
+
+  function abrir(contenido: HTMLElement, textoDelBoton: string, alCerrar?: () => void) {
+    const cerrar = boton(textoDelBoton, () => {
+      dialogo.close();
+      alCerrar?.();
+    });
+    dialogo.replaceChildren(contenido, cerrar);
+    if (!dialogo.open) dialogo.showModal();
+    dialogo.scrollTop = 0;
+  }
+
+  const verDiario = () => abrir(tapa(estado!.resumen!), "Seguir");
+  const verResultado = () =>
+    abrir(resultado(estado!), "Jugar de nuevo", () => empezar());
 
   function irA(selector: string) {
     contenedor.querySelector(selector)?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -73,9 +80,15 @@ export function iniciarPartida(contenedor: HTMLElement, mapa: Mapa) {
   function tocarMarcador(m: Marcador) {
     elegido = m.clave;
     const [tipo, id] = m.clave.split(":");
-    if (tipo === "obra") obrasAbiertas = true;
+    pestana = tipo === "obra" ? "obras" : "reclamos";
     mapa.elegirBarrio(m.barrio, false); // redibuja el panel
     irA(`[data-${tipo}="${id}"]`);
+  }
+
+  function cambiarPestana(nueva: Pestana) {
+    pestana = nueva;
+    mensaje = "";
+    dibujar();
   }
 
   function verReclamo(r: Reclamo) {
@@ -90,6 +103,7 @@ export function iniciarPartida(contenedor: HTMLElement, mapa: Mapa) {
   function cambiar(nuevo: Estado | undefined) {
     estado = nuevo;
     aviso = "";
+    mensaje = "";
     guardar(estado);
     dibujar();
   }
@@ -104,6 +118,7 @@ export function iniciarPartida(contenedor: HTMLElement, mapa: Mapa) {
 
   const empezar = () => {
     mesEncuadrado = undefined;
+    pestana = "reclamos";
     cambiar(nuevaPartida(mapa.barrios, Math.floor(Math.random() * 2 ** 32)));
   };
 
@@ -159,8 +174,17 @@ export function iniciarPartida(contenedor: HTMLElement, mapa: Mapa) {
     t.append(
       crear("p", `${obra.cuotas} cuotas de ${plata(cuota)}. +${obra.aprobacion} al terminar.`),
     );
+    const promesa = e.compromisos.find((c) => c.obraId === obra.id && !c.cumplido);
+    if (promesa) t.append(crear("p", "Prometida en el Concejo.", "estado"));
     if (obra.grande) {
-      t.append(crear("p", "Necesita la aprobación del Concejo.", "estado"));
+      t.append(
+        crear("p", "Necesita la aprobación del Concejo."),
+        boton("Tratarla en el Concejo", () => {
+          ordenanza = `obra:${obra.id}`;
+          cambiarPestana("concejo");
+          irA(".concejo");
+        }),
+      );
       return t;
     }
     const empezarObra = boton(
@@ -174,26 +198,54 @@ export function iniciarPartida(contenedor: HTMLElement, mapa: Mapa) {
   }
 
   function seccionDeObras(e: Estado) {
-    const seccion = crear("details", "", "obras");
-    seccion.open = obrasAbiertas;
-    seccion.addEventListener("toggle", () => (obrasAbiertas = seccion.open));
-    seccion.append(crear("summary", "Obras"), ...obras.map((o) => tarjetaDeObra(e, o)));
+    const seccion = crear("section", "", "obras");
+    seccion.append(...obras.map((o) => tarjetaDeObra(e, o)));
     return seccion;
   }
 
-  function resumen(e: Estado) {
-    const { mes, ingresos, gastos, cuotas, cambioDeAprobacion, sucesos } = e.resumen!;
-    const caja = crear("section", "", "resumen");
-    const signo = cambioDeAprobacion > 0 ? "+" : "";
-    const lista = crear("ul");
-    lista.append(...sucesos.map((s) => crear("li", s)));
-    caja.append(
-      crear("h3", `Cierre del mes ${mes}`),
-      crear("p", `Entró ${plata(ingresos)}. Salió ${plata(gastos + cuotas)}.`),
-      crear("p", `Aprobación: ${signo}${cambioDeAprobacion}.`),
-      lista,
-    );
-    return caja;
+  function contenidoDePestana(e: Estado) {
+    if (pestana === "obras") return seccionDeObras(e);
+    if (pestana === "concejo") {
+      return seccionDeConcejo(e, ordenanza, {
+        elegir(clave) {
+          ordenanza = clave;
+          mensaje = "";
+          dibujar();
+        },
+        votar(o) {
+          const r = proponerOrdenanza(e, o);
+          if (!r.ok) return aplicar(r);
+          const si = r.votos.filter((v) => v.aFavor).length;
+          const texto = `${r.aprobada ? "Aprobada" : "Rechazada"}: ${si} a ${r.votos.length - si}.`;
+          cambiar(r.estado);
+          mensaje = texto;
+          dibujar();
+        },
+        aplicar,
+      });
+    }
+    const seccion = crear("section");
+    seccion.append(...e.reclamos.map((r) => tarjeta(e, r)));
+    return seccion;
+  }
+
+  function barraDePestanas(e: Estado) {
+    const barra = crear("nav", "", "pestanas");
+    for (const [id, nombre] of Object.entries(PESTANAS) as [Pestana, string][]) {
+      const cuantos = id === "reclamos" ? ` (${e.reclamos.length})` : "";
+      const b = boton(nombre + cuantos, () => cambiarPestana(id), "opcion", `pestana:${id}`);
+      b.setAttribute("aria-pressed", String(id === pestana));
+      barra.append(b);
+    }
+    return barra;
+  }
+
+  function cerrarElMes(e: Estado) {
+    pestana = "reclamos";
+    aplicar(cerrarMes(e));
+    contenedor.scrollIntoView();
+    if (estado?.fin) verResultado();
+    else verDiario();
   }
 
   function dibujarMapa() {
@@ -237,30 +289,29 @@ export function iniciarPartida(contenedor: HTMLElement, mapa: Mapa) {
       crear("span", `Caja ${plata(e.caja)}`, e.caja < 0 ? "rojo" : ""),
       crear("span", `Aprobación ${e.aprobacion}%`),
     );
-    contenedor.append(marcador);
-
     if (e.fin) {
-      contenedor.append(crear("h2", FINALES[e.fin.motivo]));
-      if (e.fin.motivo === "mandato") {
-        contenedor.append(crear("p", `Puntaje: ${e.fin.puntaje} de 100.`, "puntaje"));
-      }
-      contenedor.append(resumen(e), boton("Jugar de nuevo", empezar));
+      contenedor.append(marcador, boton("Ver el resultado", verResultado));
+      contenedor.append(boton("Jugar de nuevo", empezar));
       return;
     }
 
-    if (e.resumen) contenedor.append(resumen(e));
     contenedor.append(
       crear(
         "p",
         `Este mes entran ${plata(ingresos(e))} y salen ${plata(gastosFijos(e) + cuotas(e))}.`,
       ),
-      crear("h2", "Reclamos"),
-      ...e.reclamos.map((r) => tarjeta(e, r)),
-      seccionDeObras(e),
-      boton("Cerrar mes", () => {
-        aplicar(cerrarMes(e));
-        contenedor.scrollIntoView();
-      }),
+    );
+    if (e.resumen) contenedor.append(boton("Leer el último diario", verDiario, "enlace"));
+    contenedor.append(barraDePestanas(e));
+    if (mensaje) {
+      const nota = crear("p", mensaje, "estado");
+      nota.role = "status";
+      contenedor.append(nota);
+    }
+    const barra = crear("div", "", "barra");
+    barra.append(marcador, boton("Cerrar mes", () => cerrarElMes(e), "", "cerrar"));
+    contenedor.append(
+      contenidoDePestana(e),
       boton(
         "Abandonar partida",
         () => {
@@ -268,10 +319,12 @@ export function iniciarPartida(contenedor: HTMLElement, mapa: Mapa) {
         },
         "enlace",
       ),
+      barra,
     );
   }
 
   dibujar();
+  if (estado?.fin) verResultado();
   return {
     elegirBarrio(barrio: string | undefined) {
       barrioElegido = barrio;

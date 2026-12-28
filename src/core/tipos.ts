@@ -61,13 +61,32 @@ export interface Voto {
   aFavor: boolean;
 }
 
+export type TipoDeSuceso =
+  | "protesta"
+  | "empeoro"
+  | "arreglo"
+  | "inauguracion"
+  | "promesaRota"
+  | "aprobada"
+  | "rechazada"
+  | "vuelta";
+
+export interface Suceso {
+  tipo: TipoDeSuceso;
+  texto: string;
+  /** Lo que se nombra en un titular: un barrio, una obra, una ordenanza. */
+  detalle: string;
+}
+
 export interface Resumen {
   mes: number;
   ingresos: number;
   gastos: number;
   cuotas: number;
   cambioDeAprobacion: number;
-  sucesos: string[];
+  caja: number;
+  aprobacion: number;
+  sucesos: Suceso[];
 }
 
 export type Fin =
@@ -94,6 +113,8 @@ export interface Estado {
   lealtades: Record<string, number>;
   compromisos: Compromiso[];
   votadasEsteMes: string[];
+  /** Lo que ya pasó este mes y va a salir en el próximo diario. */
+  novedades: Suceso[];
   resumen?: Resumen;
   fin?: Fin;
 }

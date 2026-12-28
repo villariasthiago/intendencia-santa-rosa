@@ -1,6 +1,6 @@
 import { concejales, obras, plantillas, type Estado } from "./tipos";
 
-const VERSION = 2;
+const VERSION = 3;
 
 export function serializar(estado: Estado): string {
   return JSON.stringify({ version: VERSION, estado });
@@ -24,7 +24,7 @@ export function deserializar(texto: string): Estado | undefined {
       "vueltas",
     ];
     if (!numeros.every((n) => Number.isFinite(estado[n]))) return;
-    const listas = ["barrios", "reclamos", "pendientes", "obras", "compromisos", "votadasEsteMes"];
+    const listas = ["barrios", "reclamos", "pendientes", "obras", "compromisos", "votadasEsteMes", "novedades"];
     if (!listas.every((n) => Array.isArray(estado[n])) || estado.barrios.length === 0) return;
     const conocidos = [...estado.reclamos, ...estado.pendientes];
     if (!conocidos.every((r: any) => plantillas.some((p) => p.id === r.plantillaId))) return;

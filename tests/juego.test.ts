@@ -78,6 +78,6 @@ describe("guardado", () => {
     expect(deserializar("hola")).toBeUndefined();
     expect(deserializar("null")).toBeUndefined();
     expect(deserializar('{"version":99,"estado":{}}')).toBeUndefined();
-    expect(deserializar('{"version":2,"estado":{}}')).toBeUndefined();
+    expect(deserializar('{"version":3,"estado":{}}')).toBeUndefined();
   });
 });

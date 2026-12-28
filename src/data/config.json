@@ -37,7 +37,9 @@
     "pesoAprobacion": 0.5,
     "pesoInteres": 15,
     "plazoDeCompromiso": 2,
-    "castigoPorIncumplir": 25
+    "castigoPorIncumplir": 25,
+    "castigoAlBloque": 10,
+    "castigoEnAprobacion": 4
   },
   "tasas": {
     "suba": 0.1,
@@ -57,6 +59,7 @@
       "reclamos": 20
     },
     "cajaDeReferencia": 1500,
-    "obrasDeReferencia": 4
+    "obrasDeReferencia": 4,
+    "obrasPorObraGrande": 3
   }
 }

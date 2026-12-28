@@ -36,7 +36,9 @@ describe("obras", () => {
     expect(estado.obras[0].barrio).toBe("Sur");
     const uno = estadoDe(cerrarMes(estado));
     const dos = estadoDe(cerrarMes(uno));
-    expect(dos.resumen!.sucesos).toContain("Se inauguró: Refugios para el colectivo (Sur).");
+    expect(dos.resumen!.sucesos.map((s) => s.texto)).toContain(
+      "Se inauguró: Refugios para el colectivo (Sur).",
+    );
   });
 
   it("se guarda con su barrio y se descarta si el barrio no existe", () => {

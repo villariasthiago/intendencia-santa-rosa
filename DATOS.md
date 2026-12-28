@@ -40,6 +40,7 @@ Nada de esto es un dato real. Los montos son "millones de pesos" de juego.
 | `reclamos.json` | Reclamos, opciones, costos, efectos y plazos |
 | `obras.json` | Obras, costos, cuotas y efectos |
 | `concejales.json` | Concejales, bloques, lealtades e intereses (todos inventados) |
+| `diario.json` | Nombre del diario y titulares (medio inventado) |
 
 Los marcadores de reclamos y obras caen en un punto **ficticio** dentro del barrio: no señalan
 ninguna dirección ni problema real.

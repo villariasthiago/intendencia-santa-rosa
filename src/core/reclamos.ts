@@ -3,11 +3,14 @@ import { factorDePrecios } from "./caja";
 import { config } from "./config";
 import {
   GRAVEDADES,
+  obras,
   plantillas,
   type Estado,
   type Gravedad,
   type Opcion,
+  type ObraEnMarcha,
   type Reclamo,
+  type Suceso,
 } from "./tipos";
 
 export function plantillaDe(reclamo: Reclamo) {
@@ -22,6 +25,13 @@ export function costoDe(opcion: Opcion, reclamo: Reclamo, mes: number): number {
 
 export function empeorar(gravedad: Gravedad): Gravedad {
   return GRAVEDADES[Math.min(GRAVEDADES.indexOf(gravedad) + 1, GRAVEDADES.length - 1)];
+}
+
+/** Tipos de reclamo que ya no aparecen porque la obra troncal está terminada. */
+export function tiposResueltos(enMarcha: ObraEnMarcha[]): string[] {
+  return enMarcha
+    .filter((o) => o.terminada)
+    .flatMap((o) => obras.find((x) => x.id === o.obraId)!.resuelve);
 }
 
 export function generarReclamos(estado: Estado): Estado {
@@ -45,7 +55,9 @@ export function generarReclamos(estado: Estado): Estado {
 
   for (let i = 0; i < cantidad; i++) {
     // Sin repetir el mismo problema en el mismo barrio.
-    const libres = plantillas.flatMap((p) =>
+    const solucionados = tiposResueltos(estado.obras);
+    const posibles = plantillas.filter((p) => !solucionados.includes(p.tipo));
+    const libres = posibles.flatMap((p) =>
       estado.barrios
         .filter(
           (b) => ![...reclamos, ...pendientes].some((r) => r.plantillaId === p.id && r.barrio === b),
@@ -55,8 +67,14 @@ export function generarReclamos(estado: Estado): Estado {
     if (libres.length === 0) break;
     reclamos.push({ id: id++, ...libres[sortear(libres.length)], gravedad: "nuevo" });
   }
+  const novedades: Suceso[] = vencidos.map(({ plantillaId, barrio }) => ({
+    tipo: "vuelta",
+    texto: `Volvió: ${plantillas.find((p) => p.id === plantillaId)!.titulo} (${barrio}).`,
+    detalle: barrio,
+  }));
   return {
     ...estado,
+    novedades: [...estado.novedades, ...novedades],
     azar: semilla,
     reclamos,
     proximoReclamo: id,
@@ -68,7 +86,7 @@ export function generarReclamos(estado: Estado): Estado {
 /** Cierre de mes: avanzan los arreglos y empeora lo que nadie atendió. */
 export function avanzarReclamos(reclamos: Reclamo[]) {
   const quedan: Reclamo[] = [];
-  const sucesos: string[] = [];
+  const sucesos: Suceso[] = [];
   let aprobacion = 0;
   let resueltos = 0;
 
@@ -81,7 +99,7 @@ export function avanzarReclamos(reclamos: Reclamo[]) {
       } else {
         aprobacion += r.arreglo.aprobacion;
         resueltos++;
-        sucesos.push(`Terminó el arreglo: ${donde}.`);
+        sucesos.push({ tipo: "arreglo", texto: `Terminó el arreglo: ${donde}.`, detalle: r.barrio });
       }
       continue;
     }
@@ -89,7 +107,9 @@ export function avanzarReclamos(reclamos: Reclamo[]) {
     const gravedad = empeorar(r.gravedad);
     if (gravedad !== r.gravedad) {
       sucesos.push(
-        gravedad === "protesta" ? `Protesta en la calle: ${donde}.` : `Empeoró: ${donde}.`,
+        gravedad === "protesta"
+          ? { tipo: "protesta", texto: `Protesta en la calle: ${donde}.`, detalle: r.barrio }
+          : { tipo: "empeoro", texto: `Empeoró: ${donde}.`, detalle: r.barrio },
       );
     }
     quedan.push({ ...r, gravedad });

@@ -6,6 +6,7 @@ import {
   type Concejal,
   type Estado,
   type Ordenanza,
+  type Suceso,
   type Voto,
 } from "./tipos";
 
@@ -48,19 +49,28 @@ export function votar(estado: Estado, ordenanza: Ordenanza): { aprobada: boolean
   return { aprobada: votos.filter((v) => v.aFavor).length >= MAYORIA, votos };
 }
 
-/** Las promesas vencidas sin cumplir cuestan lealtad. */
-export function revisarCompromisos(estado: Estado) {
-  const vence = (c: Compromiso) => !c.cumplido && estado.mes >= c.venceMes;
+/**
+ * Las promesas sin cumplir cuestan lealtad propia y del bloque, y aprobación.
+ * Al final del mandato (`todas`) se cobran aunque no haya llegado el plazo.
+ */
+export function revisarCompromisos(estado: Estado, todas = false) {
+  const vence = (c: Compromiso) => !c.cumplido && (todas || estado.mes >= c.venceMes);
   const vencidos = estado.compromisos.filter(vence);
   const lealtades = { ...estado.lealtades };
-  const sucesos = vencidos.map((c) => {
-    lealtades[c.concejalId] = Math.max(
-      0,
-      lealtades[c.concejalId] - config.concejo.castigoPorIncumplir,
-    );
-    const quien = concejales.find((x) => x.id === c.concejalId)!.nombre;
-    return `No cumpliste con ${quien}: ${buscarObra(c.obraId)!.nombre}.`;
+  const { castigoPorIncumplir, castigoAlBloque, castigoEnAprobacion } = config.concejo;
+  const bajar = (id: string, cuanto: number) => {
+    lealtades[id] = Math.max(0, lealtades[id] - cuanto);
+  };
+  const sucesos: Suceso[] = vencidos.map((c) => {
+    const quien = concejales.find((x) => x.id === c.concejalId)!;
+    bajar(quien.id, castigoPorIncumplir);
+    for (const otro of concejales) {
+      if (otro.bloque === quien.bloque && otro.id !== quien.id) bajar(otro.id, castigoAlBloque);
+    }
+    const texto = `No cumpliste con ${quien.nombre}: ${buscarObra(c.obraId)!.nombre}.`;
+    return { tipo: "promesaRota", texto, detalle: quien.nombre };
   });
   const compromisos = estado.compromisos.filter((c) => !vence(c));
-  return { lealtades, compromisos, sucesos };
+  const aprobacion = -castigoEnAprobacion * vencidos.length;
+  return { lealtades, compromisos, sucesos, aprobacion };
 }

@@ -249,18 +249,6 @@ footer {
   outline: 4px solid #ffd54a;
 }
 
-.obras {
-  margin-bottom: 1rem;
-}
-
-summary {
-  min-height: 3rem;
-  font-size: 1.3rem;
-  font-weight: 700;
-  line-height: 3rem;
-  cursor: pointer;
-}
-
 .obra {
   margin-bottom: 0.75rem;
   padding: 0.75rem;
@@ -275,4 +263,142 @@ summary {
 
 #juego button:disabled {
   background: #666;
+}
+
+/* Pestañas y ordenanzas. */
+.pestanas,
+.ordenanzas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.pestanas button {
+  flex: 1;
+  width: auto;
+}
+
+#juego button.opcion {
+  margin: 0;
+  color: #111;
+  background: #fff;
+  border: 2px solid #111;
+}
+
+#juego button.opcion[aria-pressed="true"] {
+  color: #fff;
+  background: #111;
+}
+
+.concejal {
+  margin-bottom: 0.75rem;
+  padding: 0.75rem;
+  border: 2px solid #777;
+  border-radius: 0.5rem;
+}
+
+.concejal p {
+  margin: 0.25rem 0;
+}
+
+.a-favor,
+.en-contra {
+  font-weight: 700;
+}
+
+.en-contra {
+  color: #a30000;
+}
+
+/* Caja, aprobación y "Cerrar mes" siempre a mano, justo arriba del pie. */
+.barra {
+  position: sticky;
+  bottom: 1.85rem;
+  z-index: 1060;
+  padding-top: 0.25rem;
+  background: #fff;
+  border-top: 2px solid #111;
+}
+
+.barra .marcador {
+  margin: 0 0 0.25rem;
+  padding: 0;
+  border: 0;
+  font-size: 0.85rem;
+}
+
+.barra button {
+  margin: 0;
+}
+
+#juego .barra button {
+  margin-bottom: 0.25rem;
+}
+
+/* Diario y pantalla final. */
+.ventana {
+  width: min(34rem, calc(100vw - 1rem));
+  max-height: calc(100dvh - 1rem);
+  padding: 1rem;
+  border: 3px solid #111;
+  border-radius: 0.5rem;
+}
+
+.ventana::backdrop {
+  background: rgb(0 0 0 / 60%);
+}
+
+.cabecera {
+  margin: 0;
+  padding-bottom: 0.25rem;
+  font: 700 1.6rem Georgia, serif;
+  text-align: center;
+  border-bottom: 4px double #111;
+}
+
+.fecha {
+  margin: 0.25rem 0;
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.diario h2 {
+  font-family: Georgia, serif;
+  line-height: 1.2;
+}
+
+.final .puntaje {
+  margin: 0;
+  font-size: 2.4rem;
+  text-align: center;
+}
+
+.final .estado {
+  text-align: center;
+}
+
+.final table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.final td {
+  padding: 0.25rem 0;
+  border-bottom: 1px solid #999;
+}
+
+.final td:last-child {
+  text-align: right;
+}
+
+.ventana > button {
+  position: sticky;
+  bottom: -1rem;
+  margin-top: 0.75rem;
+  outline: 0.5rem solid #fff;
+}
+
+.ventana > button:focus-visible {
+  outline: 3px solid #ffd54a;
 }

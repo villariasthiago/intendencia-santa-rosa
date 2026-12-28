@@ -1,0 +1,132 @@
+/** Pestaña del Concejo: ordenanzas, intención de voto y negociación. */
+import { claveDe, MAYORIA, votar } from "../core/concejo";
+import { config } from "../core/config";
+import { impedimentoDeOrdenanza, negociar, nombreDeOrdenanza } from "../core/juego";
+import { buscarObra, cuotaDe } from "../core/obras";
+import { bloques, concejales, obras, type Estado, type Ordenanza, type Resultado } from "../core/tipos";
+import { boton, crear, plata } from "./dom";
+
+export const ORDENANZAS: Ordenanza[] = [
+  { tipo: "tasas" },
+  { tipo: "prestamo" },
+  ...obras.filter((o) => o.grande).map((o) => ({ tipo: "obra", obraId: o.id }) as const),
+];
+
+export interface AccionesDeConcejo {
+  elegir(clave: string): void;
+  votar(ordenanza: Ordenanza): void;
+  aplicar(resultado: Resultado): void;
+}
+
+function detalleDe(estado: Estado, ordenanza: Ordenanza): string[] {
+  if (ordenanza.tipo === "tasas") {
+    const { suba, aprobacion, maximoDeSubas } = config.tasas;
+    return [
+      `Las tasas suben ${suba * 100}% y la aprobación baja ${-aprobacion}.`,
+      `Subidas hechas: ${estado.subasDeTasas} de ${maximoDeSubas}.`,
+    ];
+  }
+  if (ordenanza.tipo === "prestamo") {
+    const { monto, cuotas, cuota } = config.prestamo;
+    return [`Entran ${plata(monto)} y se devuelven en ${cuotas} cuotas de ${plata(cuota)}.`];
+  }
+  const obra = buscarObra(ordenanza.obraId)!;
+  const lineas = [
+    `${obra.cuotas} cuotas de ${plata(cuotaDe(obra.id, estado.mes))}. +${obra.aprobacion} al terminar.`,
+    `Al terminar no aparecen más reclamos de: ${obra.resuelve.join(" y ")}.`,
+  ];
+  const yaEsta = estado.obras.some((o) => o.obraId === obra.id);
+  if (!yaEsta && estado.mes + obra.cuotas - 1 > config.mesesDeMandato) {
+    lineas.push("Ojo: no llega a terminarse en tu mandato.");
+  }
+  return lineas;
+}
+
+export function seccionDeConcejo(estado: Estado, elegida: string, acciones: AccionesDeConcejo) {
+  const seccion = crear("section", "", "concejo");
+  const ordenanza = ORDENANZAS.find((o) => claveDe(o) === elegida) ?? ORDENANZAS[0];
+  const clave = claveDe(ordenanza);
+
+  const lista = crear("div", "", "ordenanzas");
+  for (const o of ORDENANZAS) {
+    const b = boton(
+      nombreDeOrdenanza(o),
+      () => acciones.elegir(claveDe(o)),
+      "opcion",
+      `ordenanza:${claveDe(o)}`,
+    );
+    b.setAttribute("aria-pressed", String(claveDe(o) === clave));
+    lista.append(b);
+  }
+  seccion.append(crear("h2", "Ordenanzas"), lista);
+  seccion.append(...detalleDe(estado, ordenanza).map((l) => crear("p", l)));
+
+  const impedimento = impedimentoDeOrdenanza(estado, ordenanza);
+  const { votos } = votar(estado, ordenanza);
+  const aFavor = votos.filter((v) => v.aFavor).length;
+  const faltan = Math.max(0, MAYORIA - aFavor);
+  if (impedimento) {
+    seccion.append(crear("p", impedimento, "estado"));
+  } else {
+    const cuenta = faltan
+      ? `${faltan === 1 ? "Falta" : "Faltan"} ${faltan} para la mayoría.`
+      : "Alcanza para aprobarla.";
+    seccion.append(crear("p", `A favor: ${aFavor} de ${concejales.length}. ${cuenta}`, "estado"));
+    seccion.append(boton("Llevar a votación", () => acciones.votar(ordenanza), "", "votar"));
+  }
+
+  if (estado.compromisos.length > 0) {
+    const promesas = crear("ul");
+    for (const c of estado.compromisos) {
+      const quien = concejales.find((x) => x.id === c.concejalId)!.nombre;
+      const plazo = c.cumplido
+        ? "cumplida, falta votar"
+        : `empezala antes de cerrar el mes ${Math.min(c.venceMes, config.mesesDeMandato)}`;
+      promesas.append(crear("li", `${quien}: ${buscarObra(c.obraId)!.nombre} (${plazo}).`));
+    }
+    seccion.append(crear("h3", "Tus promesas"), promesas);
+  }
+
+  const disponibles = obras.filter(
+    (o) =>
+      !o.grande &&
+      !estado.obras.some((x) => x.obraId === o.id) &&
+      !estado.compromisos.some((c) => c.obraId === o.id),
+  );
+
+  for (const bloque of bloques) {
+    seccion.append(crear("h3", bloque.nombre));
+    for (const c of concejales.filter((x) => x.bloque === bloque.id)) {
+      const aFavorDe = votos.find((v) => v.concejalId === c.id)!.aFavor;
+      const fila = crear("article", "", "concejal");
+      fila.dataset.concejal = c.id;
+      const voto = impedimento ? "" : aFavorDe ? "✔ A favor" : "✘ En contra";
+      fila.append(
+        crear("strong", c.nombre),
+        crear("p", `Le importa: ${c.interes}. Lealtad: ${estado.lealtades[c.id]}.`),
+        crear("p", voto, aFavorDe ? "a-favor" : "en-contra"),
+      );
+      const puede =
+        !impedimento &&
+        !aFavorDe &&
+        disponibles.length > 0 &&
+        !estado.compromisos.some((x) => x.concejalId === c.id);
+      if (puede) {
+        const selector = crear("select");
+        selector.setAttribute("aria-label", `Obra para prometerle a ${c.nombre}`);
+        selector.append(...disponibles.map((o) => new Option(o.nombre, o.id)));
+        fila.append(
+          selector,
+          boton(
+            "Prometer a cambio del voto",
+            () => acciones.aplicar(negociar(estado, c.id, selector.value, ordenanza)),
+            "",
+            `prometer:${c.id}`,
+          ),
+        );
+      }
+      seccion.append(fila);
+    }
+  }
+  return seccion;
+}

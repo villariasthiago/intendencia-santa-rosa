@@ -1,17 +1,46 @@
 import { config } from "./config";
+import { buscarObra } from "./obras";
 import type { Estado } from "./tipos";
 
 const tope = (x: number) => Math.max(0, Math.min(1, x));
 
-/** De 0 a 100: aprobación, caja, obras terminadas y reclamos resueltos. */
-export function puntaje(estado: Estado): number {
+export interface Desglose {
+  aprobacion: number;
+  caja: number;
+  obras: number;
+  reclamos: number;
+  total: number;
+}
+
+/** Lo que todavía se debe del préstamo. */
+export function deuda({ cuotasDePrestamo }: Estado): number {
+  return cuotasDePrestamo * config.prestamo.cuota;
+}
+
+/** Obras terminadas, contando las grandes por varias. */
+export function obrasTerminadas(estado: Estado): number {
+  return estado.obras
+    .filter((o) => o.terminada)
+    .reduce(
+      (n, o) => n + (buscarObra(o.obraId)!.grande ? config.puntaje.obrasPorObraGrande : 1),
+      0,
+    );
+}
+
+/** De 0 a 100: aprobación, caja sin deuda, obras terminadas y reclamos resueltos. */
+export function desglosar(estado: Estado): Desglose {
   const { pesos, cajaDeReferencia, obrasDeReferencia } = config.puntaje;
   const generados = estado.proximoReclamo - 1 - estado.vueltas;
-  const terminadas = estado.obras.filter((o) => o.terminada).length;
-  return Math.round(
-    pesos.aprobacion * tope(estado.aprobacion / 100) +
-      pesos.caja * tope(estado.caja / cajaDeReferencia) +
-      pesos.obras * tope(terminadas / obrasDeReferencia) +
-      pesos.reclamos * tope(generados ? estado.reclamosResueltos / generados : 0),
-  );
+  const partes = {
+    aprobacion: pesos.aprobacion * tope(estado.aprobacion / 100),
+    caja: pesos.caja * tope((estado.caja - deuda(estado)) / cajaDeReferencia),
+    obras: pesos.obras * tope(obrasTerminadas(estado) / obrasDeReferencia),
+    reclamos: pesos.reclamos * tope(generados ? estado.reclamosResueltos / generados : 0),
+  };
+  const total = Math.round(partes.aprobacion + partes.caja + partes.obras + partes.reclamos);
+  return { ...partes, total };
+}
+
+export function puntaje(estado: Estado): number {
+  return desglosar(estado).total;
 }

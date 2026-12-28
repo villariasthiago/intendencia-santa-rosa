@@ -4,13 +4,22 @@ import { claveDe, revisarCompromisos, votar } from "./concejo";
 import { config } from "./config";
 import { avanzarObras, buscarObra, cuotaDe, ponerEnMarcha } from "./obras";
 import { puntaje } from "./puntaje";
-import { avanzarReclamos, costoDe, empeorar, generarReclamos, plantillaDe } from "./reclamos";
+import {
+  avanzarReclamos,
+  costoDe,
+  empeorar,
+  generarReclamos,
+  plantillaDe,
+  tiposResueltos,
+} from "./reclamos";
 import {
   concejales,
+  plantillas,
   type Estado,
   type Fin,
   type Ordenanza,
   type Resultado,
+  type Suceso,
   type Voto,
 } from "./tipos";
 
@@ -39,6 +48,7 @@ export function nuevaPartida(barrios: string[], semilla: number): Estado {
     lealtades: Object.fromEntries(concejales.map((c) => [c.id, c.lealtad])),
     compromisos: [],
     votadasEsteMes: [],
+    novedades: [],
   });
 }
 
@@ -95,7 +105,14 @@ export function iniciarObra(estado: Estado, obraId: string, barrio: string): Res
   return si(ponerEnMarcha(estado, obraId, barrio));
 }
 
-function impedimentoDeOrdenanza(estado: Estado, ordenanza: Ordenanza): string | undefined {
+export function nombreDeOrdenanza(ordenanza: Ordenanza): string {
+  if (ordenanza.tipo === "tasas") return "Suba de tasas";
+  if (ordenanza.tipo === "prestamo") return "Préstamo";
+  return buscarObra(ordenanza.obraId)!.nombre;
+}
+
+/** Motivo por el que una ordenanza no se puede tratar, si lo hay. */
+export function impedimentoDeOrdenanza(estado: Estado, ordenanza: Ordenanza): string | undefined {
   if (estado.votadasEsteMes.includes(claveDe(ordenanza))) return "Ya se votó este mes.";
   if (ordenanza.tipo === "tasas" && estado.subasDeTasas >= config.tasas.maximoDeSubas) {
     return "No se pueden subir más las tasas.";
@@ -108,6 +125,17 @@ function impedimentoDeOrdenanza(estado: Estado, ordenanza: Ordenanza): string | 
     if (motivo) return motivo;
     if (!buscarObra(ordenanza.obraId)!.grande) return "Esa obra no necesita al Concejo.";
   }
+}
+
+function votacionComoSuceso(ordenanza: Ordenanza, aprobada: boolean, votos: Voto[]): Suceso {
+  const si = votos.filter((v) => v.aFavor).length;
+  const nombre = nombreDeOrdenanza(ordenanza);
+  const resultado = aprobada ? "aprobó" : "rechazó";
+  return {
+    tipo: aprobada ? "aprobada" : "rechazada",
+    texto: `El Concejo ${resultado}: ${nombre} (${si} a ${votos.length - si}).`,
+    detalle: nombre,
+  };
 }
 
 export function proponerOrdenanza(
@@ -123,6 +151,7 @@ export function proponerOrdenanza(
   let nuevo: Estado = {
     ...estado,
     votadasEsteMes: [...estado.votadasEsteMes, clave],
+    novedades: [...estado.novedades, votacionComoSuceso(ordenanza, aprobada, votos)],
     compromisos: estado.compromisos
       .map((c) => (c.ordenanza === clave ? { ...c, votado: true } : c))
       .filter((c) => !(c.votado && c.cumplido)),
@@ -179,9 +208,23 @@ export function cerrarMes(estado: Estado): Resultado {
 
   const obras = avanzarObras(estado.obras);
   const reclamos = avanzarReclamos(estado.reclamos);
-  const concejo = revisarCompromisos(estado);
+  const concejo = revisarCompromisos(estado, estado.mes >= config.mesesDeMandato);
+
+  // Una obra troncal terminada se lleva los reclamos de su tipo, incluidos los parches.
+  const solucionados = tiposResueltos(obras.obras);
+  const solucionado = (r: { plantillaId: string }) =>
+    solucionados.includes(plantillas.find((p) => p.id === r.plantillaId)!.tipo);
+  const quedan = reclamos.reclamos.filter((r) => !solucionado(r));
+  const pendientes = estado.pendientes.filter((r) => !solucionado(r));
+  const porObra =
+    reclamos.reclamos.length - quedan.length + estado.pendientes.length - pendientes.length;
+
   const aprobacion = acotar(
-    estado.aprobacion + obras.aprobacion + reclamos.aprobacion - config.desgasteMensual,
+    estado.aprobacion +
+      obras.aprobacion +
+      reclamos.aprobacion +
+      concejo.aprobacion -
+      config.desgasteMensual,
   );
   const mesesEnRojo = caja < 0 ? estado.mesesEnRojo + 1 : 0;
 
@@ -191,19 +234,23 @@ export function cerrarMes(estado: Estado): Resultado {
     aprobacion,
     mesesEnRojo,
     obras: obras.obras,
-    reclamos: reclamos.reclamos,
-    reclamosResueltos: estado.reclamosResueltos + reclamos.resueltos,
+    reclamos: quedan,
+    pendientes,
+    reclamosResueltos: estado.reclamosResueltos + reclamos.resueltos + porObra,
     cuotasDePrestamo: Math.max(0, estado.cuotasDePrestamo - 1),
     lealtades: concejo.lealtades,
     compromisos: concejo.compromisos,
     votadasEsteMes: [],
+    novedades: [],
     resumen: {
       mes: estado.mes,
       ingresos: entra,
       gastos,
       cuotas: enCuotas,
       cambioDeAprobacion: aprobacion - estado.aprobacion,
-      sucesos: [...obras.sucesos, ...reclamos.sucesos, ...concejo.sucesos],
+      caja,
+      aprobacion,
+      sucesos: [...estado.novedades, ...obras.sucesos, ...reclamos.sucesos, ...concejo.sucesos],
     },
   };
 
