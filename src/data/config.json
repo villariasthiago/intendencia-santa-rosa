@@ -1,0 +1,6 @@
+{
+  "ficticio": true,
+  "mesesDeMandato": 12,
+  "aprobacionMinima": 20,
+  "mesesConCajaNegativaParaPerder": 2
+}
