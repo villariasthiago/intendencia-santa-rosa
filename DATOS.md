@@ -1,9 +1,34 @@
 # Fuentes de datos
 
-Todavía no se usa ningún dato real.
+## Mapa (`public/geo/`)
 
-| Dato | Valor | Fuente | Fecha de consulta |
-|---|---|---|---|
+- **Fuente:** OpenStreetMap, vía Overpass API (https://overpass-api.de/api/interpreter).
+- **Fecha de descarga:** 2026-12-28.
+- **Licencia:** ODbL 1.0. Atribución visible en el mapa: "© colaboradores de OpenStreetMap"
+  (https://www.openstreetmap.org/copyright).
+- **Consultas exactas:** `CONSULTAS` en `scripts/descargar-mapa.ts`. Se repiten con `npm run mapa`.
+
+| Archivo | Contenido | Elementos |
+|---|---|---|
+| `limite.geojson` | Ciudad de Santa Rosa (relación 3399834) | 1 |
+| `barrios.geojson` | Barrios del Municipio de Santa Rosa (relación 3419054) | 65 |
+| `calles-principales.geojson` | Vías trunk, primary, secondary y tertiary, agrupadas por nombre | 151 |
+| `calles-residenciales.geojson` | Vías residential y unclassified, agrupadas por nombre | 594 |
+| `agua.geojson` | Lagunas y cuencos, sin fuentes ornamentales | 17 |
+| `plazas.geojson` | Plazas y parques (`leisure=park`) | 97 |
+
+### Cambios sobre los datos originales
+
+- Coordenadas redondeadas a 5 decimales y calles simplificadas. Los bordes de barrios no se simplifican.
+- Los subbarrios (nivel 10) que caen dentro de un barrio (nivel 9) no se muestran aparte.
+  Por ejemplo, Butaló I, II y III quedan como "Butaló".
+- Se descarta un barrio sin nombre.
+
+### Limitaciones
+
+- Son datos cargados por la comunidad: pueden estar incompletos o desactualizados y no
+  son una delimitación oficial de barrios.
+- Muchas plazas no tienen nombre en OSM o están marcadas solo como un punto.
 
 ## Valores ficticios
 

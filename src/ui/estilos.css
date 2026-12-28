@@ -37,11 +37,33 @@ main {
 
 #mapa {
   height: 45dvh;
-  display: grid;
-  place-items: center;
+  min-height: 18rem;
+  background: #e4e4e4;
+}
+
+#mapa > p {
+  margin: 0;
   padding: 1rem;
   text-align: center;
-  background: #e4e4e4;
+}
+
+#mapa .leaflet-bar a {
+  width: 44px;
+  height: 44px;
+  line-height: 44px;
+}
+
+label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-weight: 600;
+}
+
+select {
+  width: 100%;
+  min-height: 3rem;
+  margin-bottom: 0.75rem;
+  font: inherit;
 }
 
 #panel {
@@ -64,7 +86,11 @@ button:disabled {
 }
 
 footer {
-  font-size: 0.9rem;
+  position: sticky;
+  bottom: 0;
+  z-index: 1100; /* por encima de los controles del mapa */
+  padding: 0.4rem 0.75rem;
+  font-size: 0.75rem;
   text-align: center;
 }
 
@@ -76,5 +102,6 @@ footer {
 
   #mapa {
     height: auto;
+    min-height: 70dvh;
   }
 }
