@@ -36,6 +36,8 @@ export interface Pendiente {
 
 export interface ObraEnMarcha {
   obraId: string;
+  /** Las obras grandes son de toda la ciudad y no tienen barrio. */
+  barrio?: string;
   cuota: number;
   cuotasPagadas: number;
   terminada: boolean;

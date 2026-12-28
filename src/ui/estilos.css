@@ -36,8 +36,9 @@ main {
 }
 
 #mapa {
-  height: 45dvh;
-  min-height: 18rem;
+  position: relative;
+  height: 40dvh;
+  min-height: 14rem;
   background: #e4e4e4;
 }
 
@@ -163,4 +164,115 @@ footer {
     align-self: start;
     height: calc(100dvh - 2rem);
   }
+}
+
+/* En celular el mapa queda fijo arriba mientras se desplaza el panel. */
+@media (max-width: 799px) and (min-height: 560px) {
+  #mapa {
+    position: sticky !important;
+    top: 0;
+    z-index: 1050;
+    border-bottom: 2px solid #111;
+  }
+
+  #juego,
+  .reclamo,
+  .obra {
+    scroll-margin-top: calc(max(40dvh, 14rem) + 0.5rem);
+  }
+}
+
+/* Marcadores: 44 px para el dedo, figura de 32 px. La forma también indica la gravedad. */
+.pin {
+  display: grid;
+  place-items: center;
+}
+
+.pin span {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  font-size: 18px;
+  line-height: 1;
+  background: #fff;
+  border: 2px solid #111;
+  border-radius: 50%;
+}
+
+.pin.reclamo-grave span {
+  border-width: 4px;
+  border-radius: 8px;
+}
+
+.pin.reclamo-protesta span {
+  background: #ffd9d9;
+  border: 4px solid #a30000;
+  border-radius: 0;
+}
+
+.pin.reclamo-protesta::after {
+  content: "!";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 18px;
+  height: 18px;
+  font: 700 14px/18px system-ui, sans-serif;
+  text-align: center;
+  color: #fff;
+  background: #a30000;
+  border-radius: 50%;
+}
+
+.pin.en-arreglo span {
+  opacity: 0.55;
+}
+
+.pin.obra-en-marcha span {
+  border-style: dashed;
+  border-radius: 4px;
+}
+
+.pin.obra-terminada span {
+  background: #bfe3bf;
+  border-radius: 4px;
+}
+
+.pin.elegido span {
+  transform: scale(1.3);
+  box-shadow: 0 0 0 3px #ffd54a;
+}
+
+.reclamo.elegido,
+.obra.elegido {
+  outline: 4px solid #ffd54a;
+}
+
+.obras {
+  margin-bottom: 1rem;
+}
+
+summary {
+  min-height: 3rem;
+  font-size: 1.3rem;
+  font-weight: 700;
+  line-height: 3rem;
+  cursor: pointer;
+}
+
+.obra {
+  margin-bottom: 0.75rem;
+  padding: 0.75rem;
+  border: 2px solid #777;
+  border-radius: 0.5rem;
+}
+
+.obra h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+#juego button:disabled {
+  background: #666;
 }

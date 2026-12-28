@@ -1,3 +1,5 @@
+import { azar } from "./azar.ts";
+
 /** Geometría pura sobre coordenadas GeoJSON: [longitud, latitud]. */
 export type Punto = [number, number];
 export type Anillo = Punto[];
@@ -99,4 +101,26 @@ export function simplificar(linea: Punto[], tolerancia: number): Punto[] {
     ...simplificar(linea.slice(0, indice + 1), tolerancia).slice(0, -1),
     ...simplificar(linea.slice(indice), tolerancia),
   ];
+}
+
+/** Un punto dentro del barrio: la misma semilla da siempre el mismo. */
+export function puntoEnBarrio(poligonos: Poligono[], semilla: number): Punto {
+  const caja = ([borde]: Poligono) => {
+    const xs = borde.map((p) => p[0]);
+    const ys = borde.map((p) => p[1]);
+    const [x0, y0] = [Math.min(...xs), Math.min(...ys)];
+    return { x0, y0, ancho: Math.max(...xs) - x0, alto: Math.max(...ys) - y0 };
+  };
+  const area = (p: Poligono) => caja(p).ancho * caja(p).alto;
+  const mayor = poligonos.reduce((a, b) => (area(b) > area(a) ? b : a));
+  const { x0, y0, ancho, alto } = caja(mayor);
+  for (let i = 0; i < 40; i++) {
+    const [u, s1] = azar(semilla);
+    const [v, s2] = azar(s1);
+    semilla = s2;
+    // Se deja un margen del 15% para no caer sobre las calles del borde.
+    const punto: Punto = [x0 + ancho * (0.15 + 0.7 * u), y0 + alto * (0.15 + 0.7 * v)];
+    if (puntoEnPoligonos(punto, [mayor])) return punto;
+  }
+  return puntoInterior(mayor);
 }

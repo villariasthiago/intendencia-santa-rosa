@@ -28,7 +28,11 @@ export function deserializar(texto: string): Estado | undefined {
     if (!listas.every((n) => Array.isArray(estado[n])) || estado.barrios.length === 0) return;
     const conocidos = [...estado.reclamos, ...estado.pendientes];
     if (!conocidos.every((r: any) => plantillas.some((p) => p.id === r.plantillaId))) return;
-    if (!estado.obras.every((o: any) => obras.some((x) => x.id === o.obraId))) return;
+    const obraValida = (o: any) => {
+      const obra = obras.find((x) => x.id === o.obraId);
+      return !!obra && (obra.grande || estado.barrios.includes(o.barrio));
+    };
+    if (!estado.obras.every(obraValida)) return;
     if (!concejales.every((c) => Number.isFinite(estado.lealtades[c.id]))) return;
     return estado as Estado;
   } catch {

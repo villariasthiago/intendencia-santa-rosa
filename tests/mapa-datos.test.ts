@@ -1,5 +1,6 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { puntoEnBarrio, puntoEnPoligonos, type Poligono } from "../src/core/geo";
 
 const carpeta = new URL("../public/geo/", import.meta.url);
 const leer = (capa: string) =>
@@ -57,5 +58,24 @@ describe("mapa guardado", () => {
       0,
     );
     expect(total).toBeLessThan(1024 * 1024);
+  });
+});
+
+describe("punto para el marcador", () => {
+  const barrios = leer("barrios").map((f: any) => ({
+    nombre: f.properties.nombre as string,
+    poligonos: (f.geometry.type === "Polygon"
+      ? [f.geometry.coordinates]
+      : f.geometry.coordinates) as Poligono[],
+  }));
+
+  it("cae dentro de cada barrio y es repetible", () => {
+    for (const { nombre, poligonos } of barrios) {
+      for (let semilla = 0; semilla < 20; semilla++) {
+        const punto = puntoEnBarrio(poligonos, semilla);
+        expect(puntoEnPoligonos(punto, poligonos), nombre).toBe(true);
+        expect(puntoEnBarrio(poligonos, semilla)).toEqual(punto);
+      }
+    }
   });
 });

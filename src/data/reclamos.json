@@ -1,6 +1,7 @@
 [
   {
     "id": "baches",
+    "icono": "🚧",
     "tipo": "baches",
     "titulo": "Baches en la avenida",
     "descripcion": "Los autos esquivan pozos y los vecinos juntan firmas.",
@@ -24,6 +25,7 @@
   },
   {
     "id": "tierra",
+    "icono": "🚜",
     "tipo": "calles de tierra",
     "titulo": "Calle de tierra intransitable",
     "descripcion": "Con dos gotas no entra ni la ambulancia.",
@@ -54,6 +56,7 @@
   },
   {
     "id": "luminarias",
+    "icono": "💡",
     "tipo": "luminarias",
     "titulo": "Cuadras a oscuras",
     "descripcion": "Hay varias luces quemadas y los vecinos se quejan.",
@@ -77,6 +80,7 @@
   },
   {
     "id": "agua",
+    "icono": "🚰",
     "tipo": "agua",
     "titulo": "Falta de presión de agua",
     "descripcion": "A la tarde no sale agua de las canillas.",
@@ -100,6 +104,7 @@
   },
   {
     "id": "cloacas",
+    "icono": "🚽",
     "tipo": "cloacas",
     "titulo": "Pérdida de cloacas",
     "descripcion": "Hay líquido cloacal en la calle.",
@@ -123,6 +128,7 @@
   },
   {
     "id": "anegamiento",
+    "icono": "🌧️",
     "tipo": "anegamientos",
     "titulo": "Calles anegadas por la lluvia",
     "descripcion": "El agua entró en algunas casas.",
@@ -153,6 +159,7 @@
   },
   {
     "id": "microbasural",
+    "icono": "🗑️",
     "tipo": "basura",
     "titulo": "Microbasural en un baldío",
     "descripcion": "Se acumulan restos de poda y escombros.",
@@ -176,6 +183,7 @@
   },
   {
     "id": "recoleccion",
+    "icono": "🚛",
     "tipo": "basura",
     "titulo": "La recolección no pasa",
     "descripcion": "Las bolsas se juntan en las veredas.",
@@ -199,6 +207,7 @@
   },
   {
     "id": "transporte",
+    "icono": "🚌",
     "tipo": "transporte",
     "titulo": "El colectivo pasa poco",
     "descripcion": "Hay quienes esperan más de una hora.",
@@ -222,6 +231,7 @@
   },
   {
     "id": "arbolado",
+    "icono": "🌳",
     "tipo": "arbolado",
     "titulo": "Árboles con ramas peligrosas",
     "descripcion": "Una rama cayó cerca de una escuela.",
@@ -245,6 +255,7 @@
   },
   {
     "id": "plaza",
+    "icono": "⛲",
     "tipo": "plazas",
     "titulo": "La plaza está abandonada",
     "descripcion": "Juegos rotos y pasto sin cortar.",

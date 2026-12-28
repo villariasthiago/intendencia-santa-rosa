@@ -86,12 +86,13 @@ function impedimento(estado: Estado, obraId: string): string | undefined {
   if (!alcanza(estado.caja, cuotaDe(obraId, estado.mes))) return "No alcanza la caja.";
 }
 
-export function iniciarObra(estado: Estado, obraId: string): Resultado {
+export function iniciarObra(estado: Estado, obraId: string, barrio: string): Resultado {
   if (estado.fin) return no(TERMINADA);
   const motivo = impedimento(estado, obraId);
   if (motivo) return no(motivo);
   if (buscarObra(obraId)!.grande) return no("Una obra grande la tiene que aprobar el Concejo.");
-  return si(ponerEnMarcha(estado, obraId));
+  if (!estado.barrios.includes(barrio)) return no("Elegí un barrio para la obra.");
+  return si(ponerEnMarcha(estado, obraId, barrio));
 }
 
 function impedimentoDeOrdenanza(estado: Estado, ordenanza: Ordenanza): string | undefined {

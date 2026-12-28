@@ -41,5 +41,8 @@ Nada de esto es un dato real. Los montos son "millones de pesos" de juego.
 | `obras.json` | Obras, costos, cuotas y efectos |
 | `concejales.json` | Concejales, bloques, lealtades e intereses (todos inventados) |
 
+Los marcadores de reclamos y obras caen en un punto **ficticio** dentro del barrio: no señalan
+ninguna dirección ni problema real.
+
 Los números se ajustaron con partidas simuladas (`tests/equilibrio.test.ts`), no con datos
 de la ciudad.

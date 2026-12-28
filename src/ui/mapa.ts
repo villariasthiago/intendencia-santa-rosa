@@ -1,7 +1,8 @@
 import L from "leaflet";
 import type { FeatureCollection } from "geojson";
 import "leaflet/dist/leaflet.css";
-import { puntoEnPoligonos, type Poligono } from "../core/geo";
+import { puntoEnBarrio, puntoEnPoligonos, type Poligono } from "../core/geo";
+import type { Marcador } from "./marcadores";
 
 const CAPAS = [
   "limite",
@@ -32,8 +33,15 @@ export interface Eleccion {
 
 export interface Mapa {
   barrios: string[];
-  elegirBarrio(nombre: string): void;
+  /** Resalta el barrio y, salvo que se pida lo contrario, acerca el mapa. */
+  elegirBarrio(nombre: string, acercar?: boolean): void;
+  mostrarMarcadores(lista: Marcador[], elegido: string | undefined, alTocar: Tocar): void;
+  /** Mueve el mapa para que se vean todos los marcadores. */
+  encuadrarMarcadores(): void;
+  irAMarcador(clave: string): void;
 }
+
+type Tocar = (marcador: Marcador) => void;
 
 async function cargar(capa: Capa): Promise<FeatureCollection> {
   const respuesta = await fetch(`${import.meta.env.BASE_URL}geo/${capa}.geojson`);
@@ -75,13 +83,17 @@ export async function crearMapa(
     elegido?.setStyle(BARRIO_ELEGIDO);
   }
 
+  function poligonosDe(f: (typeof datos.barrios.features)[number]): Poligono[] {
+    const g = f.geometry;
+    if (g.type !== "Polygon" && g.type !== "MultiPolygon") return [];
+    return (g.type === "Polygon" ? [g.coordinates] : g.coordinates) as Poligono[];
+  }
+  const geometrias = new Map<string, Poligono[]>(
+    datos.barrios.features.map((f) => [f.properties!.nombre, poligonosDe(f)]),
+  );
+
   function barrioEn({ lng, lat }: L.LatLng): string | undefined {
-    return datos.barrios.features.find((f) => {
-      const g = f.geometry;
-      if (g.type !== "Polygon" && g.type !== "MultiPolygon") return false;
-      const poligonos = g.type === "Polygon" ? [g.coordinates] : g.coordinates;
-      return puntoEnPoligonos([lng, lat], poligonos as Poligono[]);
-    })?.properties?.nombre;
+    return [...geometrias].find(([, p]) => puntoEnPoligonos([lng, lat], p))?.[0];
   }
 
   function tocar(e: L.LeafletMouseEvent, plaza?: string) {
@@ -141,12 +153,70 @@ export async function crearMapa(
   actualizarCalles();
   new ResizeObserver(() => mapa.invalidateSize()).observe(contenedor);
 
+  const puestos = new Map<string, { pin: L.Marker; firma: string }>();
+
+  function icono(m: Marcador, elegido: boolean) {
+    const figura = document.createElement("span");
+    figura.textContent = m.icono;
+    figura.setAttribute("aria-hidden", "true");
+    return L.divIcon({
+      className: `pin ${m.clase}${elegido ? " elegido" : ""}`,
+      html: figura,
+      iconSize: [44, 44],
+    });
+  }
+
+  function mostrarMarcadores(lista: Marcador[], elegido: string | undefined, alTocar: Tocar) {
+    const vigentes = new Set(lista.map((m) => m.clave));
+    for (const [clave, { pin }] of puestos) {
+      if (vigentes.has(clave)) continue;
+      pin.remove();
+      puestos.delete(clave);
+    }
+    for (const m of lista) {
+      const marcado = m.clave === elegido;
+      const firma = `${m.clase}|${m.texto}|${marcado}`;
+      let puesto = puestos.get(m.clave);
+      if (puesto?.firma === firma) continue;
+      if (!puesto) {
+        const [lng, lat] = puntoEnBarrio(geometrias.get(m.barrio)!, m.semilla);
+        const pin = L.marker([lat, lng], { icon: icono(m, marcado) }).addTo(mapa);
+        puesto = { pin, firma };
+        puestos.set(m.clave, puesto);
+      } else {
+        puesto.pin.setIcon(icono(m, marcado));
+        puesto.firma = firma;
+      }
+      puesto.pin.off("click").on("click", () => alTocar(m));
+      puesto.pin.setZIndexOffset((marcado ? 10 : m.orden) * 1000);
+      const elemento = puesto.pin.getElement()!;
+      elemento.title = m.texto;
+      elemento.setAttribute("aria-label", m.texto);
+      // Leaflet hace enfocable el marcador, pero no lo activa con el teclado.
+      elemento.onkeydown = (e) => {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        e.preventDefault();
+        alTocar(m);
+      };
+    }
+  }
+
   return {
     barrios: [...barrios.keys()],
-    elegirBarrio(nombre) {
+    mostrarMarcadores,
+    encuadrarMarcadores() {
+      if (puestos.size === 0) return;
+      const limites = L.latLngBounds([...puestos.values()].map((p) => p.pin.getLatLng()));
+      mapa.fitBounds(limites, { maxZoom: 14, padding: [28, 28] });
+    },
+    irAMarcador(clave) {
+      const puesto = puestos.get(clave);
+      if (puesto) mapa.setView(puesto.pin.getLatLng(), Math.max(mapa.getZoom(), 15));
+    },
+    elegirBarrio(nombre, acercar = true) {
       marcar(nombre);
       const capa = barrios.get(nombre);
-      if (capa) mapa.fitBounds(capa.getBounds(), { maxZoom: 15, padding: [24, 24] });
+      if (capa && acercar) mapa.fitBounds(capa.getBounds(), { maxZoom: 15, padding: [24, 24] });
       alElegir({ barrio: capa ? nombre : undefined });
     },
   };

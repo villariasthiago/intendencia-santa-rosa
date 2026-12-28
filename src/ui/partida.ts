@@ -1,10 +1,13 @@
-/** Panel de juego mínimo. Las reglas están en src/core. */
+/** Panel de juego. Las reglas están en src/core. */
 import { cuotas, gastosFijos, ingresos } from "../core/caja";
 import { config } from "../core/config";
 import { deserializar, serializar } from "../core/guardado";
-import { cerrarMes, nuevaPartida, resolverReclamo } from "../core/juego";
+import { cerrarMes, iniciarObra, nuevaPartida, resolverReclamo } from "../core/juego";
+import { cuotaDe } from "../core/obras";
 import { costoDe, plantillaDe } from "../core/reclamos";
-import type { Estado, Reclamo, Resultado } from "../core/tipos";
+import { obras, type Estado, type Obra, type Reclamo, type Resultado } from "../core/tipos";
+import type { Mapa } from "./mapa";
+import { claveDeReclamo, marcadoresDe, type Marcador } from "./marcadores";
 
 const CLAVE = "intendencia-santa-rosa";
 const GRAVEDAD = { nuevo: "Nuevo", grave: "Grave", protesta: "Protesta" };
@@ -53,14 +56,36 @@ function guardar(estado: Estado | undefined) {
   }
 }
 
-export function iniciarPartida(
-  contenedor: HTMLElement,
-  barrios: string[],
-  verBarrio: (barrio: string) => void,
-) {
+export function iniciarPartida(contenedor: HTMLElement, mapa: Mapa) {
   const texto = leer();
   let estado = texto ? deserializar(texto) : undefined;
   let aviso = texto && !estado ? "La partida guardada es de una versión anterior o está dañada. Empezá una nueva." : "";
+
+  let barrioElegido: string | undefined;
+  let elegido: string | undefined;
+  let obrasAbiertas = false;
+  let mesEncuadrado: number | undefined;
+
+  function irA(selector: string) {
+    contenedor.querySelector(selector)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function tocarMarcador(m: Marcador) {
+    elegido = m.clave;
+    const [tipo, id] = m.clave.split(":");
+    if (tipo === "obra") obrasAbiertas = true;
+    mapa.elegirBarrio(m.barrio, false); // redibuja el panel
+    irA(`[data-${tipo}="${id}"]`);
+  }
+
+  function verReclamo(r: Reclamo) {
+    elegido = claveDeReclamo(r);
+    mapa.elegirBarrio(r.barrio, false);
+    mapa.irAMarcador(elegido);
+    // Si el mapa no queda fijo (compu o pantalla baja), se sube a mirarlo.
+    const contenedorMapa = document.querySelector("#mapa")!;
+    if (contenedorMapa.getBoundingClientRect().bottom < 100) contenedorMapa.scrollIntoView();
+  }
 
   function cambiar(nuevo: Estado | undefined) {
     estado = nuevo;
@@ -77,14 +102,21 @@ export function iniciarPartida(
     }
   }
 
-  const empezar = () => cambiar(nuevaPartida(barrios, Math.floor(Math.random() * 2 ** 32)));
+  const empezar = () => {
+    mesEncuadrado = undefined;
+    cambiar(nuevaPartida(mapa.barrios, Math.floor(Math.random() * 2 ** 32)));
+  };
 
   function tarjeta(e: Estado, r: Reclamo) {
     const p = plantillaDe(r);
-    const t = crear("article", "", `reclamo ${r.gravedad}`);
+    const marcado = elegido === claveDeReclamo(r) ? " elegido" : "";
+    const t = crear("article", "", `reclamo ${r.gravedad}${marcado}`);
+    t.dataset.reclamo = String(r.id);
+    const ver = boton(`📍 ${r.barrio}`, () => verReclamo(r), "enlace");
+    ver.dataset.foco = `ver:${r.id}`;
     t.append(
-      crear("h3", p.titulo),
-      boton(`📍 ${r.barrio}`, () => verBarrio(r.barrio), "enlace"),
+      crear("h3", `${p.icono} ${p.titulo}`),
+      ver,
       crear("p", p.descripcion),
     );
     if (r.arreglo) {
@@ -99,14 +131,54 @@ export function iniciarPartida(
         : o.meses === 0
           ? "en el acto"
           : meses(o.meses);
-      t.append(
-        boton(
-          `${o.texto} · ${plata(costoDe(o, r, e.mes))} · +${o.aprobacion} · ${plazo}`,
-          () => aplicar(resolverReclamo(e, r.id, o.id)),
-        ),
+      const opcion = boton(
+        `${o.texto} · ${plata(costoDe(o, r, e.mes))} · +${o.aprobacion} · ${plazo}`,
+        () => aplicar(resolverReclamo(e, r.id, o.id)),
       );
+      opcion.dataset.foco = `opcion:${r.id}:${o.id}`;
+      t.append(opcion);
     }
     return t;
+  }
+
+  function tarjetaDeObra(e: Estado, obra: Obra) {
+    const enMarcha = e.obras.find((o) => o.obraId === obra.id);
+    const t = crear("article", "", "obra");
+    t.dataset.obra = obra.id;
+    if (elegido === `obra:${obra.id}`) t.classList.add("elegido");
+    t.append(crear("h3", `${obra.icono} ${obra.nombre}`));
+    if (enMarcha) {
+      const donde = enMarcha.barrio ? ` en ${enMarcha.barrio}` : "";
+      const avance = enMarcha.terminada
+        ? `Terminada${donde}.`
+        : `En marcha${donde}: cuota ${enMarcha.cuotasPagadas} de ${obra.cuotas} pagada.`;
+      t.append(crear("p", avance, "estado"));
+      return t;
+    }
+    const cuota = cuotaDe(obra.id, e.mes);
+    t.append(
+      crear("p", `${obra.cuotas} cuotas de ${plata(cuota)}. +${obra.aprobacion} al terminar.`),
+    );
+    if (obra.grande) {
+      t.append(crear("p", "Necesita la aprobación del Concejo.", "estado"));
+      return t;
+    }
+    const empezarObra = boton(
+      barrioElegido ? `Empezar en ${barrioElegido}` : "Elegí un barrio en el mapa",
+      () => aplicar(iniciarObra(e, obra.id, barrioElegido!)),
+    );
+    empezarObra.disabled = !barrioElegido;
+    empezarObra.dataset.foco = `obra:${obra.id}`;
+    t.append(empezarObra);
+    return t;
+  }
+
+  function seccionDeObras(e: Estado) {
+    const seccion = crear("details", "", "obras");
+    seccion.open = obrasAbiertas;
+    seccion.addEventListener("toggle", () => (obrasAbiertas = seccion.open));
+    seccion.append(crear("summary", "Obras"), ...obras.map((o) => tarjetaDeObra(e, o)));
+    return seccion;
   }
 
   function resumen(e: Estado) {
@@ -124,7 +196,26 @@ export function iniciarPartida(
     return caja;
   }
 
+  function dibujarMapa() {
+    const e = estado;
+    mapa.mostrarMarcadores(e ? marcadoresDe(e) : [], elegido, tocarMarcador);
+    // Cada mes se acomoda el mapa una vez para que se vean los reclamos.
+    if (e && !e.fin && e.mes !== mesEncuadrado) {
+      mesEncuadrado = e.mes;
+      mapa.encuadrarMarcadores();
+    }
+  }
+
   function dibujar() {
+    const foco = (document.activeElement as HTMLElement | null)?.dataset.foco;
+    dibujarPanel();
+    dibujarMapa();
+    if (foco) {
+      contenedor.querySelector<HTMLElement>(`[data-foco="${foco}"]`)?.focus({ preventScroll: true });
+    }
+  }
+
+  function dibujarPanel() {
     contenedor.replaceChildren();
     if (aviso) {
       const alerta = crear("p", aviso, "aviso");
@@ -165,6 +256,7 @@ export function iniciarPartida(
       ),
       crear("h2", "Reclamos"),
       ...e.reclamos.map((r) => tarjeta(e, r)),
+      seccionDeObras(e),
       boton("Cerrar mes", () => {
         aplicar(cerrarMes(e));
         contenedor.scrollIntoView();
@@ -180,4 +272,10 @@ export function iniciarPartida(
   }
 
   dibujar();
+  return {
+    elegirBarrio(barrio: string | undefined) {
+      barrioElegido = barrio;
+      dibujar();
+    },
+  };
 }

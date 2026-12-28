@@ -11,8 +11,8 @@ export function cuotaDe(obraId: string, mes: number): number {
 }
 
 /** Pone la obra en marcha y da por cumplidas las promesas sobre ella. La cuota queda fija. */
-export function ponerEnMarcha(estado: Estado, obraId: string): Estado {
-  const nueva = { obraId, cuota: cuotaDe(obraId, estado.mes), cuotasPagadas: 0, terminada: false };
+export function ponerEnMarcha(estado: Estado, obraId: string, barrio?: string): Estado {
+  const nueva = { obraId, barrio, cuota: cuotaDe(obraId, estado.mes), cuotasPagadas: 0, terminada: false };
   return {
     ...estado,
     obras: [...estado.obras, nueva],
@@ -34,7 +34,8 @@ export function avanzarObras(enMarcha: ObraEnMarcha[]) {
     const terminada = cuotasPagadas >= obra.cuotas;
     if (terminada) {
       aprobacion += obra.aprobacion;
-      sucesos.push(`Se inauguró: ${obra.nombre}.`);
+      const donde = o.barrio ? ` (${o.barrio})` : "";
+      sucesos.push(`Se inauguró: ${obra.nombre}${donde}.`);
     }
     return { ...o, cuotasPagadas, terminada };
   });

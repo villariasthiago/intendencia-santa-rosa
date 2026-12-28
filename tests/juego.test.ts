@@ -33,7 +33,7 @@ describe("fin de la partida", () => {
     const final = estadoDe(cerrarMes({ ...sinReclamos(), mes: 12, aprobacion: 70 }));
     expect(final.fin).toMatchObject({ motivo: "mandato" });
     expect(cerrarMes(final).ok).toBe(false);
-    expect(iniciarObra(final, "garita").ok).toBe(false);
+    expect(iniciarObra(final, "garita", "Centro").ok).toBe(false);
     expect(resolverReclamo(final, 1, "parche").ok).toBe(false);
     expect(proponerOrdenanza(final, { tipo: "tasas" }).ok).toBe(false);
   });
@@ -55,7 +55,7 @@ describe("fin de la partida", () => {
       caja: 99999,
       proximoReclamo: 11,
       reclamosResueltos: 10,
-      obras: Array(4).fill({ obraId: "garita", cuota: 1, cuotasPagadas: 2, terminada: true }),
+      obras: Array(4).fill({ obraId: "garita", barrio: "Centro", cuota: 1, cuotasPagadas: 2, terminada: true }),
     };
     expect(puntaje(todo)).toBe(100);
   });

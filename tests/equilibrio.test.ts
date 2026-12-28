@@ -3,6 +3,7 @@ import {
   derrochona,
   jugar,
   mixta,
+  mixtaConObras,
   noHacerNada,
   prudente,
   siempreBarata,
@@ -56,6 +57,12 @@ describe("parche contra solución de fondo (1000 partidas)", () => {
   it("ni siempre barata ni siempre cara ganan la mayoría", () => {
     expect(barata.ganadas).toBeLessThan(500);
     expect(cara.ganadas).toBeLessThan(500);
+  });
+
+  it("hacer obras barriales conviene", () => {
+    const conObras = rendimiento(mixtaConObras);
+    expect(conObras.ganadas).toBeGreaterThan(700);
+    expect(conObras.puntaje).toBeGreaterThan(combinada.puntaje);
   });
 
   it("la mixta puntúa mejor que las dos", () => {

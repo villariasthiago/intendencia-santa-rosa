@@ -75,12 +75,12 @@ describe("concejo", () => {
   it("votar y después cumplir cierra el compromiso", () => {
     const prometido = estadoDe(negociar(conLealtades(5), "c6", "garita", prestamo));
     const votado = proponer(prometido, prestamo).estado;
-    expect(estadoDe(iniciarObra(votado, "garita")).compromisos).toHaveLength(0);
+    expect(estadoDe(iniciarObra(votado, "garita", "Centro")).compromisos).toHaveLength(0);
   });
 
   it("cumplir antes de votar mantiene el voto prometido", () => {
     const prometido = estadoDe(negociar(conLealtades(5), "c6", "garita", prestamo));
-    const cumplido = estadoDe(iniciarObra(prometido, "garita"));
+    const cumplido = estadoDe(iniciarObra(prometido, "garita", "Centro"));
     const { aprobada, estado } = proponer(cumplido, prestamo);
     expect(aprobada).toBe(true);
     expect(estado.compromisos).toHaveLength(0);
@@ -88,7 +88,7 @@ describe("concejo", () => {
 
   it("una promesa cumplida no vence ni cuesta lealtad", () => {
     const prometido = estadoDe(negociar(conLealtades(5), "c6", "garita", prestamo));
-    const cumplido = estadoDe(iniciarObra(prometido, "garita"));
+    const cumplido = estadoDe(iniciarObra(prometido, "garita", "Centro"));
     const despues = revisarCompromisos({ ...cumplido, mes: 12 });
     expect(despues.sucesos).toHaveLength(0);
     expect(despues.lealtades.c6).toBe(cumplido.lealtades.c6);

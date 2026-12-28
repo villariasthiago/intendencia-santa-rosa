@@ -52,8 +52,8 @@
   "puntaje": {
     "pesos": {
       "aprobacion": 40,
-      "caja": 20,
-      "obras": 20,
+      "caja": 10,
+      "obras": 30,
       "reclamos": 20
     },
     "cajaDeReferencia": 1500,

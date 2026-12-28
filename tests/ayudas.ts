@@ -27,7 +27,7 @@ export const prudente: Estrategia = (estado) => {
   }
   if (e.caja > 500) {
     const obra = obras.find((o) => !o.grande && !e.obras.some((x) => x.obraId === o.id));
-    if (obra) e = estadoDe(iniciarObra(e, obra.id));
+    if (obra) e = estadoDe(iniciarObra(e, obra.id, BARRIOS[0]));
   }
   return e;
 };
@@ -42,7 +42,7 @@ export const derrochona: Estrategia = (estado) => {
     if (elegida) e = estadoDe(resolverReclamo(e, r.id, elegida.id));
   }
   for (const obra of obras) {
-    const resultado = iniciarObra(e, obra.id);
+    const resultado = iniciarObra(e, obra.id, BARRIOS[0]);
     if (resultado.ok) e = resultado.estado;
   }
   return e;
@@ -76,6 +76,18 @@ export const mixta: Estrategia = (estado) => {
     if (alcanza(e.caja, costoDe(opcion, r, e.mes))) {
       e = estadoDe(resolverReclamo(e, r.id, opcion.id));
     }
+  }
+  return e;
+};
+
+export const mixtaConObras: Estrategia = (estado) => {
+  let e = mixta(estado);
+  // Solo con resto de caja, y obras que llegan a terminarse dentro del mandato.
+  if (e.caja > 400) {
+    const obra = obras.find(
+      (o) => !o.grande && e.mes + o.cuotas - 1 <= 12 && !e.obras.some((x) => x.obraId === o.id),
+    );
+    if (obra) e = estadoDe(iniciarObra(e, obra.id, BARRIOS[e.mes % BARRIOS.length]));
   }
   return e;
 };
