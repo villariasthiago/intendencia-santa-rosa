@@ -4,7 +4,7 @@ import { claveDe, revisarCompromisos, votar } from "./concejo";
 import { config } from "./config";
 import { avanzarObras, buscarObra, cuotaDe, ponerEnMarcha } from "./obras";
 import { puntaje } from "./puntaje";
-import { avanzarReclamos, costoDe, generarReclamos, plantillaDe } from "./reclamos";
+import { avanzarReclamos, costoDe, empeorar, generarReclamos, plantillaDe } from "./reclamos";
 import {
   concejales,
   type Estado,
@@ -33,6 +33,8 @@ export function nuevaPartida(barrios: string[], semilla: number): Estado {
     reclamos: [],
     proximoReclamo: 1,
     reclamosResueltos: 0,
+    pendientes: [],
+    vueltas: 0,
     obras: [],
     lealtades: Object.fromEntries(concejales.map((c) => [c.id, c.lealtad])),
     compromisos: [],
@@ -51,14 +53,22 @@ export function resolverReclamo(estado: Estado, reclamoId: number, opcionId: str
   if (!alcanza(estado.caja, costo)) return no("No alcanza la caja.");
 
   const caja = estado.caja - costo;
-  // Sin plazo: se resuelve en el acto.
+  // Sin plazo: se atiende en el acto. Si es un parche, queda agendada la vuelta.
   if (opcion.meses === 0) {
+    const { plantillaId, barrio, gravedad } = reclamo;
+    const vuelta = opcion.vuelveEn && {
+      plantillaId,
+      barrio,
+      gravedad: empeorar(gravedad),
+      vuelveMes: estado.mes + opcion.vuelveEn,
+    };
     return si({
       ...estado,
       caja,
       aprobacion: acotar(estado.aprobacion + opcion.aprobacion),
       reclamos: estado.reclamos.filter((r) => r.id !== reclamoId),
-      reclamosResueltos: estado.reclamosResueltos + 1,
+      reclamosResueltos: estado.reclamosResueltos + (vuelta ? 0 : 1),
+      pendientes: vuelta ? [...estado.pendientes, vuelta] : estado.pendientes,
     });
   }
   const arreglo = { mesesRestantes: opcion.meses, aprobacion: opcion.aprobacion };
@@ -112,9 +122,9 @@ export function proponerOrdenanza(
   let nuevo: Estado = {
     ...estado,
     votadasEsteMes: [...estado.votadasEsteMes, clave],
-    compromisos: estado.compromisos.map((c) =>
-      c.ordenanza === clave ? { ...c, votado: true } : c,
-    ),
+    compromisos: estado.compromisos
+      .map((c) => (c.ordenanza === clave ? { ...c, votado: true } : c))
+      .filter((c) => !(c.votado && c.cumplido)),
   };
   if (aprobada && ordenanza.tipo === "tasas") {
     nuevo.subasDeTasas++;
@@ -147,7 +157,14 @@ export function negociar(
   const motivo = impedimentoDeOrdenanza(estado, ordenanza);
   if (motivo) return no(motivo);
   const venceMes = estado.mes + config.concejo.plazoDeCompromiso;
-  const compromiso = { concejalId, obraId, ordenanza: claveDe(ordenanza), venceMes, votado: false };
+  const compromiso = {
+    concejalId,
+    obraId,
+    ordenanza: claveDe(ordenanza),
+    venceMes,
+    votado: false,
+    cumplido: false,
+  };
   return si({ ...estado, compromisos: [...estado.compromisos, compromiso] });
 }
 

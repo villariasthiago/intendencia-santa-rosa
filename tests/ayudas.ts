@@ -48,6 +48,38 @@ export const derrochona: Estrategia = (estado) => {
   return e;
 };
 
+function siempre(indice: 0 | -1): Estrategia {
+  return (estado) => {
+    let e = estado;
+    for (const r of e.reclamos) {
+      if (r.arreglo) continue;
+      const opcion = plantillaDe(r).opciones.at(indice)!;
+      if (alcanza(e.caja, costoDe(opcion, r, e.mes))) {
+        e = estadoDe(resolverReclamo(e, r.id, opcion.id));
+      }
+    }
+    return e;
+  };
+}
+
+export const siempreBarata = siempre(0);
+export const siempreCara = siempre(-1);
+
+/** Primero lo urgente: de fondo si queda plata, parche si no. No hace obras. */
+export const mixta: Estrategia = (estado) => {
+  let e = estado;
+  const orden = { protesta: 0, grave: 1, nuevo: 2 };
+  for (const r of [...e.reclamos].sort((a, b) => orden[a.gravedad] - orden[b.gravedad])) {
+    if (r.arreglo) continue;
+    const [barata, deFondo] = plantillaDe(r).opciones;
+    const opcion = e.caja >= costoDe(deFondo, r, e.mes) ? deFondo : barata;
+    if (alcanza(e.caja, costoDe(opcion, r, e.mes))) {
+      e = estadoDe(resolverReclamo(e, r.id, opcion.id));
+    }
+  }
+  return e;
+};
+
 export function jugar(estrategia: Estrategia, semilla: number): Estado {
   let e = partida(semilla);
   while (!e.fin) e = estadoDe(cerrarMes(estrategia(e)));

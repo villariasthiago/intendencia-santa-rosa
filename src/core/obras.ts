@@ -16,7 +16,10 @@ export function ponerEnMarcha(estado: Estado, obraId: string): Estado {
   return {
     ...estado,
     obras: [...estado.obras, nueva],
-    compromisos: estado.compromisos.filter((c) => c.obraId !== obraId),
+    // La promesa cumplida se guarda hasta que se use el voto.
+    compromisos: estado.compromisos
+      .map((c) => (c.obraId === obraId ? { ...c, cumplido: true } : c))
+      .filter((c) => !(c.votado && c.cumplido)),
   };
 }
 

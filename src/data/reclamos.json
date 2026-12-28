@@ -10,7 +10,8 @@
         "texto": "Bacheo rápido",
         "costo": 40,
         "aprobacion": 1,
-        "meses": 0
+        "meses": 0,
+        "vuelveEn": 2
       },
       {
         "id": "repavimentar",
@@ -32,7 +33,8 @@
         "texto": "Pasar la máquina",
         "costo": 30,
         "aprobacion": 1,
-        "meses": 0
+        "meses": 0,
+        "vuelveEn": 3
       },
       {
         "id": "enripiar",
@@ -61,7 +63,8 @@
         "texto": "Cambiar las lámparas",
         "costo": 35,
         "aprobacion": 2,
-        "meses": 0
+        "meses": 0,
+        "vuelveEn": 2
       },
       {
         "id": "led",
@@ -83,7 +86,8 @@
         "texto": "Mandar camiones cisterna",
         "costo": 45,
         "aprobacion": 1,
-        "meses": 0
+        "meses": 0,
+        "vuelveEn": 3
       },
       {
         "id": "caneria",
@@ -105,7 +109,8 @@
         "texto": "Desobstruir",
         "costo": 50,
         "aprobacion": 2,
-        "meses": 0
+        "meses": 0,
+        "vuelveEn": 2
       },
       {
         "id": "cambiar",
@@ -127,7 +132,8 @@
         "texto": "Bombear el agua",
         "costo": 55,
         "aprobacion": 2,
-        "meses": 0
+        "meses": 0,
+        "vuelveEn": 3
       },
       {
         "id": "desagues",
@@ -156,7 +162,8 @@
         "texto": "Levantar la basura",
         "costo": 30,
         "aprobacion": 1,
-        "meses": 0
+        "meses": 0,
+        "vuelveEn": 2
       },
       {
         "id": "punto",
@@ -178,7 +185,8 @@
         "texto": "Mandar un camión de refuerzo",
         "costo": 40,
         "aprobacion": 2,
-        "meses": 0
+        "meses": 0,
+        "vuelveEn": 3
       },
       {
         "id": "recorrido",
@@ -200,7 +208,8 @@
         "texto": "Sumar un coche en hora pico",
         "costo": 70,
         "aprobacion": 3,
-        "meses": 0
+        "meses": 0,
+        "vuelveEn": 2
       },
       {
         "id": "paradas",
@@ -222,7 +231,8 @@
         "texto": "Podar lo urgente",
         "costo": 25,
         "aprobacion": 1,
-        "meses": 0
+        "meses": 0,
+        "vuelveEn": 3
       },
       {
         "id": "plan",
@@ -244,7 +254,8 @@
         "texto": "Cortar el pasto",
         "costo": 20,
         "aprobacion": 1,
-        "meses": 0
+        "meses": 0,
+        "vuelveEn": 2
       },
       {
         "id": "juegos",

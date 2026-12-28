@@ -22,6 +22,16 @@ export interface Reclamo {
   gravedad: Gravedad;
   /** Presente cuando ya se decidió el arreglo y todavía no terminó. */
   arreglo?: { mesesRestantes: number; aprobacion: number };
+  /** Ya lo habían parchado y volvió. */
+  volvio?: boolean;
+}
+
+/** Un parche que todavía aguanta: el reclamo vuelve en `vuelveMes`. */
+export interface Pendiente {
+  plantillaId: string;
+  barrio: string;
+  gravedad: Gravedad;
+  vuelveMes: number;
 }
 
 export interface ObraEnMarcha {
@@ -40,6 +50,8 @@ export interface Compromiso {
   ordenanza: string;
   venceMes: number;
   votado: boolean;
+  /** La obra prometida ya está en marcha. */
+  cumplido: boolean;
 }
 
 export interface Voto {
@@ -73,6 +85,9 @@ export interface Estado {
   reclamos: Reclamo[];
   proximoReclamo: number;
   reclamosResueltos: number;
+  pendientes: Pendiente[];
+  /** Reclamos que volvieron: no cuentan como problemas nuevos. */
+  vueltas: number;
   obras: ObraEnMarcha[];
   lealtades: Record<string, number>;
   compromisos: Compromiso[];

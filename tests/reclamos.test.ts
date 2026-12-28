@@ -54,7 +54,7 @@ describe("reclamos", () => {
     const antes = conReclamo();
     const despues = estadoDe(resolverReclamo(antes, 1, "parche"));
     expect(despues.reclamos).toHaveLength(0);
-    expect(despues.reclamosResueltos).toBe(1);
+    expect(despues.reclamosResueltos).toBe(0); // es un parche: ver vueltas.test.ts
     expect(despues.caja).toBe(antes.caja - 40);
     expect(despues.aprobacion).toBe(antes.aprobacion + 1);
     expect(antes.reclamos).toEqual([reclamo]);

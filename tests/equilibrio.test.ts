@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { derrochona, jugar, noHacerNada, prudente, type Estrategia } from "./ayudas";
+import {
+  derrochona,
+  jugar,
+  mixta,
+  noHacerNada,
+  prudente,
+  siempreBarata,
+  siempreCara,
+  type Estrategia,
+} from "./ayudas";
 
 const PARTIDAS = 200;
 
@@ -22,5 +31,36 @@ describe("equilibrio del juego", () => {
 
   it("derrochar funde la caja seguido", () => {
     expect(finales(derrochona).caja).toBeGreaterThan(PARTIDAS * 0.5);
+  });
+});
+
+/** Victorias y puntaje promedio; una derrota cuenta como 0. */
+function rendimiento(estrategia: Estrategia) {
+  let ganadas = 0;
+  let suma = 0;
+  for (let semilla = 1; semilla <= 1000; semilla++) {
+    const fin = jugar(estrategia, semilla).fin!;
+    if (fin.motivo === "mandato") {
+      ganadas++;
+      suma += fin.puntaje;
+    }
+  }
+  return { ganadas, puntaje: suma / 1000 };
+}
+
+describe("parche contra solución de fondo (1000 partidas)", () => {
+  const barata = rendimiento(siempreBarata);
+  const cara = rendimiento(siempreCara);
+  const combinada = rendimiento(mixta);
+
+  it("ni siempre barata ni siempre cara ganan la mayoría", () => {
+    expect(barata.ganadas).toBeLessThan(500);
+    expect(cara.ganadas).toBeLessThan(500);
+  });
+
+  it("la mixta puntúa mejor que las dos", () => {
+    expect(combinada.puntaje).toBeGreaterThan(barata.puntaje);
+    expect(combinada.puntaje).toBeGreaterThan(cara.puntaje);
+    expect(combinada.ganadas).toBeGreaterThan(700);
   });
 });

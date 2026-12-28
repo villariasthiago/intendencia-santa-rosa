@@ -1,6 +1,13 @@
 import { config } from "./config";
 import { buscarObra } from "./obras";
-import { concejales, type Concejal, type Estado, type Ordenanza, type Voto } from "./tipos";
+import {
+  concejales,
+  type Compromiso,
+  type Concejal,
+  type Estado,
+  type Ordenanza,
+  type Voto,
+} from "./tipos";
 
 export const MAYORIA = Math.floor(concejales.length / 2) + 1;
 
@@ -43,7 +50,8 @@ export function votar(estado: Estado, ordenanza: Ordenanza): { aprobada: boolean
 
 /** Las promesas vencidas sin cumplir cuestan lealtad. */
 export function revisarCompromisos(estado: Estado) {
-  const vencidos = estado.compromisos.filter((c) => estado.mes >= c.venceMes);
+  const vence = (c: Compromiso) => !c.cumplido && estado.mes >= c.venceMes;
+  const vencidos = estado.compromisos.filter(vence);
   const lealtades = { ...estado.lealtades };
   const sucesos = vencidos.map((c) => {
     lealtades[c.concejalId] = Math.max(
@@ -53,6 +61,6 @@ export function revisarCompromisos(estado: Estado) {
     const quien = concejales.find((x) => x.id === c.concejalId)!.nombre;
     return `No cumpliste con ${quien}: ${buscarObra(c.obraId)!.nombre}.`;
   });
-  const compromisos = estado.compromisos.filter((c) => estado.mes < c.venceMes);
+  const compromisos = estado.compromisos.filter((c) => !vence(c));
   return { lealtades, compromisos, sucesos };
 }

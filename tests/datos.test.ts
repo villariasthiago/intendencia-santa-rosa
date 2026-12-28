@@ -19,6 +19,15 @@ describe("datos del juego", () => {
     }
   });
 
+  it("solo la opción más barata es temporal, y se hace en el acto", () => {
+    for (const { opciones } of plantillas) {
+      const [barata, ...deFondo] = opciones;
+      expect([2, 3]).toContain(barata.vuelveEn);
+      expect(barata.meses).toBe(0);
+      for (const o of deFondo) expect(o.vuelveEn).toBeUndefined();
+    }
+  });
+
   it("cubren los 10 tipos de reclamo", () => {
     expect(new Set(plantillas.map((p) => p.tipo)).size).toBe(10);
   });

@@ -60,7 +60,7 @@ export function iniciarPartida(
 ) {
   const texto = leer();
   let estado = texto ? deserializar(texto) : undefined;
-  let aviso = texto && !estado ? "La partida guardada no se pudo leer. Empezá una nueva." : "";
+  let aviso = texto && !estado ? "La partida guardada es de una versión anterior o está dañada. Empezá una nueva." : "";
 
   function cambiar(nuevo: Estado | undefined) {
     estado = nuevo;
@@ -91,9 +91,14 @@ export function iniciarPartida(
       t.append(crear("p", `En obra: falta ${meses(r.arreglo.mesesRestantes)}.`, "estado"));
       return t;
     }
+    if (r.volvio) t.append(crear("p", "Volvió: el parche no aguantó.", "estado"));
     if (r.gravedad !== "nuevo") t.append(crear("p", GRAVEDAD[r.gravedad], "estado"));
     for (const o of p.opciones) {
-      const plazo = o.meses === 0 ? "en el acto" : meses(o.meses);
+      const plazo = o.vuelveEn
+        ? `parche: vuelve en ${meses(o.vuelveEn)}`
+        : o.meses === 0
+          ? "en el acto"
+          : meses(o.meses);
       t.append(
         boton(
           `${o.texto} · ${plata(costoDe(o, r, e.mes))} · +${o.aprobacion} · ${plazo}`,
