@@ -1,0 +1,67 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  font-family: system-ui, sans-serif;
+  line-height: 1.35;
+  color: #111;
+  background: #fff;
+}
+
+#maqueta {
+  flex: 1;
+  min-height: 0;
+}
+
+#tablero {
+  padding: 0.6rem 0.75rem;
+  border-top: 2px solid #111;
+}
+
+h1 {
+  margin: 0 0 0.4rem;
+  font-size: 1.05rem;
+}
+
+#leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1rem;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+}
+
+.muestra {
+  display: inline-block;
+  width: 1.4rem;
+  height: 0.6rem;
+  margin-right: 0.35rem;
+  border: 1px solid #111;
+}
+
+#datos,
+.nota {
+  margin: 0.4rem 0 0;
+  font-size: 0.85rem;
+}
+
+.cartel {
+  padding: 0.15rem 0.5rem;
+  border-radius: 0.3rem;
+  background: #fffdf5;
+  border: 1px solid #111;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.maplibregl-ctrl-group button {
+  width: 44px;
+  height: 44px;
+}

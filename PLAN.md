@@ -10,8 +10,13 @@ Al terminar, marcar la casilla.
 - [x] R2b. Elección 2027: alianza, lista y Concejo
 - [x] R3. Problemas reales de Santa Rosa
 - [x] R3c. Parque Lineal, vías y laguna
-- [ ] R4. Eje liberal y reelección
-- [ ] R5. Economía real y equilibrio final
+- [x] R4a. Decir que no: rechazar, patear y derivar
+- [x] R5a. Economía real
+- [ ] R4b. Presupuesto por área y tasas
+- [ ] R4c. Organigrama y planta
+- [ ] R4d. Reelección
+- [ ] R5b. Equilibrio final
+- [ ] M1 a M4. Mapa 3D (va en paralelo; ver la sección M)
 
 ## R1. Reglas legales
 - Leer la Constitución de La Pampa, la ley de municipios y los apuntes de derecho público.
@@ -154,16 +159,79 @@ Va después de R3b. Fuente: temas 49 a 51 de PROBLEMAS-2026.md.
 - Cada zona citada existe en `zonas.geojson` y su marcador cae en ella.
 - Una partida guardada vieja no rompe el juego y el equilibrio sigue pasando.
 
+## M. Mapa 3D
+Ciudad en 3D con contornos reales y dibujo propio (MapLibre). No copiar el aspecto de otros simuladores.
+
+- **M1. Prueba (hecha):** `maqueta.html`, separada del juego. Cubría solo la zona céntrica.
+- **M2a. Toda la ciudad en la página de prueba (hecha):** todos los barrios, nombres sobre las calles,
+  tierra y pavimento según OpenStreetMap, y casas cargadas por sectores. 64.004 edificios, 4,1 MB,
+  ningún barrio cortado. "200 Lotes IPAV" y "280 Viviendas Casa Propia" no tienen casas en Overture.
+- **M2b. Pasarlo al juego:** reemplaza el mapa del juego. Conserva la interfaz `Mapa` de `src/ui/mapa.ts`,
+  los barrios, las zonas, los marcadores y el mapa simple para equipos lentos.
+- **M3. Detalle:** techos, calles de tierra y obras que se ven al terminarlas.
+- **M4. Obras por cuadra:** elegir qué calle asfaltar. Cambia reglas y costos: mostrar un plan aparte.
+
+No empezar M2b, M3 ni M4 sin el OK.
+
 ## R4. Eje liberal y reelección
+Se hace en partes, en este orden: R4a, R5a, R4b, R4c, R4d y R5b. Una por vez.
+R5a va antes que R4b porque los recortes necesitan la plata a escala real.
+
+**Reglas para todas las partes**
 - Revisar la línea de comunicación y los libros de liberalismo (Milei, Ravier, Valenzuela y los demás).
 - Investigar la gestión de Tres de Febrero con fuentes y anotarlas en DATOS.md.
 - Proponer primero una tabla: problema, opción liberal, opción estatista, costo y efecto en el tiempo.
 - Mecánicas: bajar tasas, equilibrio fiscal, simplificar trámites y habilitaciones,
   licitar o concesionar servicios, achicar estructura, publicar las cuentas.
 - Tasas: usar solo RECAUDACION.md para elegir cuáles bajar, eliminar o simplificar. No volver a buscarlas.
-- Al mes 48: elección contra el PJ con el simulador de R2b. Ahora pesan la gestión y cómo se trató a los aliados.
-- Prueba obligatoria: en partidas simuladas, la estrategia liberal gana más seguido y deja
-  mejores cuentas que la de gasto y deuda. Sigue siendo posible perder jugando mal.
+- Fuentes: RECAUDACION.md para la plata y ORGANIGRAMA.md para áreas, cargos y qué permite la ley.
+- Los efectos en aprobación, conflicto y calidad de los servicios son ficticios y se marcan como tales.
+- Una partida guardada vieja no debe romper el juego.
+
+## R4a. Decir que no
+Hoy un reclamo solo se paga o se deja empeorar. Cada uno suma estas salidas, además de sus opciones:
+
+- **Rechazar:** se cierra sin gastar y baja la aprobación, más cuanto más grave es. No cuenta como resuelto.
+- **Patear:** se elige una vez por reclamo. Deja de molestar unos meses y vuelve más grave y más caro.
+- **Derivar:** solo si el responsable no es el municipio. No cuesta plata, puede fallar y cuesta algo de aprobación.
+- Si ya existe una opción que hace lo mismo (por ejemplo, dar un cronograma), no duplicarla.
+- Antes de confirmar, mostrar qué pasa con cada salida. Que se note la diferencia entre rechazar y no hacer nada.
+- Lo rechazado aparece en el diario y en el resumen del mes.
+- El jugador también puede dejar sin tratar una ordenanza u obra: ninguna es obligatoria.
+
+**Pruebas**
+- Todo reclamo se puede rechazar aunque no haya plata en la caja.
+- No se puede patear dos veces el mismo reclamo ni derivar uno municipal.
+- Rechazar todo pierde la partida; rechazar algunos pedidos menores puede convenir.
+
+## R5a. Economía real
+Única fuente de montos: RECAUDACION.md. No volver a buscar el presupuesto.
+
+- Escala: Presupuesto 2027 aprobado, en millones de pesos de 2027. La tabla "Escala mensual 2027" da el punto de partida.
+- El juego empieza en enero de 2028: aclarar en pantalla que son valores de 2027. No inventar un presupuesto 2028.
+- Llevar ingresos, sueldos, coparticipación, tasas, obras y costos a esa escala.
+- Separar en la caja los ingresos propios, los provinciales y el superávit anterior, que no se repite todos los años.
+- Son montos presupuestados, no recaudados: decirlo en pantalla.
+- Deuda inicial casi nula, como en el Presupuesto 2027.
+- Lo que no tenga dato real sigue ficticio y se anota en DATOS.md.
+- Los préstamos, castigos y costos de reclamos se ajustan a la nueva escala. Una partida guardada vieja no debe romper el juego.
+- Prueba: los ingresos y gastos iniciales suman lo mismo que RECAUDACION.md dividido 12, con redondeo.
+- Revisar que las partidas simuladas sigan siendo jugables antes de pasar a R4b.
+
+## R4b. Presupuesto por área y tasas
+- Pantalla de Presupuesto: ingresos por origen y gasto por área, con el total y el resultado del mes a la vista.
+- Se puede subir o bajar cada área y cada tasa candidata. Antes de confirmar se ve cómo queda la caja.
+- Mover plata entre áreas sin cambiar el total: decide el intendente (Presupuesto 2027, art. 6).
+  Cambiar el total: presupuesto anual con el Concejo, salvo la ampliación que permite el art. 14.
+- Recortar tiene consecuencia en lo que esa área hace: Obras, más reclamos de calles y agua; EMSU, más de
+  residuos y colectivos; Desarrollo Social, más conflicto social; Rentas, menos cobro.
+- Sumar plata sin gestión no arregla todo: el efecto tiene un tope.
+- El gasto de personal no baja desde acá: se maneja en R4c.
+- Tesorería concentra personal que quizá sea de toda la comuna: mostrarla aparte y no dejar recortarla.
+
+**Pruebas**
+- La suma de las áreas da el total y mover plata entre ellas no cambia la caja.
+- Recortar un área aumenta sus reclamos con el tiempo.
 
 **Tasas: qué mostrar en el plan antes de programar**
 - Tabla con cada tasa candidata: qué se hace (bajar, eliminar o simplificar), a quién beneficia,
@@ -173,8 +241,7 @@ Va después de R3b. Fuente: temas 49 a 51 de PROBLEMAS-2026.md.
 - No tocar como si fueran municipales: Ingresos Brutos, Inmobiliario y Vehículos. Son provinciales.
 
 **Tasas: reglas**
-- La plata que se deja de recaudar sale de RECAUDACION.md, no se inventa. Si R4 se programa antes que R5,
-  aplicar el porcentaje de cada tasa sobre los ingresos del juego.
+- La plata que se deja de recaudar sale de RECAUDACION.md, no se inventa.
 - Bajar o eximir con carácter general necesita 7 votos, la mayoría de los miembros (Ley 1597, art. 111).
   Hoy el presupuesto sin suba sale por mayoría simple: agregar la baja como caso aparte.
 - El intendente puede no actualizar el MTM sin pasar por el Concejo (Ordenanza 6985/2023, art. 63 bis).
@@ -188,17 +255,47 @@ Va después de R3b. Fuente: temas 49 a 51 de PROBLEMAS-2026.md.
 - La baja no se aprueba con 6 votos y sí con 7.
 - Bajar tasas sin compensar empeora la caja; con ahorro o más actividad puede cerrar.
 
-## R5. Economía real y equilibrio final
-Única fuente de montos: RECAUDACION.md. No volver a buscar el presupuesto.
+## R4c. Organigrama y planta
+Fuente: ORGANIGRAMA.md. No volver a buscar cargos ni montos.
 
-- Escala: Presupuesto 2027 aprobado, en millones de pesos de 2027. La tabla "Escala mensual 2027" da el punto de partida.
-- El juego empieza en enero de 2028: aclarar en pantalla que son valores de 2027. No inventar un presupuesto 2028.
-- Llevar ingresos, sueldos, coparticipación, tasas, obras y costos a esa escala.
-- Separar en la caja los ingresos propios, los provinciales y el superávit anterior, que no se repite todos los años.
-- Son montos presupuestados, no recaudados: decirlo en pantalla.
-- Deuda inicial casi nula, como en el Presupuesto 2027.
-- Lo que no tenga dato real sigue ficticio y se anota en DATOS.md.
-- Los préstamos, castigos y costos de reclamos se ajustan a la nueva escala. Una partida guardada vieja no debe romper el juego.
-- Prueba: los ingresos y gastos iniciales suman lo mismo que RECAUDACION.md dividido 12, con redondeo.
+**Pantalla**
+- Intendente arriba; debajo las cinco secretarías, el Juzgado de Faltas y el EMSU; adentro, sus direcciones.
+  El Concejo se muestra, pero no depende del intendente.
+- Al tocar un área: gasto, cargos si hay dato, estado y qué se puede hacer. En celular, lista desplegable.
+
+**Funcionarios políticos**
+- Hay 58 cargos removibles de 65. Se remueven en el momento, sin Concejo y de a uno o en grupo.
+- Se ahorra su sueldo, que es ficticio, y sube algo la aprobación, con tope.
+- Un área sin conducción atiende más lento y peor. Se puede fusionar con otra para evitarlo.
+- Si el funcionario es de carrera, vuelve a su puesto de planta: se ahorra solo la diferencia (Ley 643, art. 45).
+- Los que sean de un partido aliado: removerlos baja la lealtad de ese bloque. Es regla del juego.
+
+**Estructura**
+- Fusionar o cerrar direcciones: decide el intendente (Ordenanza 7021/2024, art. 4).
+- Cambiar la cantidad de secretarías: ordenanza en el Concejo.
+
+**Planta**
+- No renovar contratos temporarios: ahorro rápido, conflicto medio.
+- Congelar vacantes y jubilaciones: ahorro lento, conflicto bajo.
+- Retiros voluntarios: cuestan al principio y ahorran después.
+- Cerrar un área: los empleados confirmados siguen cobrando hasta 24 meses, salvo que se los reubique, y
+  después cesan con indemnización (Ley 643, arts. 46 a 48).
+- Echar a un empleado confirmado sin causa no es una opción. Explicar el motivo en pantalla.
+- Concesionar un servicio del EMSU: licitación, canon o costo, control y qué pasa con el personal.
+- El conflicto gremial puede terminar en paro y frenar arreglos por un tiempo.
+- Antes de programar: verificar qué ordenanza aplica la Ley 643 al municipio y anotarla en DATOS.md.
+
+**Pruebas**
+- Se pueden remover los 58, y no el contador, el tesorero, sus segundos, el juez de Faltas ni su secretario.
+- Cerrar un área no ahorra los sueldos de los confirmados en el acto.
+- Achicar con orden mejora las cuentas; vaciar todo hunde los servicios y puede perder la partida.
+
+## R4d. Reelección
+- Al mes 48: elección contra el PJ con el simulador de R2b. Ahora pesan la gestión y cómo se trató a los aliados.
+- Prueba obligatoria: en partidas simuladas, la estrategia liberal gana más seguido y deja
+  mejores cuentas que la de gasto y deuda. Sigue siendo posible perder jugando mal.
+- El resultado final muestra cómo quedó el municipio frente a cómo lo recibió: gasto, tasas, cargos, caja y deuda.
+
+## R5b. Equilibrio final
 - Volver a equilibrar la partida completa y repetir las pruebas de R4.
 - Revisar en celular (360 px).

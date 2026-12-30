@@ -32,6 +32,21 @@
 - **Condiciones** (https://operations.osmfoundation.org/policies/tiles/, consultadas el 2026-12-30):
   atribución visible, sin descargas masivas ni precarga. Es un servicio sin garantía.
 
+### Maqueta 3D (`public/maqueta/`, página de prueba)
+
+Se baja con `npm run mapa:3d`. Cubre todo el casco urbano (bordes en `src/maqueta/zona.ts`).
+
+- **Edificios:** contornos de Overture Maps (https://overturemaps.org), que reúne OpenStreetMap y otras
+  fuentes. Licencia ODbL. La versión y la fecha quedan escritas en `indice.json`.
+- **Calles, nombres y verdes:** OpenStreetMap, vía Overpass.
+- **Superficie de las calles:** la que informa OpenStreetMap (`surface`), agrupada en tierra o
+  pavimentada según https://wiki.openstreetmap.org/wiki/Key:surface (consultada el 2026-12-30).
+  Las que no tienen el dato se dibujan con otro color: no se suponen de tierra ni asfaltadas.
+- **Ancho de las calles:** estimado por tipo, cantidad de carriles y mano. No es una medición.
+- **Ficticio:** los árboles, los colores y la altura de los edificios que no la informan.
+- Los contornos pueden faltar, sobrar o estar desactualizados. Al descargar se controla que ningún
+  barrio quede cortado o sin casas.
+
 ### Cambios sobre los datos originales
 
 - Coordenadas redondeadas a 5 decimales y calles simplificadas. Los bordes de barrios no se simplifican.
@@ -201,6 +216,20 @@ El juego todavía no usa estos datos: entran en R4 y R5.
   Diario Noticias y LM Neuquén.
 - **Límites:** son montos aprobados, no ejecutados. La Tarifaria 2027 se leyó en parte. No se suben los PDF ni
   datos de contribuyentes.
+
+## Organigrama y personal
+
+Consultadas el 2026-12-30. El detalle está en `ORGANIGRAMA.md`. El juego todavía no usa estos datos: entran en R4b y R4c.
+
+- **Secretarías y facultades del intendente:** Ordenanza 7021/2024, arts. 1, 4, 14, 16 y 17,
+  https://concejosantarosa.gob.ar/normativas/ordenanza-7021-2024
+- **Direcciones, gasto y cargos:** Ordenanza 7283/2026 (Presupuesto 2027), anexo, Planillas 2 a 11 y planillas del EMSU,
+  https://www.santarosa.gob.ar/municipio/normas-boletines/ver/734
+- **Nombrar y remover:** Ley 1597, art. 67 inc. 14.
+- **Estabilidad y cierre de áreas:** Ley 643, arts. 45 a 49,
+  https://www.argentina.gob.ar/normativa/provincial/ley-643-123456789-0abc-defg-697-0000lvorpyel/actualizacion
+- **Interpretación propia:** qué cargos son políticos. El presupuesto no lo aclara.
+- **Falta verificar:** la ordenanza que aplica la Ley 643 al municipio.
 
 ## Valores ficticios
 
