@@ -103,6 +103,8 @@ export interface Estado {
   mesesEnRojo: number;
   subasDeTasas: number;
   cuotasDePrestamo: number;
+  /** Fija desde que se pide el préstamo. */
+  cuotaDePrestamo: number;
   reclamos: Reclamo[];
   proximoReclamo: number;
   reclamosResueltos: number;

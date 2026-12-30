@@ -9,11 +9,11 @@ const reclamo: Reclamo = { id: 1, plantillaId: "baches", barrio: "Centro", grave
 const conReclamo = () => ({ ...partida(), reclamos: [reclamo] });
 
 describe("reclamos", () => {
-  it("aparecen entre 2 y 4 por mes, en barrios de la lista", () => {
+  it("aparecen dentro del rango por mes, en barrios de la lista", () => {
     for (let semilla = 1; semilla <= 50; semilla++) {
       const { reclamos, barrios } = partida(semilla);
-      expect(reclamos.length).toBeGreaterThanOrEqual(2);
-      expect(reclamos.length).toBeLessThanOrEqual(4);
+      expect(reclamos.length).toBeGreaterThanOrEqual(config.reclamos.minimoPorMes);
+      expect(reclamos.length).toBeLessThanOrEqual(config.reclamos.maximoPorMes);
       for (const r of reclamos) expect(barrios).toContain(r.barrio);
     }
   });

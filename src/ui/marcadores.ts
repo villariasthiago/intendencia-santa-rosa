@@ -45,7 +45,7 @@ function deReclamo(r: Reclamo): Marcador {
 function deObra(o: ObraEnMarcha, barrio: string): Marcador {
   const obra = buscarObra(o.obraId)!;
   return {
-    clave: `obra:${o.obraId}`,
+    clave: `obra:${o.obraId}:${barrio}`,
     barrio,
     semilla: semillaDe(`obra:${o.obraId}|${barrio}`),
     icono: obra.icono,

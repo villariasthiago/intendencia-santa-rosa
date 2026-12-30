@@ -1,3 +1,4 @@
+import { factorDePrecios } from "./caja";
 import { config } from "./config";
 import { buscarObra } from "./obras";
 import type { Estado } from "./tipos";
@@ -13,8 +14,8 @@ export interface Desglose {
 }
 
 /** Lo que todavía se debe del préstamo. */
-export function deuda({ cuotasDePrestamo }: Estado): number {
-  return cuotasDePrestamo * config.prestamo.cuota;
+export function deuda({ cuotasDePrestamo, cuotaDePrestamo }: Estado): number {
+  return cuotasDePrestamo * cuotaDePrestamo;
 }
 
 /** Obras terminadas, contando las grandes por varias. */
@@ -33,7 +34,7 @@ export function desglosar(estado: Estado): Desglose {
   const generados = estado.proximoReclamo - 1 - estado.vueltas;
   const partes = {
     aprobacion: pesos.aprobacion * tope(estado.aprobacion / 100),
-    caja: pesos.caja * tope((estado.caja - deuda(estado)) / cajaDeReferencia),
+    caja: pesos.caja * tope((estado.caja - deuda(estado)) / (cajaDeReferencia * factorDePrecios(estado.mes))),
     obras: pesos.obras * tope(obrasTerminadas(estado) / obrasDeReferencia),
     reclamos: pesos.reclamos * tope(generados ? estado.reclamosResueltos / generados : 0),
   };

@@ -12,11 +12,10 @@ describe("caja", () => {
     expect(gastosFijos(partida())).toBe(config.gastos.sueldos + config.gastos.servicios);
   });
 
-  it("los gastos suben más rápido que los ingresos", () => {
-    const despues = { ...partida(), mes: 12 };
-    const subaGastos = gastosFijos(despues) / gastosFijos(partida());
-    expect(subaGastos).toBeGreaterThan(ingresos(despues) / ingresos(partida()));
-    expect(subaGastos).toBeGreaterThan(1);
+  it("ingresos y gastos suben con la inflación", () => {
+    const despues = { ...partida(), mes: config.mesesDeMandato };
+    expect(gastosFijos(despues)).toBeGreaterThan(gastosFijos(partida()));
+    expect(ingresos(despues)).toBeGreaterThan(ingresos(partida()));
   });
 
   it("subir las tasas aumenta los ingresos", () => {
@@ -25,7 +24,7 @@ describe("caja", () => {
   });
 
   it("cierra el mes sumando ingresos y restando gastos y cuotas", () => {
-    const antes = { ...partida(), cuotasDePrestamo: 3 };
+    const antes = { ...partida(), cuotasDePrestamo: 3, cuotaDePrestamo: config.prestamo.cuota };
     const despues = estadoDe(cerrarMes(antes));
     expect(despues.caja).toBe(
       antes.caja + ingresos(antes) - gastosFijos(antes) - config.prestamo.cuota,

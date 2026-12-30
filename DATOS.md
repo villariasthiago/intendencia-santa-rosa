@@ -30,6 +30,13 @@
   son una delimitación oficial de barrios.
 - Muchas plazas no tienen nombre en OSM o están marcadas solo como un punto.
 
+## Reglas municipales
+
+- **Mandato del intendente:** 4 años, con reelección (48 turnos en el juego).
+  Ley provincial 1597, art. 9:
+  https://asesorialetradadegobierno.lapampa.gob.ar/images/stories/Archivos/AsesoriaLetrada/Leyes/LEY_N_1597.pdf
+  (consultada el 2026-12-28; puede no incluir las últimas modificaciones).
+
 ## Valores ficticios
 
 Nada de esto es un dato real. Los montos son "millones de pesos" de juego.

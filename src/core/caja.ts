@@ -17,10 +17,17 @@ export function gastosFijos({ mes }: Estado): number {
   return Math.round((config.gastos.sueldos + config.gastos.servicios) * factorDePrecios(mes));
 }
 
+/** Monto y cuota de un préstamo pedido este mes, a precios de ese mes. */
+export function prestamoDe(mes: number) {
+  const { monto, cuota } = config.prestamo;
+  const factor = factorDePrecios(mes);
+  return { monto: Math.round(monto * factor), cuota: Math.round(cuota * factor) };
+}
+
 /** Cuotas de obras y préstamos que vencen este mes. */
-export function cuotas({ obras, cuotasDePrestamo }: Estado): number {
+export function cuotas({ obras, cuotasDePrestamo, cuotaDePrestamo }: Estado): number {
   const deObras = obras.filter((o) => !o.terminada).reduce((suma, o) => suma + o.cuota, 0);
-  return deObras + (cuotasDePrestamo > 0 ? config.prestamo.cuota : 0);
+  return deObras + (cuotasDePrestamo > 0 ? cuotaDePrestamo : 0);
 }
 
 /** Se puede gastar quedando en rojo, pero solo hasta el descubierto máximo. */

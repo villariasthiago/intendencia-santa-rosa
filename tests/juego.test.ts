@@ -29,8 +29,8 @@ describe("fin de la partida", () => {
     });
   });
 
-  it("al cerrar el mes 12 hay puntaje y no se puede seguir", () => {
-    const final = estadoDe(cerrarMes({ ...sinReclamos(), mes: 12, aprobacion: 70 }));
+  it("al cerrar el mes 48 hay puntaje y no se puede seguir", () => {
+    const final = estadoDe(cerrarMes({ ...sinReclamos(), mes: config.mesesDeMandato, aprobacion: 70 }));
     expect(final.fin).toMatchObject({ motivo: "mandato" });
     expect(cerrarMes(final).ok).toBe(false);
     expect(iniciarObra(final, "garita", "Centro").ok).toBe(false);
@@ -55,7 +55,7 @@ describe("fin de la partida", () => {
       caja: 99999,
       proximoReclamo: 11,
       reclamosResueltos: 10,
-      obras: Array(4).fill({ obraId: "garita", barrio: "Centro", cuota: 1, cuotasPagadas: 2, terminada: true }),
+      obras: Array(config.puntaje.obrasDeReferencia).fill({ obraId: "garita", barrio: "Centro", cuota: 1, cuotasPagadas: 2, terminada: true }),
     };
     expect(puntaje(todo)).toBe(100);
   });
@@ -78,6 +78,6 @@ describe("guardado", () => {
     expect(deserializar("hola")).toBeUndefined();
     expect(deserializar("null")).toBeUndefined();
     expect(deserializar('{"version":99,"estado":{}}')).toBeUndefined();
-    expect(deserializar('{"version":3,"estado":{}}')).toBeUndefined();
+    expect(deserializar('{"version":4,"estado":{}}')).toBeUndefined();
   });
 });

@@ -34,11 +34,12 @@ describe("romper una promesa", () => {
 
 describe("préstamo de último momento", () => {
   it("no sube el puntaje", () => {
-    const sin = { ...tranquila(), mes: 12, caja: 500 };
+    const sin = { ...tranquila(), mes: config.mesesDeMandato, caja: 500 };
     const con = {
       ...sin,
       caja: sin.caja + config.prestamo.monto,
       cuotasDePrestamo: config.prestamo.cuotas,
+      cuotaDePrestamo: config.prestamo.cuota,
     };
     expect(puntaje(con)).toBeLessThanOrEqual(puntaje(sin));
   });

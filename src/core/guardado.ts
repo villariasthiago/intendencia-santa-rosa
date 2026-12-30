@@ -1,6 +1,6 @@
 import { concejales, obras, plantillas, type Estado } from "./tipos";
 
-const VERSION = 3;
+const VERSION = 4;
 
 export function serializar(estado: Estado): string {
   return JSON.stringify({ version: VERSION, estado });
@@ -19,6 +19,7 @@ export function deserializar(texto: string): Estado | undefined {
       "mesesEnRojo",
       "subasDeTasas",
       "cuotasDePrestamo",
+      "cuotaDePrestamo",
       "proximoReclamo",
       "reclamosResueltos",
       "vueltas",

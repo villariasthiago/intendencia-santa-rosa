@@ -1,5 +1,5 @@
 /** Punto de entrada del motor. Ninguna función modifica el estado que recibe. */
-import { alcanza, cuotas, gastosFijos, ingresos } from "./caja";
+import { alcanza, cuotas, gastosFijos, ingresos, prestamoDe } from "./caja";
 import { claveDe, revisarCompromisos, votar } from "./concejo";
 import { config } from "./config";
 import { avanzarObras, buscarObra, cuotaDe, ponerEnMarcha } from "./obras";
@@ -39,6 +39,7 @@ export function nuevaPartida(barrios: string[], semilla: number): Estado {
     mesesEnRojo: 0,
     subasDeTasas: 0,
     cuotasDePrestamo: 0,
+    cuotaDePrestamo: 0,
     reclamos: [],
     proximoReclamo: 1,
     reclamosResueltos: 0,
@@ -90,15 +91,20 @@ export function resolverReclamo(estado: Estado, reclamoId: number, opcionId: str
 }
 
 /** Motivo por el que una obra no se puede empezar, si lo hay. */
-function impedimento(estado: Estado, obraId: string): string | undefined {
-  if (!buscarObra(obraId)) return "Esa obra no existe.";
-  if (estado.obras.some((o) => o.obraId === obraId)) return "Esa obra ya se hizo o está en marcha.";
+function impedimento(estado: Estado, obraId: string, barrio?: string): string | undefined {
+  const obra = buscarObra(obraId);
+  if (!obra) return "Esa obra no existe.";
+  const hechas = estado.obras.filter((o) => o.obraId === obraId);
+  // Las grandes se hacen una vez; las barriales, de a una y una sola vez por barrio.
+  if (obra.grande && hechas.length > 0) return "Esa obra ya se hizo o está en marcha.";
+  if (hechas.some((o) => !o.terminada)) return "Ya hay una obra así en marcha.";
+  if (hechas.some((o) => o.barrio === barrio)) return "Ese barrio ya tiene esa obra.";
   if (!alcanza(estado.caja, cuotaDe(obraId, estado.mes))) return "No alcanza la caja.";
 }
 
 export function iniciarObra(estado: Estado, obraId: string, barrio: string): Resultado {
   if (estado.fin) return no(TERMINADA);
-  const motivo = impedimento(estado, obraId);
+  const motivo = impedimento(estado, obraId, barrio);
   if (motivo) return no(motivo);
   if (buscarObra(obraId)!.grande) return no("Una obra grande la tiene que aprobar el Concejo.");
   if (!estado.barrios.includes(barrio)) return no("Elegí un barrio para la obra.");
@@ -160,7 +166,9 @@ export function proponerOrdenanza(
     nuevo.subasDeTasas++;
     nuevo.aprobacion = acotar(nuevo.aprobacion + config.tasas.aprobacion);
   } else if (aprobada && ordenanza.tipo === "prestamo") {
-    nuevo.caja += config.prestamo.monto;
+    const prestamo = prestamoDe(estado.mes);
+    nuevo.caja += prestamo.monto;
+    nuevo.cuotaDePrestamo = prestamo.cuota;
     nuevo.cuotasDePrestamo = config.prestamo.cuotas;
   } else if (aprobada && ordenanza.tipo === "obra") {
     nuevo = ponerEnMarcha(nuevo, ordenanza.obraId);
@@ -179,7 +187,9 @@ export function negociar(
   if (!(concejalId in estado.lealtades)) return no("Ese concejal no existe.");
   const obra = buscarObra(obraId);
   if (!obra || obra.grande) return no("Solo se puede prometer una obra barrial.");
-  if (estado.obras.some((o) => o.obraId === obraId)) return no("Esa obra ya está hecha o en marcha.");
+  if (estado.obras.some((o) => o.obraId === obraId && !o.terminada)) {
+    return no("Esa obra ya está en marcha.");
+  }
   if (estado.compromisos.some((c) => c.obraId === obraId)) return no("Esa obra ya está prometida.");
   if (estado.compromisos.some((c) => c.concejalId === concejalId)) {
     return no("Ya tenés un compromiso pendiente con esa persona.");

@@ -1,30 +1,30 @@
 {
   "ficticio": true,
-  "mesesDeMandato": 12,
+  "mesesDeMandato": 48,
   "aprobacionMinima": 20,
   "mesesConCajaNegativaParaPerder": 2,
-  "cajaInicial": 800,
+  "cajaInicial": 1500,
   "descubiertoMaximo": 500,
   "aprobacionInicial": 55,
   "desgasteMensual": 1,
   "ingresos": {
     "coparticipacion": 1360,
-    "tasas": 500,
+    "tasas": 600,
     "transferencias": 200
   },
   "gastos": {
     "sueldos": 1250,
-    "servicios": 450
+    "servicios": 600
   },
-  "inflacionMensual": 0.03,
-  "indexacionDeIngresos": 0.9,
+  "inflacionMensual": 0.005,
+  "indexacionDeIngresos": 1,
   "reclamos": {
-    "minimoPorMes": 2,
-    "maximoPorMes": 4,
+    "minimoPorMes": 1,
+    "maximoPorMes": 3,
     "castigo": {
-      "nuevo": 2,
-      "grave": 3,
-      "protesta": 3
+      "nuevo": 1,
+      "grave": 1,
+      "protesta": 1
     },
     "recargo": {
       "nuevo": 1,
@@ -59,7 +59,7 @@
       "reclamos": 20
     },
     "cajaDeReferencia": 1500,
-    "obrasDeReferencia": 4,
+    "obrasDeReferencia": 16,
     "obrasPorObraGrande": 3
   }
 }

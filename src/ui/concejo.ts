@@ -1,5 +1,6 @@
 /** Pestaña del Concejo: ordenanzas, intención de voto y negociación. */
 import { claveDe, MAYORIA, votar } from "../core/concejo";
+import { prestamoDe } from "../core/caja";
 import { config } from "../core/config";
 import { impedimentoDeOrdenanza, negociar, nombreDeOrdenanza } from "../core/juego";
 import { buscarObra, cuotaDe } from "../core/obras";
@@ -27,7 +28,8 @@ function detalleDe(estado: Estado, ordenanza: Ordenanza): string[] {
     ];
   }
   if (ordenanza.tipo === "prestamo") {
-    const { monto, cuotas, cuota } = config.prestamo;
+    const { cuotas } = config.prestamo;
+    const { monto, cuota } = prestamoDe(estado.mes);
     return [`Entran ${plata(monto)} y se devuelven en ${cuotas} cuotas de ${plata(cuota)}.`];
   }
   const obra = buscarObra(ordenanza.obraId)!;
@@ -90,7 +92,7 @@ export function seccionDeConcejo(estado: Estado, elegida: string, acciones: Acci
   const disponibles = obras.filter(
     (o) =>
       !o.grande &&
-      !estado.obras.some((x) => x.obraId === o.id) &&
+      !estado.obras.some((x) => x.obraId === o.id && !x.terminada) &&
       !estado.compromisos.some((c) => c.obraId === o.id),
   );
 

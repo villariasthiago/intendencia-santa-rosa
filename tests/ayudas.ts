@@ -1,4 +1,5 @@
 import { alcanza } from "../src/core/caja";
+import { config } from "../src/core/config";
 import { cerrarMes, iniciarObra, nuevaPartida, resolverReclamo } from "../src/core/juego";
 import { costoDe, plantillaDe } from "../src/core/reclamos";
 import { obras, type Estado, type Resultado } from "../src/core/tipos";
@@ -26,8 +27,9 @@ export const prudente: Estrategia = (estado) => {
     if (elegida) e = estadoDe(resolverReclamo(e, r.id, elegida.id));
   }
   if (e.caja > 500) {
-    const obra = obras.find((o) => !o.grande && !e.obras.some((x) => x.obraId === o.id));
-    if (obra) e = estadoDe(iniciarObra(e, obra.id, BARRIOS[0]));
+    const barrio = BARRIOS[e.mes % BARRIOS.length];
+    const obra = obras.find((o) => !o.grande && iniciarObra(e, o.id, barrio).ok);
+    if (obra) e = estadoDe(iniciarObra(e, obra.id, barrio));
   }
   return e;
 };
@@ -84,10 +86,14 @@ export const mixtaConObras: Estrategia = (estado) => {
   let e = mixta(estado);
   // Solo con resto de caja, y obras que llegan a terminarse dentro del mandato.
   if (e.caja > 400) {
+    const barrio = BARRIOS[e.mes % BARRIOS.length];
     const obra = obras.find(
-      (o) => !o.grande && e.mes + o.cuotas - 1 <= 12 && !e.obras.some((x) => x.obraId === o.id),
+      (o) =>
+        !o.grande &&
+        e.mes + o.cuotas - 1 <= config.mesesDeMandato &&
+        iniciarObra(e, o.id, barrio).ok,
     );
-    if (obra) e = estadoDe(iniciarObra(e, obra.id, BARRIOS[e.mes % BARRIOS.length]));
+    if (obra) e = estadoDe(iniciarObra(e, obra.id, barrio));
   }
   return e;
 };

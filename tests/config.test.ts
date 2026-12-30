@@ -6,8 +6,8 @@ describe("config", () => {
     expect(config.ficticio).toBe(true);
   });
 
-  it("define un mandato de 12 meses", () => {
-    expect(config.mesesDeMandato).toBe(12);
+  it("define un mandato de 48 meses", () => {
+    expect(config.mesesDeMandato).toBe(48);
   });
 
   it("define las condiciones de derrota", () => {

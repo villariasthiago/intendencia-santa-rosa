@@ -157,19 +157,24 @@ export function iniciarPartida(contenedor: HTMLElement, mapa: Mapa) {
   }
 
   function tarjetaDeObra(e: Estado, obra: Obra) {
-    const enMarcha = e.obras.find((o) => o.obraId === obra.id);
+    const hechas = e.obras.filter((o) => o.obraId === obra.id);
+    const enMarcha = hechas.find((o) => !o.terminada);
+    const terminadas = hechas.filter((o) => o.terminada);
     const t = crear("article", "", "obra");
     t.dataset.obra = obra.id;
-    if (elegido === `obra:${obra.id}`) t.classList.add("elegido");
+    if (elegido?.startsWith(`obra:${obra.id}:`)) t.classList.add("elegido");
     t.append(crear("h3", `${obra.icono} ${obra.nombre}`));
+    if (terminadas.length > 0) {
+      const barrios = terminadas.flatMap((o) => o.barrio ?? []).join(", ");
+      t.append(crear("p", barrios ? `Terminada en: ${barrios}.` : "Terminada.", "estado"));
+    }
     if (enMarcha) {
       const donde = enMarcha.barrio ? ` en ${enMarcha.barrio}` : "";
-      const avance = enMarcha.terminada
-        ? `Terminada${donde}.`
-        : `En marcha${donde}: cuota ${enMarcha.cuotasPagadas} de ${obra.cuotas} pagada.`;
+      const avance = `En marcha${donde}: cuota ${enMarcha.cuotasPagadas} de ${obra.cuotas} pagada.`;
       t.append(crear("p", avance, "estado"));
       return t;
     }
+    if (obra.grande && terminadas.length > 0) return t;
     const cuota = cuotaDe(obra.id, e.mes);
     t.append(
       crear("p", `${obra.cuotas} cuotas de ${plata(cuota)}. +${obra.aprobacion} al terminar.`),
@@ -191,7 +196,7 @@ export function iniciarPartida(contenedor: HTMLElement, mapa: Mapa) {
       barrioElegido ? `Empezar en ${barrioElegido}` : "Elegí un barrio en el mapa",
       () => aplicar(iniciarObra(e, obra.id, barrioElegido!)),
     );
-    empezarObra.disabled = !barrioElegido;
+    empezarObra.disabled = !barrioElegido || terminadas.some((o) => o.barrio === barrioElegido);
     empezarObra.dataset.foco = `obra:${obra.id}`;
     t.append(empezarObra);
     return t;
@@ -285,7 +290,7 @@ export function iniciarPartida(contenedor: HTMLElement, mapa: Mapa) {
 
     const marcador = crear("p", "", "marcador");
     marcador.append(
-      crear("span", `Mes ${e.mes}/${config.mesesDeMandato}`),
+      crear("span", `Año ${Math.ceil(e.mes / 12)} · Mes ${e.mes}/${config.mesesDeMandato}`),
       crear("span", `Caja ${plata(e.caja)}`, e.caja < 0 ? "rojo" : ""),
       crear("span", `Aprobación ${e.aprobacion}%`),
     );
