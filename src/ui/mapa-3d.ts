@@ -1,15 +1,16 @@
-/** Prueba del mapa 3D (M2a): toda la ciudad. No forma parte del juego. */
+/** Mapa 3D del juego: calles y edificios reales, cargados por sectores. */
 import type { Feature, FeatureCollection } from "geojson";
 import * as maplibre from "maplibre-gl";
 import type { ExpressionSpecification, LayerSpecification } from "maplibre-gl";
 import archivoAuxiliar from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import "maplibre-gl/dist/maplibre-gl.css";
-import type { Poligono } from "../core/geo";
-import { plantar } from "./arboles";
-import { abrirSector, superficie, type Compacto } from "./edificios";
-import { unirPorNombre, type Calle } from "./entorno";
-import { sectorDe, sectoresEn, ZONA } from "./zona";
-import "./estilos.css";
+import type { Poligono, Punto } from "../core/geo";
+import { plantar } from "../maqueta/arboles";
+import { abrirSector, superficie, type Compacto } from "../maqueta/edificios";
+import { unirPorNombre, type Calle } from "../maqueta/entorno";
+import { sectorDe, sectoresEn, ZONA } from "../maqueta/zona";
+import { poligonosDe as poligonosDeUno } from "./lugares";
+import { cargarGeo, PLAZA_SIN_NOMBRE, vestirMarcador, type CrearVista, type Vista } from "./vista";
 
 // MapLibre prepara los datos en segundo plano con un archivo aparte, que Vite tiene que publicar.
 maplibre.setWorkerUrl(archivoAuxiliar);
@@ -28,7 +29,7 @@ interface Entorno {
   verdes: Feature[];
 }
 
-const INICIO = { centro: [-64.2905, -36.6203] as [number, number], zoom: 16.3, giro: -25 };
+const INICIO = { centro: [-64.2905, -36.6203] as [number, number], zoom: 15.6, giro: -25 };
 const CARTELES: [string, [number, number]][] = [
   ["Parque Lineal", [-64.2799, -36.6143]],
   ["Laguna Don Tomás", [-64.3115, -36.6205]],
@@ -38,28 +39,19 @@ const PAREDES = ["#efe3cd", "#e6d3b3", "#f3ede1", "#d8d5c7", "#e9dccb", "#dfc9b0
 const COLOR_DE_CALLE = { tierra: "#b08d5b", firme: "#5f5e5d", sinDato: "#a39c92" };
 const COPAS = ["#6f8f3f", "#58793a", "#8c9a45"];
 
-const datosEnPantalla = document.querySelector<HTMLElement>("#datos")!;
 const coleccion = (features: Feature[]): FeatureCollection => ({
   type: "FeatureCollection",
   features,
 });
 
-/** Los archivos de la maqueta pueden no estar todavía: Vite responde con el HTML del sitio. */
-async function leer<T = FeatureCollection>(archivo: string): Promise<T | undefined> {
+/** Si un archivo falta, Vite responde con el HTML del sitio: eso también es un error. */
+async function leer<T>(archivo: string): Promise<T> {
   const r = await fetch(`${import.meta.env.BASE_URL}${archivo}`);
-  if (!r.ok || r.headers.get("content-type")?.includes("html")) return undefined;
+  if (!r.ok || r.headers.get("content-type")?.includes("html")) throw new Error(`Falta ${archivo}`);
   return r.json();
 }
 
-function poligonosDe(features: Feature[]): Poligono[] {
-  return features.flatMap(({ geometry: g }) =>
-    g.type === "Polygon"
-      ? [g.coordinates as Poligono]
-      : g.type === "MultiPolygon"
-        ? (g.coordinates as Poligono[])
-        : [],
-  );
-}
+const poligonosDe = (features: Feature[]): Poligono[] => features.flatMap(poligonosDeUno);
 
 /** Ancho en metros reales, que crece con el zoom. */
 function metros(ancho: ExpressionSpecification | number): ExpressionSpecification {
@@ -79,6 +71,8 @@ const porIndice = (campo: string, colores: string[]) =>
 const ANCHO: ExpressionSpecification = ["get", "a"];
 
 /** Todo lo que va al ras del piso. Las casas y los árboles se agregan arriba, por sector. */
+const NINGUNO: ExpressionSpecification = ["==", ["get", "nombre"], ""];
+
 function capasDelPiso(): LayerSpecification[] {
   const union = { "line-cap": "round", "line-join": "round" } as const;
   const esCalle: ExpressionSpecification = ["==", ["get", "k"], "calle"];
@@ -175,6 +169,55 @@ function capasDelPiso(): LayerSpecification[] {
         },
       }),
     ),
+    {
+      id: "barrios",
+      type: "line",
+      source: "barrios",
+      paint: { "line-color": "#6b5f45", "line-width": 1, "line-opacity": 0.6 },
+    },
+    {
+      id: "barrio-elegido",
+      type: "fill",
+      source: "barrios",
+      filter: NINGUNO,
+      paint: { "fill-color": "#ffd54a", "fill-opacity": 0.45 },
+    },
+    {
+      id: "barrio-elegido-borde",
+      type: "line",
+      source: "barrios",
+      filter: NINGUNO,
+      paint: { "line-color": "#000", "line-width": 3 },
+    },
+    {
+      id: "zonas",
+      type: "line",
+      source: "zonas",
+      filter: ["!=", ["geometry-type"], "LineString"],
+      paint: { "line-color": "#2f6b2f", "line-width": 2 },
+    },
+    {
+      id: "zona-elegida",
+      type: "line",
+      source: "zonas",
+      filter: NINGUNO,
+      paint: { "line-color": "#000", "line-width": 4 },
+    },
+    // Invisibles: sirven para saber qué se tocó.
+    { id: "zonas-toque", type: "line", source: "zonas", paint: { "line-width": 24, "line-opacity": 0 } },
+    {
+      id: "plazas-toque",
+      type: "fill",
+      source: "plazas",
+      paint: { "fill-opacity": 0 },
+    },
+    {
+      id: "plazas-punto",
+      type: "circle",
+      source: "plazas",
+      filter: ["==", ["geometry-type"], "Point"],
+      paint: { "circle-radius": 10, "circle-opacity": 0 },
+    },
     {
       // Acostado sobre la calle, como pintado en el piso.
       id: "nombres",
@@ -284,49 +327,50 @@ function cargarPorSectores(mapa: maplibre.Map, indice: Indice, arbolesDe: (s: st
   return () => [...quiero].every((s) => puestos.has(s));
 }
 
-function contarCuadros(mapa: maplibre.Map, avisar: (porSegundo: number) => void) {
-  let cuadros = 0;
-  let desde = 0;
-  mapa.on("movestart", () => {
-    cuadros = 0;
-    desde = performance.now();
-  });
-  mapa.on("render", () => cuadros++);
-  mapa.on("moveend", () => {
-    const segundos = (performance.now() - desde) / 1000;
-    if (segundos > 0.5) avisar(Math.round(cuadros / segundos));
-  });
+function leyenda(): HTMLElement {
+  const caja = document.createElement("details");
+  caja.className = "leyenda";
+  const titulo = document.createElement("summary");
+  titulo.textContent = "Leyenda";
+  const lista = document.createElement("ul");
+  for (const [clave, texto] of [
+    ["tierra", "Calle de tierra"],
+    ["firme", "Pavimentada"],
+    ["sinDato", "OpenStreetMap no lo informa"],
+  ] as const) {
+    const muestra = document.createElement("span");
+    muestra.className = "muestra";
+    muestra.style.background = COLOR_DE_CALLE[clave];
+    const item = document.createElement("li");
+    item.append(muestra, texto);
+    lista.append(item);
+  }
+  const nota = document.createElement("p");
+  nota.textContent =
+    "Contornos y calles reales. Árboles, colores y casi todas las alturas son ficticios.";
+  caja.append(titulo, lista, nota);
+  return caja;
 }
 
-async function iniciar() {
-  const inicio = performance.now();
-  const [indice, entorno, zonas, agua, plazas, principales, chicas] = await Promise.all([
+export const crearVista3D: CrearVista = async (contenedor, capas, alTocar, alFallar) => {
+  const [indice, entorno, agua] = await Promise.all([
     leer<Indice>("maqueta/indice.json"),
     leer<Entorno>("maqueta/entorno.json"),
-    leer("geo/zonas.geojson"),
-    leer("geo/agua.geojson"),
-    leer("geo/plazas.geojson"),
-    leer("geo/calles-principales.geojson"),
-    leer("geo/calles-residenciales.geojson"),
+    cargarGeo("agua"),
   ]);
   const conDatos = (features: Feature[], properties: Record<string, unknown>): Feature[] =>
     features.map((f) => ({ ...f, properties }));
 
-  // Sin la descarga nueva se usan las calles que ya tiene el juego, sin superficie.
-  const calles = entorno?.calles ?? [
-    ...conDatos(chicas?.features ?? [], { k: "calle", a: 7.5 }),
-    ...conDatos(principales?.features ?? [], { k: "calle", a: 10 }),
-  ];
-  const nombres = unirPorNombre(entorno?.calles.filter((c) => c.properties.k === "calle") ?? []);
+  const nombres = unirPorNombre(entorno.calles.filter((c) => c.properties.k === "calle"));
   const verdes = [
-    ...(entorno?.verdes ?? []),
+    ...entorno.verdes,
     ...conDatos(
-      (plazas?.features ?? []).filter((f) => f.geometry.type !== "Point"),
+      capas.plazas.features.filter((f) => f.geometry.type !== "Point"),
       { k: "parque" },
     ),
   ];
   // Los cuencos juntan agua solo cuando llueve: no se pintan como una laguna.
-  const aguas = (agua?.features ?? []).map((f) => ({
+  const aguas = agua.features.map((f) => ({
     ...f,
     properties: /^cuenco/i.test(f.properties?.nombre ?? "") ? { cuenco: true } : {},
   }));
@@ -343,7 +387,7 @@ async function iniciar() {
     if (!verdesPorSector.has(sector)) verdesPorSector.set(sector, []);
     verdesPorSector.get(sector)!.push(poligono);
   }
-  const aguaParaArboles = poligonosDe(agua?.features ?? []);
+  const aguaParaArboles = poligonosDe(agua.features);
   const arbolesDe = (sector: string) => {
     // De menor a mayor: un monte grande no deja sin árboles a las plazas.
     const propios = (verdesPorSector.get(sector) ?? []).sort(
@@ -353,18 +397,22 @@ async function iniciar() {
   };
 
   const fuente = (data: FeatureCollection) => ({ type: "geojson" as const, data });
+  // Sin WebGL, esto falla y queda el mapa simple.
   const mapa = new maplibre.Map({
-    container: "maqueta",
+    container: contenedor,
     style: {
       version: 8,
       light: { anchor: "map", position: [1.3, 210, 35], intensity: 0.35, color: "#fff6e5" },
       sources: {
         verdes: fuente(coleccion(verdes)),
         agua: fuente(coleccion(aguas)),
-        calles: fuente(coleccion(calles)),
+        calles: fuente(coleccion(entorno.calles)),
+        barrios: fuente(capas.barrios),
+        zonas: fuente(capas.zonas),
+        plazas: fuente(capas.plazas),
         vias: fuente(
           coleccion(
-            (zonas?.features ?? []).filter((f) => f.properties?.nombre === "Vías del ferrocarril"),
+            capas.zonas.features.filter((f) => f.properties?.nombre === "Vías del ferrocarril"),
           ),
         ),
         nombres: fuente(
@@ -382,13 +430,13 @@ async function iniciar() {
     center: INICIO.centro,
     zoom: INICIO.zoom,
     bearing: INICIO.giro,
-    pitch: 55,
+    pitch: 50,
     maxPitch: 65,
-    minZoom: 12.5,
+    minZoom: 11.5,
     maxZoom: 19,
     maxBounds: [
-      [OESTE - 0.02, SUR - 0.02],
-      [ESTE + 0.02, NORTE + 0.02],
+      [OESTE - 0.04, SUR - 0.04],
+      [ESTE + 0.04, NORTE + 0.04],
     ],
     attributionControl: {
       compact: false,
@@ -399,56 +447,100 @@ async function iniciar() {
   });
   mapa.addControl(new maplibre.NavigationControl({ visualizePitch: true }), "top-right");
 
+  try {
+    await new Promise<void>((listo, fallo) => {
+      const plazo = setTimeout(() => fallo(new Error("El mapa 3D no terminó de abrir")), 30_000);
+      mapa.once("load", () => {
+        clearTimeout(plazo);
+        listo();
+      });
+    });
+  } catch (error) {
+    mapa.remove();
+    throw error;
+  }
+  mapa.getCanvas().addEventListener("webglcontextlost", alFallar);
+
   for (const [nombre, lugar] of CARTELES) {
     const cartel = document.createElement("div");
     cartel.className = "cartel";
     cartel.textContent = nombre;
     new maplibre.Marker({ element: cartel }).setLngLat(lugar).addTo(mapa);
   }
+  contenedor.append(leyenda());
+  cargarPorSectores(mapa, indice, arbolesDe);
 
-  const leyenda = document.querySelector("#leyenda")!;
-  for (const [clave, texto] of [
-    ["tierra", "Calle de tierra"],
-    ["firme", "Pavimentada"],
-    ["sinDato", "OpenStreetMap no lo informa"],
-  ] as const) {
-    const muestra = document.createElement("span");
-    muestra.className = "muestra";
-    muestra.style.background = COLOR_DE_CALLE[clave];
-    const item = document.createElement("li");
-    item.append(muestra, texto);
-    leyenda.append(item);
-  }
-
-  let carga = "";
-  const informar = (cuadros?: number) => {
-    const partes = [
-      indice
-        ? `${indice.edificios.toLocaleString("es-AR")} edificios en toda la ciudad`
-        : "Faltan los edificios: corré npm run mapa:3d",
-      carga,
-      cuadros === undefined
-        ? "mové el mapa para medir la fluidez"
-        : `${cuadros} cuadros por segundo`,
-    ];
-    datosEnPantalla.textContent = partes.filter(Boolean).join(" · ");
-  };
-  informar();
-  let completo = () => !indice;
-  mapa.on("idle", () => {
-    if (carga || !completo()) return;
-    carga = `listo en ${((performance.now() - inicio) / 1000).toFixed(1).replace(".", ",")} s`;
-    informar();
-  });
-  contarCuadros(mapa, informar);
-  if (indice) {
-    mapa.once("load", () => {
-      completo = cargarPorSectores(mapa, indice, arbolesDe);
+  mapa.on("click", (e) => {
+    const { x, y } = e.point;
+    const bajo = (layers: string[]) =>
+      mapa.queryRenderedFeatures([[x - 4, y - 4], [x + 4, y + 4]], { layers })[0]?.properties;
+    const plaza = bajo(["plazas-toque", "plazas-punto"]);
+    alTocar({
+      punto: [e.lngLat.lng, e.lngLat.lat],
+      plaza: plaza && (plaza.nombre || PLAZA_SIN_NOMBRE),
+      zona: bajo(["zonas-toque"])?.nombre,
     });
-  }
-}
+  });
 
-iniciar().catch((error) => {
-  console.error(error);
-  datosEnPantalla.textContent = "No se pudo abrir la maqueta: este navegador puede no tener WebGL.";
-});
+  const pines = new Map<string, { pin: maplibre.Marker; firma: string; tocar: () => void }>();
+  const limites = (puntos: Punto[]) =>
+    puntos.reduce((caja, p) => caja.extend(p), new maplibre.LngLatBounds(puntos[0], puntos[0]));
+
+  const vista: Vista = {
+    resaltar(barrio, zona) {
+      const es = (nombre = ""): ExpressionSpecification => ["==", ["get", "nombre"], nombre];
+      mapa.setFilter("barrio-elegido", es(barrio));
+      mapa.setFilter("barrio-elegido-borde", es(barrio));
+      mapa.setFilter("zona-elegida", es(zona));
+    },
+    acercarA(puntos, zoomMaximo, margen) {
+      // Sin giro ni inclinación explícitos, MapLibre vuelve a mirar desde arriba.
+      mapa.fitBounds(limites(puntos), {
+        maxZoom: zoomMaximo,
+        padding: margen,
+        bearing: mapa.getBearing(),
+        pitch: mapa.getPitch(),
+      });
+    },
+    irA(punto) {
+      mapa.easeTo({ center: punto, zoom: Math.max(mapa.getZoom(), 16) });
+    },
+    poner(m, punto, elegido, tocar) {
+      const firma = `${m.clase}|${m.texto}|${elegido}`;
+      let puesto = pines.get(m.clave);
+      if (!puesto) {
+        const elemento = document.createElement("div");
+        elemento.className = "pin";
+        const pin = new maplibre.Marker({ element: elemento }).setLngLat(punto).addTo(mapa);
+        const nuevo = { pin, firma: "", tocar };
+        // Si el toque llega al mapa, se toma además como un toque en el barrio.
+        elemento.addEventListener("click", (e) => {
+          e.stopPropagation();
+          nuevo.tocar();
+        });
+        puesto = nuevo;
+        pines.set(m.clave, puesto);
+      }
+      puesto.tocar = tocar;
+      const elemento = puesto.pin.getElement();
+      if (puesto.firma !== firma) {
+        vestirMarcador(elemento, m, elegido);
+        puesto.firma = firma;
+      }
+      elemento.onkeydown = (e) => {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        e.preventDefault();
+        tocar();
+      };
+      elemento.style.zIndex = String(elegido ? 10 : m.orden);
+    },
+    quitar(clave) {
+      pines.get(clave)?.pin.remove();
+      pines.delete(clave);
+    },
+    destruir() {
+      mapa.remove();
+    },
+  };
+  return vista;
+};

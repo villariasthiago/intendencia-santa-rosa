@@ -166,12 +166,12 @@ Ciudad en 3D con contornos reales y dibujo propio (MapLibre). No copiar el aspec
 - **M2a. Toda la ciudad en la página de prueba (hecha):** todos los barrios, nombres sobre las calles,
   tierra y pavimento según OpenStreetMap, y casas cargadas por sectores. 64.004 edificios, 4,1 MB,
   ningún barrio cortado. "200 Lotes IPAV" y "280 Viviendas Casa Propia" no tienen casas en Overture.
-- **M2b. Pasarlo al juego:** reemplaza el mapa del juego. Conserva la interfaz `Mapa` de `src/ui/mapa.ts`,
-  los barrios, las zonas, los marcadores y el mapa simple para equipos lentos.
+- **M2b. Pasarlo al juego (hecha):** el 3D es el mapa del juego, con la misma interfaz `Mapa`. El mapa
+  simple queda para equipos sin WebGL y se sacó la vista con imágenes de OpenStreetMap.
 - **M3. Detalle:** techos, calles de tierra y obras que se ven al terminarlas.
 - **M4. Obras por cuadra:** elegir qué calle asfaltar. Cambia reglas y costos: mostrar un plan aparte.
 
-No empezar M2b, M3 ni M4 sin el OK.
+No empezar M3 ni M4 sin el OK.
 
 ## R4. Eje liberal y reelección
 Se hace en partes, en este orden: R4a, R5a, R4b, R4c, R4d y R5b. Una por vez.

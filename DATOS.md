@@ -26,13 +26,7 @@
 - En esa descarga el Parque Lineal todavía termina antes de la avenida Belgrano: no incluye la
   etapa inaugurada el 31/10/2026. No se completó a mano.
 
-### Mapa real de fondo
-
-- **Fuente:** imágenes de https://tile.openstreetmap.org, pedidas por el navegador al mirar el mapa.
-- **Condiciones** (https://operations.osmfoundation.org/policies/tiles/, consultadas el 2026-12-30):
-  atribución visible, sin descargas masivas ni precarga. Es un servicio sin garantía.
-
-### Maqueta 3D (`public/maqueta/`, página de prueba)
+### Mapa 3D del juego (`public/maqueta/`)
 
 Se baja con `npm run mapa:3d`. Cubre todo el casco urbano (bordes en `src/maqueta/zona.ts`).
 

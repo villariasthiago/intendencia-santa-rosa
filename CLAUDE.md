@@ -33,9 +33,10 @@ Nombre provisorio: "Intendencia Santa Rosa".
 
 ## Tecnología
 - Vite + TypeScript, sin framework pesado.
-- Mapa: Leaflet con las imágenes de OpenStreetMap de fondo ("mapa real") y, arriba, GeoJSON guardado
-  en el repo (bajado con Overpass). Si el fondo no carga, se usa el mapa simple dibujado con esos
-  archivos. No precargar ni guardar las imágenes: lo prohíbe la política de OSM. Mostrar atribución "© colaboradores de OpenStreetMap".
+- Mapa: 3D con MapLibre (edificios de Overture Maps y calles de OpenStreetMap, en `public/maqueta/`,
+  bajados con `npm run mapa:3d`). Si no puede abrir (sin WebGL, error o sin datos), se usa el mapa
+  simple con Leaflet dibujado con el GeoJSON de `public/geo/`. Sin imágenes de fondo de terceros.
+  Mostrar atribución "© colaboradores de OpenStreetMap" y Overture Maps.
 - Guardado: localStorage. Supabase recién en la fase 6.
 - Publicación: GitHub Pages.
 - Pruebas: Vitest para toda la lógica del juego.
