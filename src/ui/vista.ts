@@ -1,6 +1,7 @@
 /** Lo que tiene que saber hacer cada dibujo del mapa, sea el 3D o el simple. */
 import type { FeatureCollection } from "geojson";
 import type { Punto } from "../core/geo";
+import { icono } from "./iconos";
 import type { Marcador } from "./marcadores";
 
 export interface Toque {
@@ -16,7 +17,16 @@ export interface Capas {
   plazas: FeatureCollection;
 }
 
+/** Cuánto del mapa queda tapado por cada lado, en píxeles. */
+export interface Margenes {
+  arriba: number;
+  derecha: number;
+  abajo: number;
+  izquierda: number;
+}
+
 export interface Vista {
+  margenes(tapado: Margenes): void;
   resaltar(barrio?: string, zona?: string): void;
   acercarA(puntos: Punto[], zoomMaximo: number, margen: number): void;
   irA(punto: Punto): void;
@@ -41,16 +51,17 @@ export async function cargarGeo(capa: string): Promise<FeatureCollection> {
 }
 
 /** Figura y texto accesible de un marcador: iguales en las dos vistas. */
-export function vestirMarcador(
-  elemento: HTMLElement,
-  m: Marcador,
-  elegido: boolean,
-) {
+export function vestirMarcador(elemento: HTMLElement, m: Marcador, elegido: boolean) {
   elemento.classList.remove(...[...elemento.classList].filter((c) => /^(reclamo|obra|en-|elegido)/.test(c)));
   elemento.classList.add("pin", ...m.clase.split(" "), ...(elegido ? ["elegido"] : []));
   const figura = document.createElement("span");
-  figura.textContent = m.icono;
-  figura.setAttribute("aria-hidden", "true");
+  figura.style.setProperty("--color", m.color);
+  figura.append(icono(m.dibujo, 26));
+  if (elegido) {
+    const rotulo = document.createElement("b");
+    rotulo.textContent = m.barrio;
+    figura.append(rotulo);
+  }
   elemento.replaceChildren(figura);
   elemento.title = m.texto;
   elemento.tabIndex = 0;

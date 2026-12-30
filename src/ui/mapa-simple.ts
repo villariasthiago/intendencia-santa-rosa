@@ -100,7 +100,20 @@ export const crearVistaSimple: CrearVista = async (contenedor, capas, alTocar) =
   let barrioElegido: string | undefined;
   let zonaElegida: string | undefined;
 
+  let tapado = { arriba: 0, derecha: 0, abajo: 0, izquierda: 0 };
+  /** Corre el mapa para que el centro quede en la parte libre. */
+  const correr = (signo: number) =>
+    mapa.panBy(
+      [(signo * (tapado.derecha - tapado.izquierda)) / 2, (signo * (tapado.abajo - tapado.arriba)) / 2],
+      { animate: false },
+    );
+
   return {
+    margenes(nuevo) {
+      correr(-1);
+      tapado = nuevo;
+      correr(1);
+    },
     resaltar(barrio, zona) {
       if (barrioElegido) barrios.get(barrioElegido)?.setStyle(BARRIO);
       const anterior = zonaElegida ? zonas.get(zonaElegida) : undefined;
@@ -113,11 +126,13 @@ export const crearVistaSimple: CrearVista = async (contenedor, capas, alTocar) =
     acercarA(puntos, zoomMaximo, margen) {
       mapa.fitBounds(L.latLngBounds(puntos.map(aLatLng)), {
         maxZoom: zoomMaximo,
-        padding: [margen, margen],
+        paddingTopLeft: [tapado.izquierda + margen, tapado.arriba + margen],
+        paddingBottomRight: [tapado.derecha + margen, tapado.abajo + margen],
       });
     },
     irA(punto) {
-      mapa.setView(aLatLng(punto), Math.max(mapa.getZoom(), 15));
+      mapa.setView(aLatLng(punto), Math.max(mapa.getZoom(), 15), { animate: false });
+      correr(1);
     },
     poner(m, punto, elegido, alTocarlo) {
       const firma = `${m.clase}|${m.texto}|${elegido}`;

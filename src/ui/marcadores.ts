@@ -2,13 +2,16 @@
 import { buscarObra } from "../core/obras";
 import { plantillaDe } from "../core/reclamos";
 import type { Estado, ObraEnMarcha, Reclamo } from "../core/tipos";
+import { temaDe } from "./temas";
 
 export interface Marcador {
   clave: string;
   barrio: string;
   /** Define el punto dentro del barrio. */
   semilla: number;
-  icono: string;
+  /** Color del tema y clave del dibujo. */
+  color: string;
+  dibujo: string;
   clase: string;
   texto: string;
   /** Los de número más alto se dibujan arriba. */
@@ -35,7 +38,8 @@ function deReclamo(r: Reclamo): Marcador {
     barrio: r.barrio,
     // Por problema y barrio: si el parche falla, vuelve al mismo lugar.
     semilla: semillaDe(`${r.plantillaId}|${r.barrio}`),
-    icono: p.icono,
+    color: temaDe(p.tipo).color,
+    dibujo: temaDe(p.tipo).dibujo,
     clase: `reclamo-${r.gravedad}${r.arreglo ? " en-arreglo" : ""}`,
     texto: `${p.titulo}, ${r.barrio}: ${situacion}`,
     orden: r.arreglo ? 1 : ORDEN[r.gravedad],
@@ -48,7 +52,8 @@ function deObra(o: ObraEnMarcha, barrio: string): Marcador {
     clave: `obra:${o.obraId}:${barrio}`,
     barrio,
     semilla: semillaDe(`obra:${o.obraId}|${barrio}`),
-    icono: obra.icono,
+    color: o.terminada ? "#40741f" : "#12383f",
+    dibujo: obra.id,
     clase: o.terminada ? "obra-terminada" : "obra-en-marcha",
     texto: `${obra.nombre}, ${barrio}: ${o.terminada ? "terminada" : "en marcha"}`,
     orden: 0,

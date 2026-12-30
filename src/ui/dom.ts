@@ -24,3 +24,9 @@ export function boton(texto: string, alTocar: () => void, clase = "", foco = "")
   b.addEventListener("click", alTocar);
   return b;
 }
+
+const LARGOS = [
+  "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+  "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre",
+];
+export const mesLargo = (mes: number) => LARGOS[(mes - 1) % 12];

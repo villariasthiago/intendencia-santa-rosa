@@ -1,19 +1,25 @@
 import { crearMapa, type Eleccion } from "./mapa";
 import { iniciarPartida } from "./partida";
+import "@fontsource/barlow/latin-400.css";
+import "@fontsource/barlow/latin-500.css";
+import "@fontsource/barlow/latin-600.css";
+import "@fontsource/barlow/latin-700.css";
+import "@fontsource/barlow-condensed/latin-600.css";
+import "@fontsource/barlow-condensed/latin-700.css";
 import "./estilos.css";
 
-const panel = document.querySelector<HTMLElement>("#panel")!;
-panel.innerHTML = `
+const lugar = document.createElement("div");
+lugar.className = "lugar";
+lugar.innerHTML = `
   <label for="barrio">Barrio o zona</label>
-  <select id="barrio" disabled>
+  <select id="barrio" data-foco="barrio" disabled>
     <option value="">Elegí un barrio o una zona</option>
   </select>
   <p id="eleccion" aria-live="polite">Tocá un barrio, la laguna o el Parque Lineal en el mapa.</p>
-  <div id="juego"></div>
 `;
 
-const selector = panel.querySelector<HTMLSelectElement>("#barrio")!;
-const texto = panel.querySelector<HTMLElement>("#eleccion")!;
+const selector = lugar.querySelector<HTMLSelectElement>("#barrio")!;
+const texto = lugar.querySelector<HTMLElement>("#eleccion")!;
 const contenedor = document.querySelector<HTMLElement>("#mapa")!;
 
 // En la lista, las zonas llevan un prefijo para no confundirse con un barrio.
@@ -51,7 +57,7 @@ try {
     if (valor.startsWith(DE_ZONA)) mapa.elegirZona(valor.slice(DE_ZONA.length));
     else mapa.elegirBarrio(valor);
   });
-  partida = iniciarPartida(panel.querySelector<HTMLElement>("#juego")!, mapa);
+  partida = iniciarPartida(mapa, lugar);
 } catch (error) {
   console.error(error);
   contenedor.innerHTML = "<p>No se pudo cargar el mapa. Probá recargar la página.</p>";

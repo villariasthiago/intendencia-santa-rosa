@@ -13,7 +13,7 @@ Al terminar, marcar la casilla.
 - [x] R4a. Decir que no: rechazar, patear y derivar
 - [x] R5a. Economía real
 - [x] R4b. Presupuesto por área y tasas
-- [ ] D1. Pantalla nueva: barras, menú, panel y mapa de fondo
+- [x] D1. Pantalla nueva: barras, menú, panel y mapa de fondo
 - [ ] D2. Reclamos y Obras
 - [ ] D3. Concejo y Presupuesto
 - [ ] D4. Campaña, diario, final y celular
@@ -371,3 +371,8 @@ Fuente: ORGANIGRAMA.md. No volver a buscar cargos ni montos.
 ## R5b. Equilibrio final
 - Volver a equilibrar la partida completa y repetir las pruebas de R4.
 - Revisar en celular (360 px).
+
+## Planes anotados
+- **D1:** `temas.ts`, `iconos.ts`, `linea.ts` (sin DOM) y `marco.ts` (barras, menú, panel u hoja, línea de meses).
+  `partida.ts` queda con estado y navegación; reclamos, obras y presupuesto pasan a archivos propios.
+  `Mapa` suma `margenes()` para centrar en lo que queda libre. No se tocan `src/core` ni `src/data`.

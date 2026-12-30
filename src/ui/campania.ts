@@ -132,7 +132,7 @@ export function crearCampania(alAsumir: (g: Gobierno) => void, redibujar: () => 
       resultado = elegir(armado, Math.floor(Math.random() * 2 ** 32));
       preside = undefined;
       redibujar();
-      document.querySelector("#juego")?.scrollIntoView();
+      document.querySelector("#panel")?.scrollTo(0, 0);
     }, "", "eleccion");
     votar.disabled = !!motivo;
     seccion.append(votar);

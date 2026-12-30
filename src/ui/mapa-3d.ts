@@ -487,6 +487,9 @@ export const crearVista3D: CrearVista = async (contenedor, capas, alTocar, alFal
     puntos.reduce((caja, p) => caja.extend(p), new maplibre.LngLatBounds(puntos[0], puntos[0]));
 
   const vista: Vista = {
+    margenes({ arriba, derecha, abajo, izquierda }) {
+      mapa.setPadding({ top: arriba, right: derecha, bottom: abajo, left: izquierda });
+    },
     resaltar(barrio, zona) {
       const es = (nombre = ""): ExpressionSpecification => ["==", ["get", "nombre"], nombre];
       mapa.setFilter("barrio-elegido", es(barrio));
@@ -495,12 +498,30 @@ export const crearVista3D: CrearVista = async (contenedor, capas, alTocar, alFal
     },
     acercarA(puntos, zoomMaximo, margen) {
       // Sin giro ni inclinación explícitos, MapLibre vuelve a mirar desde arriba.
-      mapa.fitBounds(limites(puntos), {
+      const vista = { bearing: mapa.getBearing(), pitch: mapa.getPitch() };
+      const camara = mapa.cameraForBounds(limites(puntos), {
+        ...vista,
         maxZoom: zoomMaximo,
         padding: margen,
-        bearing: mapa.getBearing(),
-        pitch: mapa.getPitch(),
       });
+      if (!camara) return;
+      mapa.jumpTo({ ...camara, ...vista });
+      // El encuadre se calcula como visto desde arriba: inclinado, se aleja hasta que entren todos.
+      const tapado = mapa.getPadding();
+      const { clientWidth: ancho, clientHeight: alto } = mapa.getContainer();
+      const entran = () =>
+        puntos.every((p) => {
+          const { x, y } = mapa.project(p);
+          return (
+            x >= (tapado.left ?? 0) + margen / 2 &&
+            x <= ancho - (tapado.right ?? 0) - margen / 2 &&
+            y >= (tapado.top ?? 0) + margen / 2 &&
+            y <= alto - (tapado.bottom ?? 0) - margen / 2
+          );
+        });
+      for (let i = 0; i < 12 && !entran() && mapa.getZoom() > mapa.getMinZoom(); i++) {
+        mapa.jumpTo({ zoom: mapa.getZoom() - 0.25 });
+      }
     },
     irA(punto) {
       mapa.easeTo({ center: punto, zoom: Math.max(mapa.getZoom(), 16) });

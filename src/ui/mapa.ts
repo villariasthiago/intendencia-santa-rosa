@@ -2,7 +2,7 @@
 import type { Punto } from "../core/geo";
 import { crearLugares } from "./lugares";
 import type { Marcador } from "./marcadores";
-import { cargarGeo, type Capas, type CrearVista, type Toque, type Vista } from "./vista";
+import { cargarGeo, type Capas, type CrearVista, type Margenes, type Toque, type Vista } from "./vista";
 
 export interface Eleccion {
   barrio?: string;
@@ -21,6 +21,8 @@ export interface Mapa {
   /** Mueve el mapa para que se vean todos los marcadores. */
   encuadrarMarcadores(): void;
   irAMarcador(clave: string): void;
+  /** Avisa cuánto tapan las barras y el panel, para centrar en lo que queda libre. */
+  margenes(tapado: Margenes): void;
 }
 
 type Tocar = (marcador: Marcador) => void;
@@ -58,6 +60,7 @@ export async function crearMapa(
   let vista: Vista | undefined;
   let modo: Modo = "3d";
   let cambiando = false;
+  let tapado: Margenes = { arriba: 0, derecha: 0, abajo: 0, izquierda: 0 };
   let barrioElegido: string | undefined;
   let zonaElegida: string | undefined;
   const puestos = new Map<string, Puesto>();
@@ -96,6 +99,7 @@ export async function crearMapa(
     } finally {
       cambiando = false;
     }
+    vista.margenes(tapado);
     vista.resaltar(barrioElegido, zonaElegida);
     for (const p of puestos.values()) poner(p);
     botonDeVista.textContent = modo === "3d" ? "Mapa simple" : "Mapa 3D";
@@ -151,6 +155,21 @@ export async function crearMapa(
     irAMarcador(clave) {
       const puesto = puestos.get(clave);
       if (puesto) vista?.irA(puesto.punto);
+    },
+    margenes({ arriba, derecha, abajo, izquierda }) {
+      // La atribución va justo por encima de lo que tape el borde de abajo.
+      contenedor.style.setProperty("--tapa-abajo", `${abajo}px`);
+      const { clientWidth: ancho, clientHeight: alto } = contenedor;
+      // Con casi todo tapado, encuadrar en la rendija que queda no sirve.
+      const nuevo = {
+        arriba,
+        derecha,
+        abajo: Math.min(abajo, Math.max(0, alto - 160)),
+        izquierda: Math.min(izquierda, Math.max(0, ancho - 200)),
+      };
+      if (JSON.stringify(nuevo) === JSON.stringify(tapado)) return;
+      tapado = nuevo;
+      vista?.margenes(tapado);
     },
   };
 }
