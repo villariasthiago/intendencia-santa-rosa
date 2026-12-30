@@ -636,15 +636,6 @@ label {
   gap: 8px;
 }
 
-.ordenanzas {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-.ordenanzas button {
-  width: auto;
-}
-
 .a-favor,
 .en-contra {
   font-weight: 700;
@@ -653,18 +644,210 @@ label {
   color: var(--baja);
 }
 
-.cuentas dl {
+/* Concejo */
+.concejo {
+  container-type: inline-size;
+}
+.columnas {
+  display: grid;
+  gap: 16px;
+}
+.ordenanzas {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ordenanzas button {
+  text-align: left;
+}
+#panel .ordenanzas button[aria-pressed="false"] {
+  border-color: transparent;
+  background: var(--tarjeta);
+}
+.votacion > * + * {
+  margin-top: 0.7rem;
+}
+@container (min-width: 620px) {
+  .columnas {
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 24px;
+  }
+}
+.cuenta-de-votos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 12px;
+  font-weight: 700;
+}
+.cuenta-de-votos strong {
+  font: 700 3rem/1 var(--numeros);
+}
+.bancas-del-concejo {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 4px;
+}
+.bancas-del-concejo span {
+  display: grid;
+  place-items: center;
+  height: 40px;
+  border: 2.5px solid var(--agua);
+  border-radius: 8px 8px 3px 3px;
+  font-weight: 700;
+}
+.bancas-del-concejo .si {
+  background: var(--agua);
+  color: #fff;
+}
+.bancas-del-concejo .no {
+  border-color: var(--baja);
+  color: var(--baja);
+}
+.bancas-del-concejo .sin-voto {
+  border-color: var(--borde);
+}
+.bloque {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid #d3dfde;
+}
+.bloque button {
+  width: auto;
+  font-size: 15px;
+}
+.bloques .concejal {
+  margin: 8px 0;
+}
+.concejal {
+  padding: 0.75rem;
+  border-radius: 10px;
+  background: var(--tarjeta);
+}
+
+/* Presupuesto */
+.cuentas {
+  container-type: inline-size;
+}
+.saldo {
+  position: sticky;
+  top: -18px;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 12px;
+  padding: 8px 0;
+  background: #fff;
+  border-bottom: 2px solid var(--barra);
+}
+.saldo strong {
+  font: 700 2rem/1 var(--numeros);
+}
+.tramos {
+  display: flex;
+  gap: 2px;
+  height: 26px;
+  margin: 6px 0;
+  overflow: hidden;
+  border-radius: 6px;
+}
+.tramos span {
+  flex-basis: 0;
+  min-width: 3px;
+}
+.barra-de-plata ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+.solapas {
+  display: flex;
+  gap: 8px;
+}
+.area {
   display: grid;
   grid-template-columns: 1fr auto;
-  gap: 4px 12px;
+  grid-template-areas: "nombre botones" "monto botones" "nivel botones";
+  align-items: center;
+  gap: 0 10px;
+  padding: 6px 0;
+  border-top: 1px solid #d3dfde;
 }
-.cuentas dd {
-  margin: 0;
-  text-align: right;
+.area strong {
+  grid-area: nombre;
 }
-.cuentas dt:last-of-type,
-.cuentas dd:last-of-type {
+.area .medida {
+  display: none;
+}
+.area .monto {
+  grid-area: monto;
+}
+.area .nivel {
+  grid-area: nivel;
+  font-size: 14px;
   font-weight: 700;
+}
+.area .botones {
+  grid-area: botones;
+  display: flex;
+  gap: 8px;
+}
+#panel button.signo {
+  width: 44px;
+  padding: 0;
+  font-size: 24px;
+  line-height: 1;
+}
+@container (min-width: 620px) {
+  .area {
+    grid-template-columns: 220px minmax(60px, 1fr) 90px 100px 96px;
+    grid-template-areas: "nombre medida monto nivel botones";
+  }
+  .area .medida {
+    grid-area: medida;
+    display: block;
+    height: 14px;
+    border-radius: 3px;
+    background: #e3ecea;
+  }
+  .area .medida span {
+    display: block;
+    height: 100%;
+    border-radius: 3px;
+    background: var(--agua);
+  }
+  .area .monto {
+    text-align: right;
+  }
+}
+.mover {
+  padding-top: 10px;
+  border-top: 2px solid var(--borde);
+}
+.mover > * + *,
+.tasas > * + * {
+  margin-top: 0.5rem;
+}
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.acciones button {
+  flex: 1;
+  min-width: 12rem;
+}
+.acciones:empty {
+  display: none;
 }
 
 .campania section,
@@ -985,6 +1168,9 @@ label {
 
   #panel {
     padding-top: 0 !important;
+  }
+  .saldo {
+    top: 44px;
   }
   /* Barra fija arriba de la hoja, para bajarla sin tapar nada. */
   #panel .bajar {

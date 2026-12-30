@@ -15,7 +15,7 @@ Al terminar, marcar la casilla.
 - [x] R4b. Presupuesto por área y tasas
 - [x] D1. Pantalla nueva: barras, menú, panel y mapa de fondo
 - [x] D2. Reclamos y Obras
-- [ ] D3. Concejo y Presupuesto
+- [x] D3. Concejo y Presupuesto
 - [ ] D4. Campaña, diario, final y celular
 - [ ] R4b2. Tasas libres y economía privada (después de D4)
 - [ ] R4c. Organigrama y planta
@@ -379,3 +379,5 @@ Fuente: ORGANIGRAMA.md. No volver a buscar cargos ni montos.
 - **D2:** `reclamos.ts`: una ficha por reclamo y uno abierto a la vez; opciones con costo, aprobación y plazo
   separados; las que no se pueden pagar se ven deshabilitadas; "Decir que no" a la vista; pasa al siguiente.
   `obras.ts`: filas que se despliegan, en marcha primero; la barrial se confirma con el barrio tocado en el mapa.
+- **D3:** `concejo.ts`: ordenanzas a la izquierda; votos, artículo, 12 bancas pintadas por voto y bloques que se
+  despliegan. `presupuesto.ts`: saldo siempre a la vista, barras de entrada y salida, y pestañas Áreas y Tasas.

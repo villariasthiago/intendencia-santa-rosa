@@ -242,6 +242,7 @@ export function iniciarPartida(mapa: Mapa, lugar: HTMLElement) {
           dibujar();
         },
         aplicar,
+        redibujar: dibujar,
       });
     }
     const caja = crear("section", "", cual);
