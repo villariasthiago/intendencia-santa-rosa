@@ -44,7 +44,8 @@ Al terminar D4, parar: no empezar R4c, M3 ni M4.
 
 ## D1. Pantalla nueva
 **Compu (1000 px de ancho o más).** La página no se desplaza: ocupa justo la ventana (`100dvh`).
-- Fondo: mapa entre las barras. Al abrir un panel, `setPadding` de MapLibre centra la ciudad en lo que queda libre.
+- Fondo: mapa entre las barras. El panel se abre, se cierra y cambia de ancho por delante: el mapa no se mueve.
+  Lo que tapa el panel se tiene en cuenta solo al encuadrar: al abrir el juego, al empezar el mes o al ir a un lugar.
 - Arriba, 72 px: nombre, fecha y mes; caja y saldo del mes; aprobación con la marca del límite de derrota; bancas de la alianza.
 - Izquierda, 92 px: Reclamos (con cantidad), Obras, Concejo, Presupuesto, Municipio y Diario.
   Municipio dice que llega con el organigrama. Diario muestra el último, si hay; no cambiar el guardado para archivar los viejos.
