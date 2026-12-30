@@ -10,7 +10,7 @@ export type Concejal = (typeof concejo.concejales)[number];
 export const plantillas: PlantillaReclamo[] = reclamosJson;
 export const obras: Obra[] = obrasJson;
 export const concejales: Concejal[] = concejo.concejales;
-export const bloques = concejo.bloques;
+export const partidos = concejo.partidos;
 /** Id de quien preside el Concejo: desempata con doble voto. */
 export const preside: string = concejo.preside;
 
@@ -102,6 +102,8 @@ export type Fin =
 
 export interface Estado {
   azar: number;
+  /** Id del partido del intendente. */
+  partido: string;
   barrios: string[];
   mes: number;
   caja: number;

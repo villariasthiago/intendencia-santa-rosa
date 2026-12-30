@@ -71,6 +71,35 @@ Consultadas el 2026-12-30.
   mayoría para rebajar tasas (art. 111) y consulta popular (art. 138).
 - No se cruzó con apuntes de derecho público.
 
+## Elecciones y partidos
+
+Consultadas el 2026-12-30.
+
+- **Votos y padrón** (`src/data/elecciones.json`): elección de concejales de Santa Rosa del
+  14 de mayo de 2023, escrutinio definitivo del Tribunal Electoral de La Pampa (Acuerdo 413/2023),
+  tomado del Atlas Electoral de La Pampa: https://villariasthiago.github.io/Atlas-electoral-lapampa/
+  Las elecciones de 2015 y 2019 de la misma fuente se usan en las pruebas.
+- **Reparto:** Ley 1593, arts. 3 y 12: D'Hondt entre las listas con al menos el 3% del padrón.
+  https://www.argentina.gob.ar/sites/default/files/03-ley_1.593_la_pampa.pdf
+  (compendio de 2019; la Ley 3259 de 2020 la modificó por paridad de género y no se revisó su texto).
+  Con los datos de 2015, 2019 y 2023 el cálculo da 6-4-1-1, 7-4-1 y 6-5-1 bancas.
+- **Integración de las alianzas en 2023:** 5 del PJ y 1 de Patria Grande por el Frente Justicialista
+  Pampeano; 3 de la UCR y 2 del PRO por Juntos por el Cambio. PlanB Noticias, 4/12/2023:
+  https://www.planbnoticias.com.ar/index.php/2023/12/04/aqui-estan-estos-son-los-doce-concejales-de-santa-rosa-que-asumen-el-10-de-diciembre/
+
+### Escenario ficticio de LLA
+
+La Libertad Avanza no compitió por el Concejo de Santa Rosa en 2023. El juego le asigna **6.000
+votos inventados** (marcados con `ficticia` en el JSON). Con ellos el Frente Justicialista pasa de
+6 a 5 bancas y LLA obtiene 1. El Concejo queda: PJ 5, UCR 3, PRO 2, LLA 1, Comunidad Organizada 1.
+
+### Reglas de juego sobre los partidos (no son datos)
+
+- Los concejales, sus intereses y sus ajustes de lealtad son inventados.
+- Las cercanías entre partidos (`concejales.json`) son una regla del juego.
+- Preside el primer concejal del PJ, la lista más votada: es como se define un empate de 6 a 6
+  al elegir autoridades (Ley 1597, art. 28).
+
 ## Valores ficticios
 
 Nada de esto es un dato real. Los montos son "millones de pesos" de juego.
@@ -80,7 +109,7 @@ Nada de esto es un dato real. Los montos son "millones de pesos" de juego.
 | `config.json` | Caja, ingresos, gastos, inflación, castigos, préstamo, tasas y puntaje |
 | `reclamos.json` | Reclamos, opciones, costos, efectos y plazos |
 | `obras.json` | Obras, costos, cuotas y efectos |
-| `concejales.json` | Concejales, bloques, lealtades e intereses (todos inventados) |
+| `concejales.json` | Concejales, cercanías, lealtades e intereses (todos inventados) |
 | `diario.json` | Nombre del diario y titulares (medio inventado) |
 
 Los marcadores de reclamos y obras caen en un punto **ficticio** dentro del barrio: no señalan

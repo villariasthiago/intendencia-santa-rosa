@@ -402,3 +402,10 @@ footer {
 .ventana > button:focus-visible {
   outline: 3px solid #ffd54a;
 }
+
+/* Elección de partido al empezar. */
+.inicio {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}

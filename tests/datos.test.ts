@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { bloques, concejales, obras, plantillas } from "../src/core/tipos";
+import { concejales, partidos, obras, plantillas } from "../src/core/tipos";
 
 const unicos = (ids: string[]) => new Set(ids).size === ids.length;
 
 describe("datos del juego", () => {
   it("tienen ids únicos", () => {
-    for (const lista of [plantillas, obras, concejales, bloques]) {
+    for (const lista of [plantillas, obras, concejales, partidos]) {
       expect(unicos(lista.map((x) => x.id))).toBe(true);
     }
   });
@@ -32,8 +32,10 @@ describe("datos del juego", () => {
     expect(new Set(plantillas.map((p) => p.tipo)).size).toBe(10);
   });
 
-  it("hay 3 bloques y cada concejal pertenece a uno", () => {
-    expect(bloques).toHaveLength(3);
-    for (const c of concejales) expect(bloques.map((b) => b.id)).toContain(c.bloque);
+  it("los cinco partidos, y cada concejal pertenece a uno", () => {
+    expect(partidos.map((p) => p.nombre)).toEqual(["PJ", "UCR", "PRO", "LLA", "Comunidad Organizada"]);
+    const ids = partidos.map((p) => p.id);
+    for (const c of concejales) expect(ids).toContain(c.partido);
+    for (const p of partidos) for (const otro of p.cercanos) expect(ids).toContain(otro);
   });
 });

@@ -53,7 +53,8 @@ Cada mes:
 5. El jugador puede iniciar obras o proponer ordenanzas.
 6. Cierre: resumen en un diario ficticio.
 
-Concejo: concejales ficticios en 3 bloques, cada uno con intereses y lealtad.
+Concejo: 12 concejales ficticios de PJ, UCR, PRO, LLA y Comunidad Organizada, cada uno con intereses
+y lealtad. El partido del intendente se elige al empezar.
 Subir tasas, tomar préstamos y hacer obras grandes requiere mayoría.
 Se puede negociar (ceder una obra barrial a cambio del voto). Sin coimas como mecánica.
 

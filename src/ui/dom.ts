@@ -1,5 +1,6 @@
 /** Ayudas mínimas para armar la pantalla. El texto siempre va con textContent. */
 export const plata = (n: number) => `$${n.toLocaleString("es-AR")} M`;
+export const bancas = (n: number) => (n === 1 ? "1 banca" : `${n} bancas`);
 export const meses = (n: number) => (n === 1 ? "1 mes" : `${n} meses`);
 
 export function crear<K extends keyof HTMLElementTagNameMap>(

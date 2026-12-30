@@ -4,8 +4,8 @@ import { prestamoDe } from "../core/caja";
 import { config } from "../core/config";
 import { impedimentoDeOrdenanza, negociar, nombreDeOrdenanza } from "../core/juego";
 import { buscarObra, cuotaDe } from "../core/obras";
-import { bloques, concejales, obras, preside, type Estado, type Ordenanza, type Resultado } from "../core/tipos";
-import { boton, crear, plata } from "./dom";
+import { concejales, obras, partidos, preside, type Estado, type Ordenanza, type Resultado } from "../core/tipos";
+import { bancas, boton, crear, plata } from "./dom";
 
 export const ORDENANZAS: Ordenanza[] = [
   { tipo: "presupuesto", suba: false },
@@ -105,9 +105,11 @@ export function seccionDeConcejo(estado: Estado, elegida: string, acciones: Acci
       !estado.compromisos.some((c) => c.obraId === o.id),
   );
 
-  for (const bloque of bloques) {
-    seccion.append(crear("h3", bloque.nombre));
-    for (const c of concejales.filter((x) => x.bloque === bloque.id)) {
+  for (const partido of partidos) {
+    const bloque = concejales.filter((x) => x.partido === partido.id);
+    const tuyo = partido.id === estado.partido ? " (tu bloque)" : "";
+    seccion.append(crear("h3", `${partido.nombre} · ${bancas(bloque.length)}${tuyo}`));
+    for (const c of bloque) {
       const aFavorDe = votos.find((v) => v.concejalId === c.id)!.aFavor;
       const fila = crear("article", "", "concejal");
       fila.dataset.concejal = c.id;

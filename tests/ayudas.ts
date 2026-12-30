@@ -11,7 +11,7 @@ import { costoDe, plantillaDe } from "../src/core/reclamos";
 import { obras, type Estado, type Resultado } from "../src/core/tipos";
 
 export const BARRIOS = ["Centro", "Norte", "Sur", "Este", "Oeste"];
-export const partida = (semilla = 1) => nuevaPartida(BARRIOS, semilla);
+export const partida = (semilla = 1, partido = "pj") => nuevaPartida(BARRIOS, semilla, partido);
 
 export function estadoDe(resultado: Resultado | { ok: false; motivo: string }): Estado {
   if (!resultado.ok) throw new Error(resultado.motivo);
@@ -110,8 +110,8 @@ export const mixtaConObras: Estrategia = (estado) => {
   return e;
 };
 
-export function jugar(estrategia: Estrategia, semilla: number): Estado {
-  let e = partida(semilla);
+export function jugar(estrategia: Estrategia, semilla: number, partido = "pj"): Estado {
+  let e = partida(semilla, partido);
   while (!e.fin) e = estadoDe(cerrarMes(estrategia(e)));
   return e;
 }

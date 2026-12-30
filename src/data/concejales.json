@@ -1,116 +1,25 @@
 {
   "ficticio": true,
   "preside": "c1",
-  "bloques": [
-    {
-      "id": "calden",
-      "nombre": "Espacio Caldén",
-      "intereses": [
-        "obras",
-        "servicios"
-      ]
-    },
-    {
-      "id": "barrios",
-      "nombre": "Encuentro de Barrios",
-      "intereses": [
-        "servicios",
-        "ambiente"
-      ]
-    },
-    {
-      "id": "cuentas",
-      "nombre": "Bloque Cuentas Claras",
-      "intereses": [
-        "cuentas",
-        "comercio"
-      ]
-    }
+  "partidos": [
+    {"id": "pj", "nombre": "PJ", "cercanos": ["co"]},
+    {"id": "ucr", "nombre": "UCR", "cercanos": ["pro", "co"]},
+    {"id": "pro", "nombre": "PRO", "cercanos": ["ucr", "lla"]},
+    {"id": "lla", "nombre": "LLA", "cercanos": ["pro", "ucr"]},
+    {"id": "co", "nombre": "Comunidad Organizada", "cercanos": ["pj"]}
   ],
   "concejales": [
-    {
-      "id": "c1",
-      "nombre": "Marta Quiroga Sáez",
-      "bloque": "calden",
-      "lealtad": 70,
-      "interes": "obras"
-    },
-    {
-      "id": "c2",
-      "nombre": "Rubén Ledesma Ortiz",
-      "bloque": "calden",
-      "lealtad": 65,
-      "interes": "servicios"
-    },
-    {
-      "id": "c3",
-      "nombre": "Nadia Ferreyra",
-      "bloque": "calden",
-      "lealtad": 62,
-      "interes": "obras"
-    },
-    {
-      "id": "c4",
-      "nombre": "Osvaldo Brizuela",
-      "bloque": "calden",
-      "lealtad": 55,
-      "interes": "cuentas"
-    },
-    {
-      "id": "c5",
-      "nombre": "Celina Arrieta",
-      "bloque": "barrios",
-      "lealtad": 48,
-      "interes": "servicios"
-    },
-    {
-      "id": "c6",
-      "nombre": "Hernán Maldonado",
-      "bloque": "barrios",
-      "lealtad": 42,
-      "interes": "ambiente"
-    },
-    {
-      "id": "c7",
-      "nombre": "Yamila Sosa Luna",
-      "bloque": "barrios",
-      "lealtad": 38,
-      "interes": "obras"
-    },
-    {
-      "id": "c8",
-      "nombre": "Teodoro Vallejos",
-      "bloque": "barrios",
-      "lealtad": 35,
-      "interes": "servicios"
-    },
-    {
-      "id": "c9",
-      "nombre": "Graciela Ibáñez",
-      "bloque": "cuentas",
-      "lealtad": 30,
-      "interes": "cuentas"
-    },
-    {
-      "id": "c10",
-      "nombre": "Lautaro Peñalba",
-      "bloque": "cuentas",
-      "lealtad": 26,
-      "interes": "comercio"
-    },
-    {
-      "id": "c11",
-      "nombre": "Silvina Etcheverry",
-      "bloque": "cuentas",
-      "lealtad": 22,
-      "interes": "cuentas"
-    },
-    {
-      "id": "c12",
-      "nombre": "Ramiro Echagüe",
-      "bloque": "cuentas",
-      "lealtad": 24,
-      "interes": "comercio"
-    }
+    {"id": "c1", "nombre": "Marta Quiroga Sáez", "partido": "pj", "ajuste": 0, "interes": "obras"},
+    {"id": "c2", "nombre": "Rubén Ledesma Ortiz", "partido": "pj", "ajuste": -2, "interes": "servicios"},
+    {"id": "c3", "nombre": "Nadia Ferreyra", "partido": "pj", "ajuste": -1, "interes": "ambiente"},
+    {"id": "c4", "nombre": "Osvaldo Brizuela", "partido": "pj", "ajuste": -3, "interes": "obras"},
+    {"id": "c5", "nombre": "Celina Arrieta", "partido": "pj", "ajuste": -4, "interes": "servicios"},
+    {"id": "c6", "nombre": "Hernán Maldonado", "partido": "ucr", "ajuste": 0, "interes": "cuentas"},
+    {"id": "c7", "nombre": "Yamila Sosa Luna", "partido": "ucr", "ajuste": -2, "interes": "servicios"},
+    {"id": "c8", "nombre": "Teodoro Vallejos", "partido": "ucr", "ajuste": -3, "interes": "ambiente"},
+    {"id": "c9", "nombre": "Graciela Ibáñez", "partido": "pro", "ajuste": -1, "interes": "cuentas"},
+    {"id": "c10", "nombre": "Lautaro Peñalba", "partido": "pro", "ajuste": -3, "interes": "comercio"},
+    {"id": "c11", "nombre": "Silvina Etcheverry", "partido": "lla", "ajuste": 0, "interes": "cuentas"},
+    {"id": "c12", "nombre": "Ramiro Echagüe", "partido": "co", "ajuste": -1, "interes": "comercio"}
   ]
 }

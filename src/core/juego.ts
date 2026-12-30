@@ -1,6 +1,6 @@
 /** Punto de entrada del motor. Ninguna función modifica el estado que recibe. */
 import { alcanza, cuotas, dentroDelTopeDeDeuda, gastosFijos, ingresos, prestamoDe } from "./caja";
-import { claveDe, revisarCompromisos, votar } from "./concejo";
+import { claveDe, lealtadesIniciales, revisarCompromisos, votar } from "./concejo";
 import { config } from "./config";
 import { avanzarObras, buscarObra, cuotaDe, ponerEnMarcha } from "./obras";
 import { cambiarDeAnio, tocaPresupuesto } from "./presupuesto";
@@ -14,7 +14,6 @@ import {
   tiposResueltos,
 } from "./reclamos";
 import {
-  concejales,
   plantillas,
   type Estado,
   type Fin,
@@ -29,10 +28,11 @@ const no = (motivo: string) => ({ ok: false, motivo }) as const;
 const si = (estado: Estado) => ({ ok: true, estado }) as const;
 const TERMINADA = "La partida ya terminó.";
 
-export function nuevaPartida(barrios: string[], semilla: number): Estado {
+export function nuevaPartida(barrios: string[], semilla: number, partido: string): Estado {
   if (barrios.length === 0) throw new Error("Hacen falta barrios para jugar");
   return generarReclamos({
     azar: semilla >>> 0,
+    partido,
     barrios,
     mes: 1,
     caja: config.cajaInicial,
@@ -48,7 +48,7 @@ export function nuevaPartida(barrios: string[], semilla: number): Estado {
     pendientes: [],
     vueltas: 0,
     obras: [],
-    lealtades: Object.fromEntries(concejales.map((c) => [c.id, c.lealtad])),
+    lealtades: lealtadesIniciales(partido),
     compromisos: [],
     votadasEsteMes: [],
     novedades: [],

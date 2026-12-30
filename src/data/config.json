@@ -33,6 +33,11 @@
     }
   },
   "concejo": {
+    "lealtadInicial": {
+      "propio": 70,
+      "cercano": 52,
+      "otro": 32
+    },
     "puntosParaVotarAFavor": 50,
     "pesoAprobacion": 0.5,
     "pesoInteres": 15,

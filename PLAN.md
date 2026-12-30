@@ -6,7 +6,7 @@ Al terminar, marcar la casilla.
 
 - [x] Mandato de 48 meses
 - [x] R1. Reglas legales
-- [ ] R2. Partidos reales y elecciones
+- [x] R2. Partidos reales y elecciones
 - [ ] R3. Problemas reales de Santa Rosa
 - [ ] R4. Eje liberal y reelección
 - [ ] R5. Economía real y equilibrio final

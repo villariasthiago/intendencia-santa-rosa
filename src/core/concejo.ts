@@ -2,6 +2,7 @@ import { config } from "./config";
 import { buscarObra } from "./obras";
 import {
   concejales,
+  partidos,
   preside,
   type Compromiso,
   type Concejal,
@@ -39,6 +40,20 @@ export function claveDe(ordenanza: Ordenanza): string {
   if (ordenanza.tipo === "obra") return `obra:${ordenanza.obraId}`;
   if (ordenanza.tipo === "presupuesto" && ordenanza.suba) return "presupuesto:suba";
   return ordenanza.tipo;
+}
+
+/** La lealtad de arranque depende de la cercanía con el partido del intendente. */
+export function lealtadesIniciales(partidoId: string): Record<string, number> {
+  const partido = partidos.find((p) => p.id === partidoId);
+  if (!partido) throw new Error(`Partido desconocido: ${partidoId}`);
+  const { propio, cercano, otro } = config.concejo.lealtadInicial;
+  return Object.fromEntries(
+    concejales.map((c) => {
+      const base =
+        c.partido === partidoId ? propio : partido.cercanos.includes(c.partido) ? cercano : otro;
+      return [c.id, base + c.ajuste];
+    }),
+  );
 }
 
 /** A qué intereses favorece y a cuáles perjudica cada ordenanza. */
@@ -79,7 +94,7 @@ export function votar(estado: Estado, ordenanza: Ordenanza): { aprobada: boolean
 }
 
 /**
- * Las promesas sin cumplir cuestan lealtad propia y del bloque, y aprobación.
+ * Las promesas sin cumplir cuestan lealtad propia y del partido, y aprobación.
  * Al final del mandato (`todas`) se cobran aunque no haya llegado el plazo.
  */
 export function revisarCompromisos(estado: Estado, todas = false) {
@@ -94,7 +109,7 @@ export function revisarCompromisos(estado: Estado, todas = false) {
     const quien = concejales.find((x) => x.id === c.concejalId)!;
     bajar(quien.id, castigoPorIncumplir);
     for (const otro of concejales) {
-      if (otro.bloque === quien.bloque && otro.id !== quien.id) bajar(otro.id, castigoAlBloque);
+      if (otro.partido === quien.partido && otro.id !== quien.id) bajar(otro.id, castigoAlBloque);
     }
     const texto = `No cumpliste con ${quien.nombre}: ${buscarObra(c.obraId)!.nombre}.`;
     return { tipo: "promesaRota", texto, detalle: quien.nombre };
