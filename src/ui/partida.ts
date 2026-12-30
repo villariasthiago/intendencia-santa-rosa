@@ -13,10 +13,11 @@ import { resultado } from "./final";
 import { icono } from "./iconos";
 import type { Mapa } from "./mapa";
 import { ANCHAS, botonDeCerrar, indicadores, menu, meses48, PIE, SECCIONES, type Seccion } from "./marco";
-import { marcadoresDe, type Marcador } from "./marcadores";
-import { seccionDeObras } from "./obras";
+import { claveDeReclamo, marcadoresDe, type Marcador } from "./marcadores";
+import { siguienteSinDecidir } from "./linea";
+import { abrirObra, seccionDeObras } from "./obras";
 import { seccionDePresupuesto } from "./presupuesto";
-import { seccionDeReclamos } from "./reclamos";
+import { reclamoActual, seccionDeReclamos } from "./reclamos";
 
 const CLAVE = "intendencia-santa-rosa";
 
@@ -91,8 +92,10 @@ export function iniciarPartida(mapa: Mapa, lugar: HTMLElement) {
     elegido = m.clave;
     const [tipo, id] = m.clave.split(":");
     seccion = tipo === "obra" ? "obras" : "reclamos";
+    if (tipo === "obra") abrirObra(id);
     mapa.elegirBarrio(m.barrio, false); // redibuja el panel
-    mostrarEnPanel(`[data-${tipo}="${id}"]`);
+    if (tipo === "obra") mostrarEnPanel(`[data-obra="${id}"]`);
+    else panel.scrollTop = 0;
   }
 
   function cambiar(nuevo: Estado | undefined) {
@@ -160,6 +163,25 @@ export function iniciarPartida(mapa: Mapa, lugar: HTMLElement) {
     cambiar,
     aplicar,
     dibujar,
+    decidir(r, resultado) {
+      if (!resultado.ok) return aplicar(resultado);
+      const siguiente = siguienteSinDecidir(estado!.reclamos, resultado.estado.reclamos, r.id);
+      const proximo = resultado.estado.reclamos.find((x) => x.id === siguiente);
+      elegido = proximo && claveDeReclamo(proximo);
+      cambiar(resultado.estado);
+      panel.scrollTop = 0;
+      // El foco sigue al que viene; si no queda ninguno, queda en "Cerrar mes".
+      const destino = proximo
+        ? `[data-foco="ficha:${proximo.id}"]`
+        : '[data-foco="cerrar"], [data-foco="cerrar:panel"]';
+      [...document.querySelectorAll<HTMLElement>(destino)].find((x) => x.offsetParent)?.focus({ preventScroll: true });
+      if (proximo) mapa.irAMarcador(elegido!);
+    },
+    soltarMarcador() {
+      // Sin marcador elegido, la fila que se abre no queda atada al anterior.
+      elegido = undefined;
+      dibujar();
+    },
     verConcejo(clave) {
       ordenanza = clave;
       ver("concejo");
@@ -173,6 +195,7 @@ export function iniciarPartida(mapa: Mapa, lugar: HTMLElement) {
 
   function cerrarElMes(e: Estado) {
     seccion = "reclamos";
+    elegido = undefined;
     aplicar(cerrarMes(e));
     panel.scrollTop = 0;
     if (estado?.fin) verResultado();
@@ -291,11 +314,18 @@ export function iniciarPartida(mapa: Mapa, lugar: HTMLElement) {
       if (p.width < m.width * 0.9) tapado.izquierda = Math.round(p.right - m.left);
       else tapado.abajo = Math.max(0, Math.round(m.bottom - p.top));
     }
+    // En el celular los botones del mapa ocupan la franja de arriba.
+    if (window.innerWidth < 1000) tapado.arriba = 54;
     mapa.margenes(tapado);
   }
 
   function dibujarMapa() {
     const e = estado;
+    // El reclamo abierto en el panel también se destaca en el mapa.
+    if (e && !e.fin && seccion === "reclamos") {
+      const actual = reclamoActual(e, elegido);
+      elegido = actual && claveDeReclamo(actual);
+    }
     mapa.mostrarMarcadores(e ? marcadoresDe(e) : [], elegido, tocarMarcador);
     // Cada mes se acomoda el mapa una vez para que se vean los reclamos.
     if (e && !e.fin && e.mes !== mesEncuadrado) {

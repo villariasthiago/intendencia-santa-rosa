@@ -14,7 +14,7 @@ Al terminar, marcar la casilla.
 - [x] R5a. Economía real
 - [x] R4b. Presupuesto por área y tasas
 - [x] D1. Pantalla nueva: barras, menú, panel y mapa de fondo
-- [ ] D2. Reclamos y Obras
+- [x] D2. Reclamos y Obras
 - [ ] D3. Concejo y Presupuesto
 - [ ] D4. Campaña, diario, final y celular
 - [ ] R4b2. Tasas libres y economía privada (después de D4)
@@ -376,3 +376,6 @@ Fuente: ORGANIGRAMA.md. No volver a buscar cargos ni montos.
 - **D1:** `temas.ts`, `iconos.ts`, `linea.ts` (sin DOM) y `marco.ts` (barras, menú, panel u hoja, línea de meses).
   `partida.ts` queda con estado y navegación; reclamos, obras y presupuesto pasan a archivos propios.
   `Mapa` suma `margenes()` para centrar en lo que queda libre. No se tocan `src/core` ni `src/data`.
+- **D2:** `reclamos.ts`: una ficha por reclamo y uno abierto a la vez; opciones con costo, aprobación y plazo
+  separados; las que no se pueden pagar se ven deshabilitadas; "Decir que no" a la vista; pasa al siguiente.
+  `obras.ts`: filas que se despliegan, en marcha primero; la barrial se confirma con el barrio tocado en el mapa.

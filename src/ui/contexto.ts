@@ -1,5 +1,5 @@
 /** Lo que una sección del panel necesita de la pantalla. */
-import type { Estado, Resultado } from "../core/tipos";
+import type { Estado, Reclamo, Resultado } from "../core/tipos";
 import type { Mapa } from "./mapa";
 
 export interface Contexto {
@@ -10,6 +10,9 @@ export interface Contexto {
   cambiar(estado: Estado): void;
   aplicar(resultado: Resultado): void;
   dibujar(): void;
+  /** Aplica lo decidido sobre un reclamo y pasa al siguiente sin decidir. */
+  decidir(reclamo: Reclamo, resultado: Resultado): void;
+  soltarMarcador(): void;
   verConcejo(clave: string): void;
   /** Lleva el mapa al reclamo. */
   verMarcador(clave: string, barrio: string): void;
