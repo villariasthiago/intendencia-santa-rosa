@@ -34,6 +34,7 @@ function elegirTema(resumen: Resumen, fin?: Fin): { categoria: Categoria; detall
     buscar("aprobada") ??
     buscar("rechazada") ??
     buscar("prorroga") ??
+    buscar("rechazo") ??
     buscar("inauguracion") ??
     (resumen.caja < 0 ? general("cajaEnRojo") : undefined) ??
     (resumen.cambioDeAprobacion <= CAMBIO_NOTABLE.caida ? general("caida") : undefined) ??

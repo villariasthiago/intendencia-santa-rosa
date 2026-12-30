@@ -1492,6 +1492,7 @@
   },
   {
     "id": "fondos",
+    "noDerivable": true,
     "ref": 16,
     "tipo": "anegamientos",
     "icono": "🌊",

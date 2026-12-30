@@ -32,6 +32,8 @@ export interface PlantillaReclamo {
   heredado?: boolean;
   /** No entra en la agenda: llega con los temporales. */
   porTemporal?: boolean;
+  /** Derivarlo regalaría lo que hay que gestionar. */
+  noDerivable?: boolean;
   /** No entra en la agenda: se repite cada tanto mientras falte la obra. */
   porCalendario?: { desde: number; cada: number };
   opciones: Opcion[];
@@ -100,6 +102,10 @@ export interface Reclamo {
   gravedad: Gravedad;
   /** Presente cuando ya se decidió el arreglo y todavía no terminó. */
   arreglo?: { mesesRestantes: number; aprobacion: number; gestion?: boolean };
+  /** Ya se pasó a la Provincia: no se puede otra vez. */
+  derivado?: boolean;
+  /** Ya se pateó: no se puede otra vez, y arreglarlo sale más caro. */
+  pateado?: boolean;
   /** Ya lo habían parchado y volvió. */
   volvio?: boolean;
 }
@@ -110,6 +116,8 @@ export interface Pendiente {
   barrio: string;
   gravedad: Gravedad;
   vuelveMes: number;
+  pateado?: boolean;
+  derivado?: boolean;
 }
 
 export interface ObraEnMarcha {
@@ -157,7 +165,8 @@ export type TipoDeSuceso =
   | "prorroga"
   | "seFue"
   | "gestionFallida"
-  | "temporal";
+  | "temporal"
+  | "rechazo";
 
 export interface Suceso {
   tipo: TipoDeSuceso;

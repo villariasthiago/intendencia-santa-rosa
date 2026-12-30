@@ -431,3 +431,11 @@ footer {
   display: block;
   font-weight: 600;
 }
+
+.salidas summary {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  font-weight: 700;
+  cursor: pointer;
+}

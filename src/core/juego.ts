@@ -10,6 +10,8 @@ import {
   armarAgenda,
   avanzarReclamos,
   loResuelveLaObra,
+  puedeDerivar,
+  puedePatear,
   costoDe,
   empeorar,
   generarReclamos,
@@ -77,8 +79,10 @@ export function resolverReclamo(estado: Estado, reclamoId: number, opcionId: str
   const caja = estado.caja - costo;
   // Sin plazo: se atiende en el acto. Si es un parche, queda agendada la vuelta.
   if (opcion.meses === 0) {
-    const { plantillaId, barrio, gravedad } = reclamo;
+    const { plantillaId, barrio, gravedad, pateado, derivado } = reclamo;
     const vuelta = opcion.vuelveEn && {
+      ...(pateado && { pateado }),
+      ...(derivado && { derivado }),
       plantillaId,
       barrio,
       gravedad: empeorar(gravedad),
@@ -102,6 +106,59 @@ export function resolverReclamo(estado: Estado, reclamoId: number, opcionId: str
     ...estado,
     caja,
     reclamos: estado.reclamos.map((r) => (r.id === reclamoId ? { ...r, arreglo } : r)),
+  });
+}
+
+function salida(estado: Estado, reclamoId: number) {
+  return estado.fin ? undefined : estado.reclamos.find((r) => r.id === reclamoId);
+}
+
+/** Se cierra sin gastar. Cuesta más cuanto más grave está, y no cuenta como resuelto. */
+export function rechazarReclamo(estado: Estado, reclamoId: number): Resultado {
+  if (estado.fin) return no(TERMINADA);
+  const r = salida(estado, reclamoId);
+  if (!r) return no("Ese reclamo no existe.");
+  if (r.arreglo) return no("Ese reclamo ya se está atendiendo.");
+  const texto = `Rechazaste: ${plantillaDe(r).titulo} (${r.barrio}).`;
+  return si({
+    ...estado,
+    aprobacion: acotar(estado.aprobacion - config.salidas.rechazar[r.gravedad]),
+    reclamos: estado.reclamos.filter((x) => x !== r),
+    novedades: [...estado.novedades, { tipo: "rechazo", texto, detalle: r.barrio }],
+  });
+}
+
+/** Desaparece unos meses y vuelve un escalón peor. */
+export function patearReclamo(estado: Estado, reclamoId: number): Resultado {
+  if (estado.fin) return no(TERMINADA);
+  const r = salida(estado, reclamoId);
+  if (!r || !puedePatear(r)) return no("Ese reclamo no se puede patear.");
+  const { plantillaId, barrio, gravedad, derivado } = r;
+  const vuelta = {
+    ...(derivado && { derivado }),
+    plantillaId,
+    barrio,
+    gravedad: empeorar(gravedad),
+    vuelveMes: estado.mes + config.salidas.patear.meses,
+    pateado: true,
+  };
+  return si({
+    ...estado,
+    reclamos: estado.reclamos.filter((x) => x !== r),
+    pendientes: [...estado.pendientes, vuelta],
+  });
+}
+
+/** Se pasa a la Provincia: no cuesta plata y puede no resolverse. */
+export function derivarReclamo(estado: Estado, reclamoId: number): Resultado {
+  if (estado.fin) return no(TERMINADA);
+  const r = salida(estado, reclamoId);
+  if (!r || !puedeDerivar(r)) return no("Ese reclamo no se puede derivar.");
+  const arreglo = { mesesRestantes: config.salidas.derivar.meses, aprobacion: 0, gestion: true };
+  return si({
+    ...estado,
+    aprobacion: acotar(estado.aprobacion - config.salidas.derivar.aprobacion),
+    reclamos: estado.reclamos.map((x) => (x === r ? { ...r, arreglo, derivado: true } : x)),
   });
 }
 

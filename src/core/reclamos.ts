@@ -21,7 +21,8 @@ export function plantillaDe(reclamo: Reclamo) {
 /** El precio sube con la inflación y con la gravedad. */
 export function costoDe(opcion: Opcion, reclamo: Reclamo, mes: number): number {
   const recargo = config.reclamos.recargo[reclamo.gravedad];
-  return Math.round(opcion.costo * recargo * factorDePrecios(mes));
+  const demora = reclamo.pateado ? config.salidas.patear.recargo : 1;
+  return Math.round(opcion.costo * recargo * demora * factorDePrecios(mes));
 }
 
 export function empeorar(gravedad: Gravedad): Gravedad {
@@ -76,8 +77,8 @@ export function generarReclamos(estado: Estado): Estado {
   // Los parches vencidos vuelven, además de los reclamos nuevos del mes.
   const vencidos = estado.pendientes.filter((p) => p.vuelveMes <= estado.mes);
   const pendientes = estado.pendientes.filter((p) => p.vuelveMes > estado.mes);
-  for (const { plantillaId, barrio, gravedad } of vencidos) {
-    reclamos.push({ id: id++, plantillaId, barrio, gravedad, volvio: true });
+  for (const { vuelveMes, ...vuelve } of vencidos) {
+    reclamos.push({ id: id++, ...vuelve, volvio: true });
   }
 
   // Primero las heredadas que ya tocan; el resto del cupo sale de las demás.
@@ -102,6 +103,19 @@ export function generarReclamos(estado: Estado): Estado {
     pendientes,
     vueltas: estado.vueltas + vencidos.length,
   };
+}
+
+const gratis = (r: Reclamo) => plantillaDe(r).opciones.filter((o) => o.costo === 0);
+
+/** Una vez por reclamo, y no si la tarjeta ya deja estirarlo gratis (dar un cronograma). */
+export const puedePatear = (r: Reclamo) =>
+  !r.arreglo && !r.pateado && !gratis(r).some((o) => o.vuelveEn);
+
+/** Solo lo que es de la Provincia, y no si la tarjeta ya deja reclamarle gratis. */
+export function puedeDerivar(r: Reclamo): boolean {
+  const { responsable, noDerivable } = plantillaDe(r);
+  const ajeno = responsable.startsWith("Provincia") && !/municipio/i.test(responsable);
+  return ajeno && !noDerivable && !r.arreglo && !r.derivado && !gratis(r).some((o) => o.gestion);
 }
 
 /** Si las obras hechas se llevan este reclamo. Nunca los que no son del municipio. */
@@ -133,13 +147,17 @@ export function avanzarReclamos(reclamos: Reclamo[], semilla = 0) {
       const mesesRestantes = r.arreglo.mesesRestantes - 1;
       if (mesesRestantes > 0) {
         quedan.push({ ...r, arreglo: { ...r.arreglo, mesesRestantes } });
-      } else if (r.arreglo.gestion && sorteo.sortear(100) >= config.reclamos.exitoDeGestion * 100) {
+      } else if (
+        r.arreglo.gestion &&
+        sorteo.sortear(100) >=
+          (r.derivado ? config.salidas.derivar.exito : config.reclamos.exitoDeGestion) * 100
+      ) {
         quedan.push({ ...r, arreglo: undefined });
         sucesos.push({ tipo: "gestionFallida", texto: `No prosperó la gestión: ${donde}.`, detalle: r.barrio });
       } else {
         aprobacion += r.arreglo.aprobacion;
         resueltos++;
-        sucesos.push({ tipo: "arreglo", texto: `Terminó el arreglo: ${donde}.`, detalle: r.barrio });
+        sucesos.push({ tipo: "arreglo", texto: r.derivado ? `La Provincia resolvió: ${donde}.` : `Terminó el arreglo: ${donde}.`, detalle: r.barrio });
       }
       continue;
     }

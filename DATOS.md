@@ -169,6 +169,8 @@ Consultadas el 2026-12-30. El detalle, con fecha y link de cada nota, está en `
 - Zonas: costos de reclamos y obras, canon de la concesión (10 por mes, ya descontado el control) y
   seis meses de licitación, ficticios. Que el corredor verde espere el convenio de las vías es regla
   del juego.
+- Rechazar (−2, −4 o −6 de aprobación), patear (4 meses y 20% más caro) y derivar (6 meses, sale 4 de
+  cada 10 veces, −1): valores ficticios.
 - Los sueldos municipales del juego son 1200 (ficticio), ajustados para mantener la dificultad.
 
 ## Recaudación y presupuesto

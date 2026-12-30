@@ -54,6 +54,22 @@
     "mesesDeLicitacion": 6,
     "aprobacion": 2
   },
+  "salidas": {
+    "rechazar": {
+      "nuevo": 2,
+      "grave": 4,
+      "protesta": 6
+    },
+    "patear": {
+      "meses": 4,
+      "recargo": 1.2
+    },
+    "derivar": {
+      "meses": 6,
+      "exito": 0.4,
+      "aprobacion": 1
+    }
+  },
   "concejo": {
     "puntosParaVotarAFavor": 50,
     "pesoAprobacion": 0.5,

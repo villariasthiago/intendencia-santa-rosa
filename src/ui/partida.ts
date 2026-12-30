@@ -10,12 +10,15 @@ import {
   proponerOrdenanza,
   recuento,
   cambiarMantenimiento,
+  derivarReclamo,
+  patearReclamo,
+  rechazarReclamo,
   resolverReclamo,
 } from "../core/juego";
 import { factorDePrecios } from "../core/caja";
 import { cuotaDe } from "../core/obras";
 import { tocaPresupuesto } from "../core/presupuesto";
-import { costoDe, plantillaDe } from "../core/reclamos";
+import { costoDe, plantillaDe, puedeDerivar, puedePatear } from "../core/reclamos";
 import {
   obras,
   type Estado,
@@ -187,10 +190,14 @@ export function iniciarPartida(contenedor: HTMLElement, mapa: Mapa) {
       crear("p", `${ORIGEN[p.base]} en ${p.anio}.`, "origen"),
     );
     if (r.arreglo) {
-      t.append(crear("p", `En obra: falta ${meses(r.arreglo.mesesRestantes)}.`, "estado"));
+      const que = r.derivado && r.arreglo.gestion ? "En la Provincia" : "En obra";
+      t.append(crear("p", `${que}: falta ${meses(r.arreglo.mesesRestantes)}.`, "estado"));
       return t;
     }
-    if (r.volvio) t.append(crear("p", "Volvió: el parche no aguantó.", "estado"));
+    if (r.volvio) {
+      const porque = r.pateado ? "lo habías pateado." : "el parche no aguantó.";
+      t.append(crear("p", `Volvió: ${porque}`, "estado"));
+    }
     if (r.gravedad !== "nuevo") t.append(crear("p", GRAVEDAD[r.gravedad], "estado"));
     for (const o of p.opciones) {
       const plazo = o.vuelveEn
@@ -206,7 +213,49 @@ export function iniciarPartida(contenedor: HTMLElement, mapa: Mapa) {
       opcion.dataset.foco = `opcion:${r.id}:${o.id}`;
       t.append(opcion);
     }
+    t.append(otrasSalidas(e, r));
     return t;
+  }
+
+  /** Lo que se puede hacer sin arreglarlo. Cada salida explica qué pasa antes de confirmarla. */
+  function otrasSalidas(e: Estado, r: Reclamo) {
+    const { rechazar, patear, derivar } = config.salidas;
+    const caja = crear("details", "", "salidas");
+    caja.append(crear("summary", "Otras salidas"));
+    const porMes = config.reclamos.castigo[r.gravedad];
+    const empeora = r.gravedad === "protesta" ? "" : " y empeora";
+    caja.append(crear("p", `Si no hacés nada: −${porMes} de aprobación por mes${empeora}.`));
+    const sumar = (explicacion: string, nombre: string, hacer: () => Resultado) => {
+      const b = boton(nombre, () => aplicar(hacer()));
+      b.dataset.foco = `salida:${r.id}:${nombre}`;
+      caja.append(crear("p", explicacion), b);
+    };
+    const p = plantillaDe(r);
+    const repite = p.porTemporal || p.porCalendario;
+    sumar(
+      `Rechazar: se cierra sin gastar${repite ? ", aunque puede repetirse" : " y no vuelve"}. ` +
+        `Aprobación −${rechazar[r.gravedad]} ahora.`,
+      "Rechazar",
+      () => rechazarReclamo(e, r.id),
+    );
+    if (puedePatear(r)) {
+      const caro = Math.round((patear.recargo - 1) * 100);
+      const peor = r.gravedad === "protesta" ? "" : "más grave y ";
+      sumar(
+        `Patear: desaparece ${meses(patear.meses)} y vuelve ${peor}${caro}% más caro. Una sola vez.`,
+        "Patear",
+        () => patearReclamo(e, r.id),
+      );
+    }
+    if (puedeDerivar(r)) {
+      sumar(
+        `Derivar a la Provincia: gratis, aprobación −${derivar.aprobacion}. A los ` +
+          `${meses(derivar.meses)} se resuelve ${derivar.exito * 10} de cada 10 veces; si no, vuelve.`,
+        "Derivar",
+        () => derivarReclamo(e, r.id),
+      );
+    }
+    return caja;
   }
 
   function tarjetaDeObra(e: Estado, obra: Obra) {
