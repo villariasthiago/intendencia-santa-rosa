@@ -15,7 +15,7 @@
     "transferencias": 200
   },
   "gastos": {
-    "sueldos": 1250,
+    "sueldos": 1280,
     "servicios": 600
   },
   "inflacionMensual": 0.005,
@@ -23,6 +23,9 @@
   "reclamos": {
     "minimoPorMes": 1,
     "maximoPorMes": 3,
+    "heredadosDelPrimerMes": 3,
+    "ultimoMesDeHeredados": 18,
+    "exitoDeGestion": 0.6,
     "castigo": {
       "nuevo": 1,
       "grave": 1,

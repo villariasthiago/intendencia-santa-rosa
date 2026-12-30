@@ -167,13 +167,15 @@ export async function crearMapa(
   }
 
   function mostrarMarcadores(lista: Marcador[], elegido: string | undefined, alTocar: Tocar) {
-    const vigentes = new Set(lista.map((m) => m.clave));
+    // Los de toda la ciudad o de barrios sin ubicación no llevan marcador.
+    const ubicables = lista.filter((m) => geometrias.has(m.barrio));
+    const vigentes = new Set(ubicables.map((m) => m.clave));
     for (const [clave, { pin }] of puestos) {
       if (vigentes.has(clave)) continue;
       pin.remove();
       puestos.delete(clave);
     }
-    for (const m of lista) {
+    for (const m of ubicables) {
       const marcado = m.clave === elegido;
       const firma = `${m.clase}|${m.texto}|${marcado}`;
       let puesto = puestos.get(m.clave);

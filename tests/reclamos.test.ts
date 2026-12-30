@@ -9,12 +9,12 @@ const reclamo: Reclamo = { id: 1, plantillaId: "baches", barrio: "Centro", grave
 const conReclamo = () => ({ ...partida(), reclamos: [reclamo] });
 
 describe("reclamos", () => {
-  it("aparecen dentro del rango por mes, en barrios de la lista", () => {
+  it("aparecen dentro del rango por mes, en sus barrios", () => {
     for (let semilla = 1; semilla <= 50; semilla++) {
-      const { reclamos, barrios } = partida(semilla);
+      const { reclamos } = partida(semilla);
       expect(reclamos.length).toBeGreaterThanOrEqual(config.reclamos.minimoPorMes);
       expect(reclamos.length).toBeLessThanOrEqual(config.reclamos.maximoPorMes);
-      for (const r of reclamos) expect(barrios).toContain(r.barrio);
+      for (const r of reclamos) expect(plantillaDe(r).lugares).toContain(r.barrio);
     }
   });
 
@@ -24,10 +24,12 @@ describe("reclamos", () => {
   });
 
   it("no repite el mismo problema en el mismo barrio", () => {
-    let estado = { ...partida(), barrios: ["Centro"], reclamos: [] as Reclamo[] };
-    for (let i = 0; i < 20; i++) estado = generarReclamos(estado);
-    expect(estado.reclamos).toHaveLength(plantillas.length);
-    expect(new Set(estado.reclamos.map((r) => r.plantillaId)).size).toBe(plantillas.length);
+    const total = plantillas.reduce((n, p) => n + p.lugares.length, 0);
+    let estado = partida();
+    for (let mes = 2; mes <= 120; mes++) estado = generarReclamos({ ...estado, mes });
+    expect(estado.agenda).toHaveLength(0);
+    expect(estado.reclamos).toHaveLength(total);
+    expect(new Set(estado.reclamos.map((r) => `${r.plantillaId}|${r.barrio}`)).size).toBe(total);
   });
 
   it("ignorado empeora hasta la protesta y ahí se queda", () => {

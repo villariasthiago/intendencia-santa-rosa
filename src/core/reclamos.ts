@@ -5,6 +5,7 @@ import {
   GRAVEDADES,
   obras,
   plantillas,
+  type EnAgenda,
   type Estado,
   type Gravedad,
   type Opcion,
@@ -34,13 +35,46 @@ export function tiposResueltos(enMarcha: ObraEnMarcha[]): string[] {
     .flatMap((o) => obras.find((x) => x.id === o.obraId)!.resuelve);
 }
 
-export function generarReclamos(estado: Estado): Estado {
-  let semilla = estado.azar;
+function sortearCon(semilla: number) {
+  let actual = semilla;
   const sortear = (n: number) => {
-    const [valor, siguiente] = azar(semilla);
-    semilla = siguiente;
+    const [valor, siguiente] = azar(actual);
+    actual = siguiente;
     return Math.floor(valor * n);
   };
+  return { sortear, semilla: () => actual };
+}
+
+function mezclar<T>(lista: T[], sortear: (n: number) => number): T[] {
+  const copia = [...lista];
+  for (let i = copia.length - 1; i > 0; i--) {
+    const j = sortear(i + 1);
+    [copia[i], copia[j]] = [copia[j], copia[i]];
+  }
+  return copia;
+}
+
+/** Cada par problema y barrio sale una sola vez. Las heredadas se reparten en los primeros meses. */
+export function armarAgenda(semilla: number): { agenda: EnAgenda[]; azar: number } {
+  const { sortear, semilla: queda } = sortearCon(semilla);
+  const { heredadosDelPrimerMes: primeras, ultimoMesDeHeredados: ultimo } = config.reclamos;
+  const tarjetas = (heredado: boolean) =>
+    mezclar(
+      plantillas
+        .filter((p) => !!p.heredado === heredado)
+        .flatMap((p) => p.lugares.map((barrio) => ({ plantillaId: p.id, barrio }))),
+      sortear,
+    );
+  const heredadas = tarjetas(true).map((t, i, todas) => {
+    const resto = todas.length - primeras;
+    const mes = i < primeras ? 1 : 2 + Math.floor(((i - primeras) * (ultimo - 1)) / resto);
+    return { ...t, mes };
+  });
+  return { agenda: [...heredadas, ...tarjetas(false)], azar: queda() };
+}
+
+export function generarReclamos(estado: Estado): Estado {
+  const { sortear, semilla } = sortearCon(estado.azar);
   const { minimoPorMes, maximoPorMes } = config.reclamos;
   const cantidad = minimoPorMes + sortear(maximoPorMes - minimoPorMes + 1);
   const reclamos = [...estado.reclamos];
@@ -53,19 +87,12 @@ export function generarReclamos(estado: Estado): Estado {
     reclamos.push({ id: id++, plantillaId, barrio, gravedad, volvio: true });
   }
 
-  for (let i = 0; i < cantidad; i++) {
-    // Sin repetir el mismo problema en el mismo barrio.
-    const solucionados = tiposResueltos(estado.obras);
-    const posibles = plantillas.filter((p) => !solucionados.includes(p.tipo));
-    const libres = posibles.flatMap((p) =>
-      estado.barrios
-        .filter(
-          (b) => ![...reclamos, ...pendientes].some((r) => r.plantillaId === p.id && r.barrio === b),
-        )
-        .map((barrio) => ({ plantillaId: p.id, barrio })),
-    );
-    if (libres.length === 0) break;
-    reclamos.push({ id: id++, ...libres[sortear(libres.length)], gravedad: "nuevo" });
+  // Primero las heredadas que ya tocan; el resto del cupo sale de las demás.
+  const tocan = estado.agenda.filter((t) => t.mes !== undefined && t.mes <= estado.mes);
+  const libres = estado.agenda.filter((t) => t.mes === undefined);
+  const nuevas = [...tocan, ...libres.slice(0, Math.max(0, cantidad - tocan.length))];
+  for (const { plantillaId, barrio } of nuevas) {
+    reclamos.push({ id: id++, plantillaId, barrio, gravedad: "nuevo" });
   }
   const novedades: Suceso[] = vencidos.map(({ plantillaId, barrio }) => ({
     tipo: "vuelta",
@@ -75,16 +102,24 @@ export function generarReclamos(estado: Estado): Estado {
   return {
     ...estado,
     novedades: [...estado.novedades, ...novedades],
-    azar: semilla,
+    azar: semilla(),
     reclamos,
+    agenda: estado.agenda.filter((t) => !nuevas.includes(t)),
     proximoReclamo: id,
     pendientes,
     vueltas: estado.vueltas + vencidos.length,
   };
 }
 
+/** Si una obra troncal terminada se lleva este reclamo. Nunca los que no son del municipio. */
+export function loResuelveLaObra(plantillaId: string, solucionados: string[]): boolean {
+  const p = plantillas.find((x) => x.id === plantillaId)!;
+  return !p.ajeno && solucionados.includes(p.tipo);
+}
+
 /** Cierre de mes: avanzan los arreglos y empeora lo que nadie atendió. */
-export function avanzarReclamos(reclamos: Reclamo[]) {
+export function avanzarReclamos(reclamos: Reclamo[], semilla = 0) {
+  const sorteo = sortearCon(semilla);
   const quedan: Reclamo[] = [];
   const sucesos: Suceso[] = [];
   let aprobacion = 0;
@@ -96,6 +131,9 @@ export function avanzarReclamos(reclamos: Reclamo[]) {
       const mesesRestantes = r.arreglo.mesesRestantes - 1;
       if (mesesRestantes > 0) {
         quedan.push({ ...r, arreglo: { ...r.arreglo, mesesRestantes } });
+      } else if (r.arreglo.gestion && sorteo.sortear(100) >= config.reclamos.exitoDeGestion * 100) {
+        quedan.push({ ...r, arreglo: undefined });
+        sucesos.push({ tipo: "gestionFallida", texto: `No prosperó la gestión: ${donde}.`, detalle: r.barrio });
       } else {
         aprobacion += r.arreglo.aprobacion;
         resueltos++;
@@ -114,5 +152,5 @@ export function avanzarReclamos(reclamos: Reclamo[]) {
     }
     quedan.push({ ...r, gravedad });
   }
-  return { reclamos: quedan, aprobacion, resueltos, sucesos };
+  return { reclamos: quedan, aprobacion, resueltos, sucesos, azar: sorteo.semilla() };
 }

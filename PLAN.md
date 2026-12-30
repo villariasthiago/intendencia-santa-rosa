@@ -90,11 +90,52 @@ El jugador es siempre el candidato a intendente de LLA y el rival es siempre el 
   desgastan y se pueden ir a la oposición; retenerlos cuesta obras.
 
 ## R3. Problemas reales de Santa Rosa
-- Búsqueda amplia de noticias de Santa Rosa de los últimos años, en varios medios y fuentes oficiales.
-- Armar una lista de problemas concretos (qué, dónde, desde cuándo, fuente) y mostrarla antes de programar.
-- Convertirlos en reclamos y obras del juego, ubicados por barrio cuando la fuente lo permita.
-- Sin nombres de particulares ni direcciones de casas. Cada problema con fuente y fecha en DATOS.md.
-- Costos y efectos: ficticios, marcados como tales.
+Fuente: PROBLEMAS-2026.md. El 30/12/2026 se amplió con una búsqueda barrio por barrio, a pedido.
+
+**R3a (hecha):** un reclamo por cada problema y barrio publicado, sin reclamos genéricos; responsable
+a la vista, gestión ante la Provincia que puede fallar y "Lo que heredás".
+
+**R3b (pendiente):** temporales en su época, mantenimiento de canales y bombas, obras de canales y del
+relleno sanitario, fondos de la Provincia y asfalto por etapas.
+
+**Plan a mostrar antes de programar**
+- Tabla con los 15 prioritarios: qué reclamo u obra se amplía o se crea, barrio, a quién le
+  corresponde, opciones, costo, plazo y efecto. Los demás temas quedan como reserva.
+- Archivos que cambian, qué pasa con las partidas guardadas y si conviene dividir la fase en partes.
+
+**Reglas**
+- Ampliar primero lo que ya existe en `reclamos.json` y `obras.json` (anegamiento, desague, cloacas,
+  cloacal, agua, tierra, pavimento, transporte) antes de crear tipos nuevos.
+- Los hechos son de 2026 y el juego empieza en enero de 2028: presentarlos como problemas
+  heredados, sin afirmar que en 2028 siguen igual.
+- Mostrar a quién le corresponde cada problema: municipio, Provincia o cooperativa.
+  Si no es municipal, el jugador gestiona o mitiga, pero no lo resuelve solo.
+- Mantener canales y bombas reduce el daño de los temporales.
+- Lo que figura como reclamo u opinión no se presenta como hecho comprobado.
+  Lo que figura "sin confirmar" no se usa como dato real.
+- Loteo sobre el acuífero: queda afuera hasta verificar la mayoría en el Código Urbano Ambiental.
+- Tasas, boleto y presupuesto: acá solo como conflicto. Los montos reales van en R5.
+- Sin nombres de particulares, funcionarios ni direcciones de casas. Textos con palabras propias.
+- Costos, plazos y efectos del juego: ficticios, marcados como tales.
+
+**Mapa**
+- Usar los nombres de `public/geo/barrios.geojson`. Villa Parque figura como "Villaparque" y
+  Las Camelias como "Villa Las Camelias".
+- Fonavi 25, Fonavi 34, Micaela García y El Amanecer no figuran con ese nombre: no asignarlos a otro
+  barrio; proponer en el plan cómo tratarlos.
+- El punto exacto dentro del barrio es siempre ficticio.
+
+**Pruebas**
+- Cada barrio citado existe en el mapa o tiene un tratamiento explícito.
+- Cada problema tiene responsable y referencia a PROBLEMAS-2026.md.
+- Un problema ajeno al municipio no se resuelve solo con plata municipal.
+- El mantenimiento reduce el daño de los temporales.
+- Una partida guardada vieja no rompe el juego y la prueba de equilibrio sigue pasando.
+
+**Al terminar**
+- En DATOS.md, corregir la frase que dice que los marcadores no señalan ningún problema real:
+  el punto es ficticio, pero el problema puede ser real.
+- Incluir PROBLEMAS-2026.md, PLAN.md y DATOS.md en el commit.
 
 ## R4. Eje liberal y reelección
 - Revisar la línea de comunicación y los libros de liberalismo (Milei, Ravier, Valenzuela y los demás).
@@ -102,13 +143,45 @@ El jugador es siempre el candidato a intendente de LLA y el rival es siempre el 
 - Proponer primero una tabla: problema, opción liberal, opción estatista, costo y efecto en el tiempo.
 - Mecánicas: bajar tasas, equilibrio fiscal, simplificar trámites y habilitaciones,
   licitar o concesionar servicios, achicar estructura, publicar las cuentas.
+- Tasas: usar solo RECAUDACION.md para elegir cuáles bajar, eliminar o simplificar. No volver a buscarlas.
 - Al mes 48: elección contra el PJ con el simulador de R2b. Ahora pesan la gestión y cómo se trató a los aliados.
 - Prueba obligatoria: en partidas simuladas, la estrategia liberal gana más seguido y deja
   mejores cuentas que la de gasto y deuda. Sigue siendo posible perder jugando mal.
 
+**Tasas: qué mostrar en el plan antes de programar**
+- Tabla con cada tasa candidata: qué se hace (bajar, eliminar o simplificar), a quién beneficia,
+  cuánta plata se deja de recaudar por año y por mes, porcentaje del presupuesto y cómo se compensa.
+- Candidatas para eliminar o simplificar: publicidad, habilitaciones, derechos de construcción y de oficina.
+- Candidatas para bajar: seguridad e higiene, servicios municipales, agua y cloacas.
+- No tocar como si fueran municipales: Ingresos Brutos, Inmobiliario y Vehículos. Son provinciales.
+
+**Tasas: reglas**
+- La plata que se deja de recaudar sale de RECAUDACION.md, no se inventa. Si R4 se programa antes que R5,
+  aplicar el porcentaje de cada tasa sobre los ingresos del juego.
+- Bajar o eximir con carácter general necesita 7 votos, la mayoría de los miembros (Ley 1597, art. 111).
+  Hoy el presupuesto sin suba sale por mayoría simple: agregar la baja como caso aparte.
+- El intendente puede no actualizar el MTM sin pasar por el Concejo (Ordenanza 6985/2023, art. 63 bis).
+- Bajar tasas reduce de a poco la coparticipación, porque el índice pondera los recursos propios y
+  promedia tres años (Ley 1065, art. 4). El tamaño de ese efecto es ficticio y se marca como tal.
+- El efecto en comercios, empleo, cumplimiento y aprobación es ficticio y se marca como tal.
+- Los reclamos de estaciones de servicio y de la distribuidora de gas son denuncias, no hechos comprobados.
+- Lo que figura "no confirmado" o "no encontrado" en RECAUDACION.md no se usa como dato real.
+
+**Tasas: pruebas**
+- La baja no se aprueba con 6 votos y sí con 7.
+- Bajar tasas sin compensar empeora la caja; con ahorro o más actividad puede cerrar.
+
 ## R5. Economía real y equilibrio final
-- Buscar el presupuesto municipal 2027 en fuentes oficiales. Si no está publicado,
-  usar el último disponible y avisar.
-- Llevar ingresos, sueldos, coparticipación, tasas y costos a esa escala.
+Única fuente de montos: RECAUDACION.md. No volver a buscar el presupuesto.
+
+- Escala: Presupuesto 2027 aprobado, en millones de pesos de 2027. La tabla "Escala mensual 2027" da el punto de partida.
+- El juego empieza en enero de 2028: aclarar en pantalla que son valores de 2027. No inventar un presupuesto 2028.
+- Llevar ingresos, sueldos, coparticipación, tasas, obras y costos a esa escala.
+- Separar en la caja los ingresos propios, los provinciales y el superávit anterior, que no se repite todos los años.
+- Son montos presupuestados, no recaudados: decirlo en pantalla.
+- Deuda inicial casi nula, como en el Presupuesto 2027.
+- Lo que no tenga dato real sigue ficticio y se anota en DATOS.md.
+- Los préstamos, castigos y costos de reclamos se ajustan a la nueva escala. Una partida guardada vieja no debe romper el juego.
+- Prueba: los ingresos y gastos iniciales suman lo mismo que RECAUDACION.md dividido 12, con redondeo.
 - Volver a equilibrar la partida completa y repetir las pruebas de R4.
 - Revisar en celular (360 px).

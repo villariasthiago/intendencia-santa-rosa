@@ -110,8 +110,11 @@ function armarBarrios(elementos: Elemento[]): Feature[] {
       poligonos: poligonosDe(e),
     }));
   const grandes = todos.filter((b) => b.nivel === "9");
+  // Se dibujan aparte aunque caigan dentro de otro: tienen reclamos propios.
+  const APARTE = ["Fonavi 25"];
   const sueltos = todos.filter((b) => {
     if (b.nivel !== "10") return false;
+    if (APARTE.includes(b.nombre)) return true;
     const punto = puntoInterior(b.poligonos[0]);
     const contenedor = grandes.find((g) => puntoEnPoligonos(punto, g.poligonos));
     if (contenedor) console.log(`  ${b.nombre} queda dentro de ${contenedor.nombre}`);

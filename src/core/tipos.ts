@@ -2,8 +2,42 @@ import obrasJson from "../data/obras.json";
 import partidosJson from "../data/partidos.json";
 import reclamosJson from "../data/reclamos.json";
 
-export type PlantillaReclamo = (typeof reclamosJson)[number];
-export type Opcion = PlantillaReclamo["opciones"][number];
+export interface Opcion {
+  id: string;
+  texto: string;
+  costo: number;
+  aprobacion: number;
+  meses: number;
+  /** Solo en los parches: el reclamo vuelve a los tantos meses. */
+  vuelveEn?: number;
+  /** Depende de otro: puede fallar y el reclamo se reabre. */
+  gestion?: boolean;
+}
+export interface PlantillaReclamo {
+  id: string;
+  /** Número del tema en PROBLEMAS-2026.md. */
+  ref: number;
+  tipo: string;
+  icono: string;
+  titulo: string;
+  descripcion: string;
+  /** Barrios del mapa, o zonas sin ubicación. Cada uno da una tarjeta. */
+  lugares: string[];
+  responsable: string;
+  base: "hecho" | "reclamo" | "plan" | "trabajo" | "opinion";
+  anio: number;
+  /** No lo resuelve el municipio solo. */
+  ajeno?: boolean;
+  /** Sale en los primeros meses. */
+  heredado?: boolean;
+  opciones: Opcion[];
+}
+/** Una tarjeta que todavía no salió. Las heredadas tienen mes fijo. */
+export interface EnAgenda {
+  plantillaId: string;
+  barrio: string;
+  mes?: number;
+}
 export type Obra = (typeof obrasJson)[number];
 export type PartidoId = "lla" | "ucr" | "pro" | "co" | "pj";
 
@@ -25,7 +59,7 @@ export interface Gobierno {
   lealtades: Record<string, number>;
 }
 
-export const plantillas: PlantillaReclamo[] = reclamosJson;
+export const plantillas = reclamosJson as PlantillaReclamo[];
 export const obras: Obra[] = obrasJson;
 export const partidos = partidosJson as { id: PartidoId; nombre: string }[];
 
@@ -38,7 +72,7 @@ export interface Reclamo {
   barrio: string;
   gravedad: Gravedad;
   /** Presente cuando ya se decidió el arreglo y todavía no terminó. */
-  arreglo?: { mesesRestantes: number; aprobacion: number };
+  arreglo?: { mesesRestantes: number; aprobacion: number; gestion?: boolean };
   /** Ya lo habían parchado y volvió. */
   volvio?: boolean;
 }
@@ -91,7 +125,8 @@ export type TipoDeSuceso =
   | "rechazada"
   | "vuelta"
   | "prorroga"
-  | "seFue";
+  | "seFue"
+  | "gestionFallida";
 
 export interface Suceso {
   tipo: TipoDeSuceso;
@@ -138,6 +173,8 @@ export interface Estado {
   /** Fija desde que se pide el préstamo. */
   cuotaDePrestamo: number;
   reclamos: Reclamo[];
+  /** Lo que falta salir, ya en orden sorteado. */
+  agenda: EnAgenda[];
   proximoReclamo: number;
   reclamosResueltos: number;
   pendientes: Pendiente[];

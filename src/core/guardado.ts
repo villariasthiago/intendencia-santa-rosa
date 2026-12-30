@@ -1,7 +1,7 @@
 import { config } from "./config";
 import { obras, partidos, plantillas, type Estado } from "./tipos";
 
-const VERSION = 8;
+const VERSION = 9;
 
 export function serializar(estado: Estado): string {
   return JSON.stringify({ version: VERSION, estado });
@@ -26,7 +26,7 @@ export function deserializar(texto: string): Estado | undefined {
       "vueltas",
     ];
     if (!numeros.every((n) => Number.isFinite(estado[n]))) return;
-    const listas = ["aliados", "pasados", "barrios", "reclamos", "pendientes", "obras", "compromisos", "votadasEsteMes", "novedades"];
+    const listas = ["aliados", "pasados", "barrios", "reclamos", "agenda", "pendientes", "obras", "compromisos", "votadasEsteMes", "novedades"];
     if (!listas.every((n) => Array.isArray(estado[n])) || estado.barrios.length === 0) return;
     if (typeof estado.prorrogado !== "boolean") return;
     const concejalValido = (c: any) =>
@@ -37,7 +37,7 @@ export function deserializar(texto: string): Estado | undefined {
     if (!Array.isArray(estado.concejo) || estado.concejo.length !== config.bancas) return;
     if (!estado.concejo.every(concejalValido)) return;
     if (!estado.concejo.some((c: any) => c.id === estado.preside)) return;
-    const conocidos = [...estado.reclamos, ...estado.pendientes];
+    const conocidos = [...estado.reclamos, ...estado.pendientes, ...estado.agenda];
     if (!conocidos.every((r: any) => plantillas.some((p) => p.id === r.plantillaId))) return;
     const obraValida = (o: any) => {
       const obra = obras.find((x) => x.id === o.obraId);

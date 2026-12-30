@@ -24,6 +24,11 @@
   Por ejemplo, Butaló I, II y III quedan como "Butaló".
 - Se descarta un barrio sin nombre.
 
+- **Fonavi 25** (relación 20325802) se dibuja aparte, encima de "Fonavi & Pampa", porque tiene
+  reclamos propios. Agregado el 2026-12-30.
+- Sin ubicación confiable, así que sus reclamos salen sin marcador: Micaela García, El Amanecer y
+  Fonavi 34 (en el mapa solo figura "Fonavi 34 Bis" y no consta que sea el mismo).
+
 ### Limitaciones
 
 - Son datos cargados por la comunidad: pueden estar incompletos o desactualizados y no
@@ -127,6 +132,44 @@ Consultadas el 2026-12-30.
   30) y se los retiene cumpliendo obras. Es conducta del juego, sin dinero de por medio, y no una
   regla del Concejo.
 
+## Problemas de la ciudad (2026)
+
+Consultadas el 2026-12-30. El detalle, con fecha y link de cada nota, está en `PROBLEMAS-2026.md`.
+
+- **Fuentes oficiales:** Municipalidad (https://www.santarosa.gob.ar/) y Concejo Deliberante
+  (https://www.concejosantarosa.gob.ar/), incluida la Ordenanza 7214/2026.
+- **Medios:** La Arena, El Diario de La Pampa, Diario Textual, Plan B Noticias, La Pampa 24,
+  Impacto Castex, InfoPico, La Pampa Día x Día y FARCO.
+- **Límites:** búsqueda por tema, con la mayoría de las notas leídas en extracto. No se revisó el
+  Boletín Oficial. Algunos temas tienen una sola fuente y está aclarado.
+- Los costos, plazos y efectos que tengan en el juego son ficticios, igual que el reparto de los
+  problemas en los meses y la probabilidad de que una gestión salga bien (60%).
+- Los sueldos municipales del juego pasaron de 1250 a 1280 (ficticio) para mantener la dificultad.
+
+## Recaudación y presupuesto
+
+Consultadas el 2026-12-30. El detalle, con artículo, página y nivel de confianza, está en `RECAUDACION.md`.
+El juego todavía no usa estos datos: entran en R4 y R5.
+
+- **Presupuestos:** Ordenanza 7283/2026 (2027), https://www.santarosa.gob.ar/municipio/normas-boletines/ver/734, y Ordenanza 7191/2025 (2026), https://www.santarosa.gob.ar/municipio/normas-boletines/ver/87
+- **Tarifarias:** Ordenanza 7284/2026 (2027), https://www.santarosa.gob.ar/municipio/normas-boletines/ver/735, y Ordenanza 7192/2025 (2026), https://www.santarosa.gob.ar/municipio/normas-boletines/ver/86,
+  modificada por la Ordenanza 7216/2026, https://concejosantarosa.gob.ar/normativas/ordenanza-7216-2026
+- **Reglas fiscales y MTM:** Ordenanza 6985/2023, https://concejosantarosa.gob.ar/normativas/ordenanza-6985-2023,
+  y Ordenanza Fiscal (texto ordenado 2019), https://www.santarosa.gob.ar/municipio/normas-boletines/ver/27
+- **Valores del MTM y de la UF ganadera:** Boletín Oficial Municipal de enero a agosto de 2026, resoluciones 203, 329,
+  571, 641, 649 y 665, https://www.santarosa.gob.ar/municipio/normas-boletines
+- **Boleto:** Ordenanza 7214/2026, https://www.concejosantarosa.gob.ar/ordenanza-7214-2026/
+- **Moratoria:** Ordenanza 7282/2026, https://www.santarosa.gob.ar/municipio/normas-boletines/ver/730
+- **Fotomultas:** Ordenanza 6974/2023, https://concejosantarosa.gob.ar/normativas/ordenanza-6974-2023
+- **RTO:** Ordenanza 6977/2023, https://concejosantarosa.gob.ar/normativas/ordenanza-6977-2023
+- **Coparticipación:** Ley 1065, texto actualizado,
+  https://www.argentina.gob.ar/normativa/provincial/ley-1065-123456789-0abc-defg-030-0000lvorpyel/actualizacion
+- **Tope y mayorías para tasas:** Ley 1597, arts. 109 a 111. Rebajar tasas con carácter general necesita 7 votos.
+- **Medios, solo como complemento:** La Arena, El Diario de La Pampa, Diario Textual, Plan B Noticias,
+  Diario Noticias y LM Neuquén.
+- **Límites:** son montos aprobados, no ejecutados. La Tarifaria 2027 se leyó en parte. No se suben los PDF ni
+  datos de contribuyentes.
+
 ## Valores ficticios
 
 Nada de esto es un dato real. Los montos son "millones de pesos" de juego.
@@ -140,8 +183,8 @@ Nada de esto es un dato real. Los montos son "millones de pesos" de juego.
 | `elecciones.json` | Padrón, caudales, reglas de alianza y lealtades de la campaña |
 | `diario.json` | Nombre del diario y titulares (medio inventado) |
 
-Los marcadores de reclamos y obras caen en un punto **ficticio** dentro del barrio: no señalan
-ninguna dirección ni problema real.
+Los marcadores de reclamos y obras caen en un punto **ficticio** dentro del barrio: el problema puede
+ser real (ver `PROBLEMAS-2026.md`), el lugar exacto no.
 
 Los números se ajustaron con partidas simuladas (`tests/equilibrio.test.ts`), no con datos
 de la ciudad.

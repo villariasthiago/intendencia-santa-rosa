@@ -6,7 +6,9 @@ import { avanzarObras, buscarObra, cuotaDe, ponerEnMarcha } from "./obras";
 import { cambiarDeAnio, tocaPresupuesto } from "./presupuesto";
 import { puntaje } from "./puntaje";
 import {
+  armarAgenda,
   avanzarReclamos,
+  loResuelveLaObra,
   costoDe,
   empeorar,
   generarReclamos,
@@ -14,7 +16,6 @@ import {
   tiposResueltos,
 } from "./reclamos";
 import {
-  plantillas,
   type Estado,
   type Fin,
   type Gobierno,
@@ -32,7 +33,7 @@ const TERMINADA = "La partida ya terminó.";
 export function nuevaPartida(barrios: string[], semilla: number, gobierno: Gobierno): Estado {
   if (barrios.length === 0) throw new Error("Hacen falta barrios para jugar");
   return generarReclamos({
-    azar: semilla >>> 0,
+    ...armarAgenda(semilla >>> 0),
     concejo: gobierno.concejo,
     preside: gobierno.preside,
     aliados: [...gobierno.aliados],
@@ -88,7 +89,11 @@ export function resolverReclamo(estado: Estado, reclamoId: number, opcionId: str
       pendientes: vuelta ? [...estado.pendientes, vuelta] : estado.pendientes,
     });
   }
-  const arreglo = { mesesRestantes: opcion.meses, aprobacion: opcion.aprobacion };
+  const arreglo = {
+    mesesRestantes: opcion.meses,
+    aprobacion: opcion.aprobacion,
+    ...(opcion.gestion && { gestion: true }),
+  };
   return si({
     ...estado,
     caja,
@@ -262,13 +267,12 @@ export function cerrarMes(estado: Estado): Resultado {
   const caja = estado.caja + entra - gastos - enCuotas;
 
   const obras = avanzarObras(estado.obras);
-  const reclamos = avanzarReclamos(estado.reclamos);
+  const reclamos = avanzarReclamos(estado.reclamos, estado.azar);
   const concejo = revisarCompromisos(estado, estado.mes >= config.mesesDeMandato);
 
   // Una obra troncal terminada se lleva los reclamos de su tipo, incluidos los parches.
   const solucionados = tiposResueltos(obras.obras);
-  const solucionado = (r: { plantillaId: string }) =>
-    solucionados.includes(plantillas.find((p) => p.id === r.plantillaId)!.tipo);
+  const solucionado = (r: { plantillaId: string }) => loResuelveLaObra(r.plantillaId, solucionados);
   const quedan = reclamos.reclamos.filter((r) => !solucionado(r));
   const pendientes = estado.pendientes.filter((r) => !solucionado(r));
   const porObra =
@@ -293,7 +297,9 @@ export function cerrarMes(estado: Estado): Resultado {
     aprobacion,
     mesesEnRojo,
     obras: obras.obras,
+    azar: reclamos.azar,
     reclamos: quedan,
+    agenda: estado.agenda.filter((r) => !solucionado(r)),
     pendientes,
     reclamosResueltos: estado.reclamosResueltos + reclamos.resueltos + porObra,
     cuotasDePrestamo: Math.max(0, estado.cuotasDePrestamo - 1),

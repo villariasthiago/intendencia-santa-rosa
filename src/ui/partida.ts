@@ -53,6 +53,14 @@ function guardar(estado: Estado | undefined) {
   }
 }
 
+const ORIGEN = {
+  hecho: "Hecho informado",
+  reclamo: "Reclamo vecinal",
+  plan: "Obra anunciada",
+  trabajo: "Trabajo municipal informado",
+  opinion: "Postura de dos bloques del Concejo",
+};
+
 export function iniciarPartida(contenedor: HTMLElement, mapa: Mapa) {
   const texto = leer();
   let estado = texto ? deserializar(texto) : undefined;
@@ -131,7 +139,25 @@ export function iniciarPartida(contenedor: HTMLElement, mapa: Mapa) {
     pestana = "reclamos";
     cambiar(nuevaPartida(mapa.barrios, Math.floor(Math.random() * 2 ** 32), gobierno));
     contenedor.scrollIntoView();
+    abrir(loQueHeredas(), "Empezar a gobernar");
   };
+  function loQueHeredas() {
+    const texto = crear("section");
+    texto.append(
+      crear("h2", "Lo que heredás"),
+      crear(
+        "p",
+        "La ciudad arrastra problemas publicados en 2025 y 2026. El juego no afirma que en 2028 sigan igual.",
+      ),
+      crear(
+        "p",
+        "El presupuesto 2027 se aprobó sin deuda nueva, con una moratoria vigente hasta enero de 2027. " +
+          "En 2026 se había recategorizado al personal municipal.",
+      ),
+      crear("p", "Cada tarjeta dice a quién le toca. Costos, plazos y efectos son ficticios."),
+    );
+    return texto;
+  }
   const campania = crearCampania(asumirGobierno, () => dibujar());
 
   const volverAElegir = () => {
@@ -144,12 +170,19 @@ export function iniciarPartida(contenedor: HTMLElement, mapa: Mapa) {
     const marcado = elegido === claveDeReclamo(r) ? " elegido" : "";
     const t = crear("article", "", `reclamo ${r.gravedad}${marcado}`);
     t.dataset.reclamo = String(r.id);
-    const ver = boton(`📍 ${r.barrio}`, () => verReclamo(r), "enlace");
-    ver.dataset.foco = `ver:${r.id}`;
+    let lugar: HTMLElement;
+    if (mapa.barrios.includes(r.barrio)) {
+      lugar = boton(`📍 ${r.barrio}`, () => verReclamo(r), "enlace");
+      lugar.dataset.foco = `ver:${r.id}`;
+    } else {
+      lugar = crear("p", `${r.barrio} (sin ubicación en el mapa)`);
+    }
     t.append(
       crear("h3", `${p.icono} ${p.titulo}`),
-      ver,
+      lugar,
       crear("p", p.descripcion),
+      crear("p", `Le toca a: ${p.responsable}.`),
+      crear("p", `${ORIGEN[p.base]} en ${p.anio}.`, "origen"),
     );
     if (r.arreglo) {
       t.append(crear("p", `En obra: falta ${meses(r.arreglo.mesesRestantes)}.`, "estado"));
@@ -162,9 +195,10 @@ export function iniciarPartida(contenedor: HTMLElement, mapa: Mapa) {
         ? `parche: vuelve en ${meses(o.vuelveEn)}`
         : o.meses === 0
           ? "en el acto"
-          : meses(o.meses);
+          : meses(o.meses) + (o.gestion ? ", puede fallar" : "");
+      const efecto = o.aprobacion < 0 ? `−${-o.aprobacion}` : `+${o.aprobacion}`;
       const opcion = boton(
-        `${o.texto} · ${plata(costoDe(o, r, e.mes))} · +${o.aprobacion} · ${plazo}`,
+        `${o.texto} · ${plata(costoDe(o, r, e.mes))} · ${efecto} · ${plazo}`,
         () => aplicar(resolverReclamo(e, r.id, o.id)),
       );
       opcion.dataset.foco = `opcion:${r.id}:${o.id}`;

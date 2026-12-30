@@ -14,7 +14,8 @@ describe("datos del juego", () => {
   it("cada reclamo tiene 2 o 3 opciones, de la más barata a la más cara", () => {
     for (const { opciones } of plantillas) {
       expect([2, 3]).toContain(opciones.length);
-      const costos = opciones.map((o) => o.costo);
+      // Gestionar ante otro cuesta poco, pero tarda y puede fallar.
+      const costos = opciones.filter((o) => !("gestion" in o)).map((o) => o.costo);
       expect(costos).toEqual([...costos].sort((a, b) => a - b));
       expect(unicos(opciones.map((o) => o.id))).toBe(true);
     }
@@ -29,8 +30,12 @@ describe("datos del juego", () => {
     }
   });
 
-  it("cubren los 10 tipos de reclamo", () => {
-    expect(new Set(plantillas.map((p) => p.tipo)).size).toBe(10);
+  it("cubren los tipos de reclamo iniciales que tienen fuente", () => {
+    const tipos = new Set(plantillas.map((p) => p.tipo));
+    // Arbolado quedó afuera: no hay un problema publicado con barrio.
+    for (const t of ["baches", "calles de tierra", "luminarias", "agua", "cloacas", "anegamientos", "basura", "transporte", "plazas"]) {
+      expect(tipos).toContain(t);
+    }
   });
 
   it("cada partido tiene 6 candidatas y 6 candidatos, sin nombres repetidos", () => {

@@ -1,34 +1,243 @@
 [
   {
-    "id": "baches",
-    "icono": "🚧",
-    "tipo": "baches",
-    "titulo": "Baches en la avenida",
-    "descripcion": "Los autos esquivan pozos y los vecinos juntan firmas.",
+    "id": "anegamiento",
+    "ref": 1,
+    "tipo": "anegamientos",
+    "icono": "🌧️",
+    "titulo": "Calles anegadas por el temporal",
+    "descripcion": "Con las lluvias fuertes se cortan calles y el agua llega a las casas.",
+    "lugares": [
+      "Villa Germinal",
+      "Malvinas Argentinas",
+      "Almafuerte",
+      "Zona Norte",
+      "Villa Tomás Mason"
+    ],
+    "responsable": "Municipio",
+    "base": "hecho",
+    "anio": 2026,
     "opciones": [
       {
-        "id": "parche",
-        "texto": "Bacheo rápido",
+        "id": "bombear",
+        "texto": "Bombear el agua",
+        "costo": 55,
+        "aprobacion": 2,
+        "meses": 0,
+        "vuelveEn": 3
+      },
+      {
+        "id": "desagues",
+        "texto": "Limpiar los desagües",
+        "costo": 100,
+        "aprobacion": 4,
+        "meses": 1
+      },
+      {
+        "id": "drenaje",
+        "texto": "Obra de drenaje",
+        "costo": 280,
+        "aprobacion": 8,
+        "meses": 3
+      }
+    ]
+  },
+  {
+    "id": "cloacas-germinal",
+    "ref": 3,
+    "tipo": "cloacas",
+    "icono": "🚽",
+    "titulo": "La cloaca que el barrio espera",
+    "descripcion": "Hay frentistas que dicen haber pagado la obra en 2019 y piden que se haga.",
+    "lugares": [
+      "Villa Germinal"
+    ],
+    "responsable": "Municipio",
+    "base": "reclamo",
+    "anio": 2026,
+    "heredado": true,
+    "opciones": [
+      {
+        "id": "cronograma",
+        "texto": "Dar un cronograma",
+        "costo": 0,
+        "aprobacion": 1,
+        "meses": 0,
+        "vuelveEn": 3
+      },
+      {
+        "id": "obra",
+        "texto": "Hacer la obra",
+        "costo": 260,
+        "aprobacion": 8,
+        "meses": 6
+      }
+    ]
+  },
+  {
+    "id": "saneamiento",
+    "ref": 4,
+    "tipo": "servicios",
+    "icono": "🏘️",
+    "titulo": "Sin servicios completos",
+    "descripcion": "Faltan agua, cloacas y desagües pluviales. Se contrató el proyecto, no la obra.",
+    "lugares": [
+      "Villa Las Camelias",
+      "Los Hornos",
+      "Colonos Pampeanos",
+      "El Faro",
+      "Inti Hue",
+      "Nueva Vista"
+    ],
+    "responsable": "Provincia",
+    "base": "hecho",
+    "anio": 2026,
+    "ajeno": true,
+    "heredado": true,
+    "opciones": [
+      {
+        "id": "asistir",
+        "texto": "Asistir con camiones",
         "costo": 40,
         "aprobacion": 1,
         "meses": 0,
-        "vuelveEn": 2
+        "vuelveEn": 3
       },
       {
-        "id": "repavimentar",
-        "texto": "Repavimentar el tramo",
-        "costo": 160,
-        "aprobacion": 5,
+        "id": "gestionar",
+        "texto": "Gestionar ante la Provincia",
+        "costo": 20,
+        "aprobacion": 6,
+        "meses": 8,
+        "gestion": true
+      }
+    ]
+  },
+  {
+    "id": "agua",
+    "ref": 5,
+    "tipo": "agua",
+    "icono": "🚰",
+    "titulo": "Rotura del acueducto",
+    "descripcion": "El acueducto Anguil-Santa Rosa se rompió varias veces y faltó agua.",
+    "lugares": [
+      "Zona Norte"
+    ],
+    "responsable": "Municipio; la luz de los pozos, CPE",
+    "base": "hecho",
+    "anio": 2026,
+    "heredado": true,
+    "opciones": [
+      {
+        "id": "reparar",
+        "texto": "Reparar la rotura",
+        "costo": 60,
+        "aprobacion": 1,
+        "meses": 0,
+        "vuelveEn": 3
+      },
+      {
+        "id": "renovar",
+        "texto": "Renovar el tramo",
+        "costo": 320,
+        "aprobacion": 7,
+        "meses": 4
+      }
+    ]
+  },
+  {
+    "id": "colorado",
+    "ref": 6,
+    "tipo": "agua",
+    "icono": "🚰",
+    "titulo": "Menos agua del Río Colorado",
+    "descripcion": "Con obras en el acueducto provincial hubo que abrir puntos de abastecimiento.",
+    "lugares": [
+      "Toda la ciudad"
+    ],
+    "responsable": "Provincia y Aguas del Colorado",
+    "base": "hecho",
+    "anio": 2026,
+    "ajeno": true,
+    "heredado": true,
+    "opciones": [
+      {
+        "id": "puntos",
+        "texto": "Abrir puntos de agua",
+        "costo": 50,
+        "aprobacion": 2,
+        "meses": 0,
+        "vuelveEn": 3
+      },
+      {
+        "id": "reclamar",
+        "texto": "Reclamar a la Provincia",
+        "costo": 0,
+        "aprobacion": 1,
+        "meses": 3,
+        "gestion": true
+      }
+    ]
+  },
+  {
+    "id": "desbordes",
+    "ref": 7,
+    "tipo": "cloacas",
+    "icono": "🚽",
+    "titulo": "Desbordes y quejas al 147",
+    "descripcion": "Vecinos denuncian olores, desbordes y falta de respuesta del 147.",
+    "lugares": [
+      "Fonavi 42"
+    ],
+    "responsable": "Municipio",
+    "base": "reclamo",
+    "anio": 2026,
+    "heredado": true,
+    "opciones": [
+      {
+        "id": "desobstruir",
+        "texto": "Desobstruir",
+        "costo": 50,
+        "aprobacion": 1,
+        "meses": 0,
+        "vuelveEn": 3
+      },
+      {
+        "id": "cuadrilla",
+        "texto": "Sumar una cuadrilla",
+        "costo": 90,
+        "aprobacion": 3,
+        "meses": 1
+      },
+      {
+        "id": "cambiar",
+        "texto": "Cambiar el tramo de red",
+        "costo": 200,
+        "aprobacion": 6,
         "meses": 2
       }
     ]
   },
   {
-    "id": "tierra",
-    "icono": "🚜",
+    "id": "asfalto",
+    "ref": 9,
     "tipo": "calles de tierra",
-    "titulo": "Calle de tierra intransitable",
-    "descripcion": "Con dos gotas no entra ni la ambulancia.",
+    "icono": "🚜",
+    "titulo": "Cuadras del plan de asfalto",
+    "descripcion": "Este barrio entró en el plan de 79 cuadras de 2026. No consta que se haya completado.",
+    "lugares": [
+      "Villaparque",
+      "26 de Septiembre",
+      "Sur",
+      "Fonavi 25",
+      "Fonavi 42",
+      "Villa Elisa",
+      "Villa Uhalde",
+      "Villa Tomás Mason"
+    ],
+    "responsable": "Municipio",
+    "base": "plan",
+    "anio": 2026,
+    "heredado": true,
     "opciones": [
       {
         "id": "perfilar",
@@ -55,71 +264,634 @@
     ]
   },
   {
-    "id": "luminarias",
-    "icono": "💡",
-    "tipo": "luminarias",
-    "titulo": "Cuadras a oscuras",
-    "descripcion": "Hay varias luces quemadas y los vecinos se quejan.",
+    "id": "boleto",
+    "ref": 11,
+    "tipo": "transporte",
+    "icono": "🚌",
+    "titulo": "El boleto de colectivo",
+    "descripcion": "La suba del boleto se aprobó con desempate y se discute el subsidio.",
+    "lugares": [
+      "Toda la ciudad"
+    ],
+    "responsable": "Municipio; el subsidio nacional, Nación",
+    "base": "hecho",
+    "anio": 2026,
+    "heredado": true,
     "opciones": [
       {
-        "id": "reponer",
-        "texto": "Cambiar las lámparas",
-        "costo": 35,
-        "aprobacion": 2,
+        "id": "subsidiar",
+        "texto": "Subir el subsidio municipal",
+        "costo": 80,
+        "aprobacion": 3,
         "meses": 0,
-        "vuelveEn": 2
+        "vuelveEn": 3
       },
       {
-        "id": "led",
-        "texto": "Recambio a LED",
-        "costo": 130,
-        "aprobacion": 4,
+        "id": "recorridos",
+        "texto": "Rediseñar los recorridos",
+        "costo": 150,
+        "aprobacion": 5,
+        "meses": 2
+      }
+    ]
+  },
+  {
+    "id": "estaciones",
+    "ref": 12,
+    "tipo": "tasas",
+    "icono": "🧾",
+    "titulo": "La tasa a las estaciones de servicio",
+    "descripcion": "El sector objeta los aumentos de la tasa y el Concejo está dividido.",
+    "lugares": [
+      "Toda la ciudad"
+    ],
+    "responsable": "Municipio y Concejo",
+    "base": "reclamo",
+    "anio": 2026,
+    "heredado": true,
+    "opciones": [
+      {
+        "id": "mesa",
+        "texto": "Abrir una mesa de trabajo",
+        "costo": 0,
+        "aprobacion": 0,
+        "meses": 0,
+        "vuelveEn": 3
+      },
+      {
+        "id": "sostener",
+        "texto": "Sostener la tasa",
+        "costo": 0,
+        "aprobacion": -2,
         "meses": 1
       }
     ]
   },
   {
-    "id": "agua",
-    "icono": "🚰",
+    "id": "populares",
+    "ref": 14,
+    "tipo": "servicios",
+    "icono": "🏘️",
+    "titulo": "Barrios populares sin servicios",
+    "descripcion": "El barrio pidió en la Legislatura agua, luz, cloacas y calles transitables.",
+    "lugares": [
+      "Bella Vista",
+      "Micaela García",
+      "El Amanecer"
+    ],
+    "responsable": "Provincia y municipio",
+    "base": "reclamo",
+    "anio": 2026,
+    "ajeno": true,
+    "heredado": true,
+    "opciones": [
+      {
+        "id": "calles",
+        "texto": "Arreglar calles y luz",
+        "costo": 120,
+        "aprobacion": 3,
+        "meses": 0,
+        "vuelveEn": 3
+      },
+      {
+        "id": "gestionar",
+        "texto": "Gestionar ante la Provincia",
+        "costo": 20,
+        "aprobacion": 6,
+        "meses": 8,
+        "gestion": true
+      }
+    ]
+  },
+  {
+    "id": "ruidos",
+    "ref": 15,
+    "tipo": "ruidos",
+    "icono": "🔊",
+    "titulo": "Fiestas y ruidos de noche",
+    "descripcion": "Vecinos llevaron al Concejo una nota por fiestas nocturnas.",
+    "lugares": [
+      "Villa del Busto"
+    ],
+    "responsable": "Municipio",
+    "base": "reclamo",
+    "anio": 2026,
+    "heredado": true,
+    "opciones": [
+      {
+        "id": "inspecciones",
+        "texto": "Hacer inspecciones",
+        "costo": 20,
+        "aprobacion": 1,
+        "meses": 0,
+        "vuelveEn": 3
+      },
+      {
+        "id": "habilitaciones",
+        "texto": "Publicar las habilitaciones",
+        "costo": 60,
+        "aprobacion": 3,
+        "meses": 1
+      }
+    ]
+  },
+  {
+    "id": "sureste",
+    "ref": 17,
+    "tipo": "anegamientos",
+    "icono": "🌧️",
+    "titulo": "Desagües del sureste",
+    "descripcion": "La primera etapa de los desagües pluviales del sector está en marcha.",
+    "lugares": [
+      "Sector sureste"
+    ],
+    "responsable": "Provincia",
+    "base": "hecho",
+    "anio": 2026,
+    "ajeno": true,
+    "heredado": true,
+    "opciones": [
+      {
+        "id": "bocas",
+        "texto": "Limpiar las bocas de tormenta",
+        "costo": 40,
+        "aprobacion": 1,
+        "meses": 0,
+        "vuelveEn": 3
+      },
+      {
+        "id": "gestionar",
+        "texto": "Gestionar ante la Provincia",
+        "costo": 20,
+        "aprobacion": 5,
+        "meses": 8,
+        "gestion": true
+      }
+    ]
+  },
+  {
+    "id": "redes-alonso",
+    "ref": 18,
+    "tipo": "cloacas",
+    "icono": "🚽",
+    "titulo": "Redes viejas de agua y cloaca",
+    "descripcion": "Hay un contrato provincial para renovarlas y no se conoce el avance.",
+    "lugares": [
+      "Villa Alonso"
+    ],
+    "responsable": "Provincia",
+    "base": "hecho",
+    "anio": 2026,
+    "ajeno": true,
+    "heredado": true,
+    "opciones": [
+      {
+        "id": "reparar",
+        "texto": "Reparar lo urgente",
+        "costo": 50,
+        "aprobacion": 1,
+        "meses": 0,
+        "vuelveEn": 3
+      },
+      {
+        "id": "gestionar",
+        "texto": "Gestionar ante la Provincia",
+        "costo": 20,
+        "aprobacion": 6,
+        "meses": 8,
+        "gestion": true
+      }
+    ]
+  },
+  {
+    "id": "red-agua",
+    "ref": 19,
     "tipo": "agua",
-    "titulo": "Falta de presión de agua",
-    "descripcion": "A la tarde no sale agua de las canillas.",
+    "icono": "🚰",
+    "titulo": "Red de agua por completar",
+    "descripcion": "En 2026 se estaba tendiendo la red nueva, con conexiones pendientes.",
+    "lugares": [
+      "Portal del Sur",
+      "Villa Hilda"
+    ],
+    "responsable": "Municipio",
+    "base": "plan",
+    "anio": 2026,
+    "heredado": true,
     "opciones": [
       {
         "id": "cisterna",
-        "texto": "Mandar camiones cisterna",
+        "texto": "Mandar un camión cisterna",
         "costo": 45,
         "aprobacion": 1,
         "meses": 0,
         "vuelveEn": 3
       },
       {
-        "id": "caneria",
-        "texto": "Renovar la cañería",
+        "id": "completar",
+        "texto": "Completar la red",
         "costo": 220,
         "aprobacion": 6,
+        "meses": 3
+      }
+    ]
+  },
+  {
+    "id": "condena",
+    "ref": 20,
+    "tipo": "servicios",
+    "icono": "🏘️",
+    "titulo": "Daños causados por la red",
+    "descripcion": "La Justicia confirmó un fallo contra la comuna por daños en una vivienda.",
+    "lugares": [
+      "Toda la ciudad"
+    ],
+    "responsable": "Municipio",
+    "base": "hecho",
+    "anio": 2026,
+    "heredado": true,
+    "opciones": [
+      {
+        "id": "caso",
+        "texto": "Atender el caso",
+        "costo": 60,
+        "aprobacion": 0,
+        "meses": 0,
+        "vuelveEn": 3
+      },
+      {
+        "id": "revisar",
+        "texto": "Revisar la red",
+        "costo": 180,
+        "aprobacion": 4,
+        "meses": 3
+      }
+    ]
+  },
+  {
+    "id": "reciclado",
+    "ref": 21,
+    "tipo": "basura",
+    "icono": "🗑️",
+    "titulo": "Sostener el reciclado",
+    "descripcion": "La separación de residuos dio buenos resultados y hay que sostenerla.",
+    "lugares": [
+      "Toda la ciudad"
+    ],
+    "responsable": "Municipio y cooperativa de reciclado",
+    "base": "hecho",
+    "anio": 2026,
+    "heredado": true,
+    "opciones": [
+      {
+        "id": "mantener",
+        "texto": "Mantener el servicio",
+        "costo": 25,
+        "aprobacion": 1,
+        "meses": 0,
+        "vuelveEn": 3
+      },
+      {
+        "id": "ampliar",
+        "texto": "Ampliar la separación",
+        "costo": 100,
+        "aprobacion": 4,
         "meses": 2
       }
     ]
   },
   {
-    "id": "cloacas",
-    "icono": "🚽",
+    "id": "led",
+    "ref": 22,
+    "tipo": "luminarias",
+    "icono": "💡",
+    "titulo": "Terminar el recambio a LED",
+    "descripcion": "El municipio informó que faltaba el 5 % del alumbrado.",
+    "lugares": [
+      "Las Artes"
+    ],
+    "responsable": "Municipio y CPE",
+    "base": "hecho",
+    "anio": 2026,
+    "heredado": true,
+    "opciones": [
+      {
+        "id": "lamparas",
+        "texto": "Cambiar lámparas quemadas",
+        "costo": 35,
+        "aprobacion": 1,
+        "meses": 0,
+        "vuelveEn": 3
+      },
+      {
+        "id": "completar",
+        "texto": "Completar el recambio",
+        "costo": 110,
+        "aprobacion": 4,
+        "meses": 1
+      }
+    ]
+  },
+  {
+    "id": "plaza-34",
+    "ref": 23,
+    "tipo": "plazas",
+    "icono": "⛲",
+    "titulo": "Plaza descuidada",
+    "descripcion": "Vecinos se quejan de yuyos y basura en la plaza.",
+    "lugares": [
+      "Fonavi 34"
+    ],
+    "responsable": "Municipio",
+    "base": "reclamo",
+    "anio": 2026,
+    "heredado": true,
+    "opciones": [
+      {
+        "id": "cortar",
+        "texto": "Cortar el pasto",
+        "costo": 20,
+        "aprobacion": 1,
+        "meses": 0,
+        "vuelveEn": 3
+      },
+      {
+        "id": "juegos",
+        "texto": "Arreglar juegos y bancos",
+        "costo": 100,
+        "aprobacion": 4,
+        "meses": 1
+      }
+    ]
+  },
+  {
+    "id": "tierra",
+    "ref": 25,
+    "tipo": "calles de tierra",
+    "icono": "🚜",
+    "titulo": "Calles de tierra después de la lluvia",
+    "descripcion": "Tras las lluvias hubo que nivelar las calles de tierra del barrio.",
+    "lugares": [
+      "El Faro",
+      "Zona Norte",
+      "Obreros de la Construcción",
+      "Kirchner",
+      "Villaparque",
+      "Inti Hue",
+      "Esperanza",
+      "26 de Septiembre",
+      "Fonavi 42",
+      "Nueva Vista",
+      "ARA San Juan"
+    ],
+    "responsable": "Municipio",
+    "base": "trabajo",
+    "anio": 2026,
+    "opciones": [
+      {
+        "id": "perfilar",
+        "texto": "Pasar la máquina",
+        "costo": 30,
+        "aprobacion": 1,
+        "meses": 0,
+        "vuelveEn": 3
+      },
+      {
+        "id": "enripiar",
+        "texto": "Enripiar",
+        "costo": 90,
+        "aprobacion": 3,
+        "meses": 1
+      },
+      {
+        "id": "asfaltar",
+        "texto": "Asfaltar la cuadra",
+        "costo": 240,
+        "aprobacion": 7,
+        "meses": 3
+      }
+    ]
+  },
+  {
+    "id": "mantener-tierra",
+    "ref": 26,
+    "tipo": "calles de tierra",
+    "icono": "🚜",
+    "titulo": "Calles de tierra para mantener",
+    "descripcion": "Las calles de tierra del barrio necesitan máquina, suelo y riego.",
+    "lugares": [
+      "Villa Amalia",
+      "Villa Navarro Sarmiento",
+      "Pueblos Originarios",
+      "Los Fresnos",
+      "Colonia Escalante",
+      "San Cayetano"
+    ],
+    "responsable": "Municipio",
+    "base": "trabajo",
+    "anio": 2026,
+    "opciones": [
+      {
+        "id": "perfilar",
+        "texto": "Pasar la máquina",
+        "costo": 30,
+        "aprobacion": 1,
+        "meses": 0,
+        "vuelveEn": 3
+      },
+      {
+        "id": "enripiar",
+        "texto": "Enripiar",
+        "costo": 90,
+        "aprobacion": 3,
+        "meses": 1
+      },
+      {
+        "id": "asfaltar",
+        "texto": "Asfaltar la cuadra",
+        "costo": 240,
+        "aprobacion": 7,
+        "meses": 3
+      }
+    ]
+  },
+  {
+    "id": "baches",
+    "ref": 27,
+    "tipo": "baches",
+    "icono": "🚧",
+    "titulo": "Baches en el barrio",
+    "descripcion": "El barrio estuvo en las rondas de bacheo y vuelve a necesitarlo.",
+    "lugares": [
+      "Congreso",
+      "Villa Elvina",
+      "Villa Alonso"
+    ],
+    "responsable": "Municipio",
+    "base": "trabajo",
+    "anio": 2026,
+    "opciones": [
+      {
+        "id": "parche",
+        "texto": "Bacheo rápido",
+        "costo": 40,
+        "aprobacion": 1,
+        "meses": 0,
+        "vuelveEn": 3
+      },
+      {
+        "id": "repavimentar",
+        "texto": "Repavimentar el tramo",
+        "costo": 160,
+        "aprobacion": 5,
+        "meses": 2
+      }
+    ]
+  },
+  {
+    "id": "prometido",
+    "ref": 28,
+    "tipo": "calles de tierra",
+    "icono": "🚜",
+    "titulo": "Asfalto anunciado para 2027",
+    "descripcion": "El barrio figura en las 100 cuadras de asfalto anunciadas para 2027.",
+    "lugares": [
+      "Villa Elisa",
+      "Villa Germinal",
+      "Zona Norte",
+      "Santa María de las Pampas",
+      "Villa Martita",
+      "San Cayetano",
+      "Los Caldenes",
+      "Quintas Oeste"
+    ],
+    "responsable": "Municipio",
+    "base": "plan",
+    "anio": 2026,
+    "opciones": [
+      {
+        "id": "perfilar",
+        "texto": "Pasar la máquina",
+        "costo": 30,
+        "aprobacion": 1,
+        "meses": 0,
+        "vuelveEn": 3
+      },
+      {
+        "id": "enripiar",
+        "texto": "Enripiar",
+        "costo": 90,
+        "aprobacion": 3,
+        "meses": 1
+      },
+      {
+        "id": "asfaltar",
+        "texto": "Asfaltar la cuadra",
+        "costo": 240,
+        "aprobacion": 7,
+        "meses": 3
+      }
+    ]
+  },
+  {
+    "id": "sin-agua",
+    "ref": 29,
+    "tipo": "agua",
+    "icono": "🚰",
+    "titulo": "Sin agua potable",
+    "descripcion": "Según los bloques del PRO y la UCR, hay sectores del barrio que siguen sin agua potable.",
+    "lugares": [
+      "Quintas Sur",
+      "Portal del Sur",
+      "Los Fresnos",
+      "Villa Hilda",
+      "Villa Amalia",
+      "Villa Martita"
+    ],
+    "responsable": "Provincia y municipio",
+    "base": "opinion",
+    "anio": 2026,
+    "ajeno": true,
+    "opciones": [
+      {
+        "id": "cisterna",
+        "texto": "Asistir con camiones de agua",
+        "costo": 45,
+        "aprobacion": 1,
+        "meses": 0,
+        "vuelveEn": 3
+      },
+      {
+        "id": "gestionar",
+        "texto": "Gestionar ante la Provincia",
+        "costo": 20,
+        "aprobacion": 6,
+        "meses": 8,
+        "gestion": true
+      }
+    ]
+  },
+  {
+    "id": "agua-norte",
+    "ref": 30,
+    "tipo": "agua",
+    "icono": "🚰",
+    "titulo": "Sin agua por el acueducto",
+    "descripcion": "Una rotura del acueducto dejó al barrio con poca agua.",
+    "lugares": [
+      "Sagrado Corazón",
+      "Gobernador Ananía",
+      "Villa Uhalde",
+      "Aeropuerto",
+      "San Cayetano",
+      "Santa María de las Pampas"
+    ],
+    "responsable": "Municipio",
+    "base": "hecho",
+    "anio": 2026,
+    "opciones": [
+      {
+        "id": "reparar",
+        "texto": "Reparar la rotura",
+        "costo": 60,
+        "aprobacion": 1,
+        "meses": 0,
+        "vuelveEn": 3
+      },
+      {
+        "id": "renovar",
+        "texto": "Renovar el tramo",
+        "costo": 320,
+        "aprobacion": 7,
+        "meses": 4
+      }
+    ]
+  },
+  {
+    "id": "cloacas-mataderos",
+    "ref": 31,
     "tipo": "cloacas",
-    "titulo": "Pérdida de cloacas",
-    "descripcion": "Hay líquido cloacal en la calle.",
+    "icono": "🚽",
+    "titulo": "Cloacas desbordadas",
+    "descripcion": "Vecinos denuncian desbordes desde hace semanas y residuos sin recolectar.",
+    "lugares": [
+      "Mataderos"
+    ],
+    "responsable": "Municipio",
+    "base": "reclamo",
+    "anio": 2026,
     "opciones": [
       {
         "id": "desobstruir",
         "texto": "Desobstruir",
         "costo": 50,
-        "aprobacion": 2,
+        "aprobacion": 1,
         "meses": 0,
-        "vuelveEn": 2
+        "vuelveEn": 3
       },
       {
         "id": "cambiar",
-        "texto": "Cambiar el tramo roto",
+        "texto": "Cambiar el tramo de red",
         "costo": 200,
         "aprobacion": 6,
         "meses": 2
@@ -127,53 +899,192 @@
     ]
   },
   {
-    "id": "anegamiento",
-    "icono": "🌧️",
-    "tipo": "anegamientos",
-    "titulo": "Calles anegadas por la lluvia",
-    "descripcion": "El agua entró en algunas casas.",
+    "id": "plan-3000",
+    "ref": 32,
+    "tipo": "calles de tierra",
+    "icono": "🚜",
+    "titulo": "Piden asfalto y recolección",
+    "descripcion": "En el sector del Plan 3000 piden asfalto, recolección más seguida y riego.",
+    "lugares": [
+      "Mataderos"
+    ],
+    "responsable": "Municipio",
+    "base": "reclamo",
+    "anio": 2026,
     "opciones": [
       {
-        "id": "bombear",
-        "texto": "Bombear el agua",
-        "costo": 55,
-        "aprobacion": 2,
+        "id": "perfilar",
+        "texto": "Pasar la máquina",
+        "costo": 30,
+        "aprobacion": 1,
         "meses": 0,
         "vuelveEn": 3
       },
       {
-        "id": "desagues",
-        "texto": "Limpiar los desagües",
-        "costo": 100,
-        "aprobacion": 4,
+        "id": "enripiar",
+        "texto": "Enripiar",
+        "costo": 90,
+        "aprobacion": 3,
         "meses": 1
       },
       {
-        "id": "obra",
-        "texto": "Obra de drenaje",
-        "costo": 280,
-        "aprobacion": 8,
+        "id": "asfaltar",
+        "texto": "Asfaltar la cuadra",
+        "costo": 240,
+        "aprobacion": 7,
         "meses": 3
       }
     ]
   },
   {
-    "id": "microbasural",
-    "icono": "🗑️",
-    "tipo": "basura",
-    "titulo": "Microbasural en un baldío",
-    "descripcion": "Se acumulan restos de poda y escombros.",
+    "id": "red-santillan",
+    "ref": 33,
+    "tipo": "cloacas",
+    "icono": "🚽",
+    "titulo": "La red cloacal pide renovación",
+    "descripcion": "En 2026 hubo que cambiar cañería cloacal del barrio.",
+    "lugares": [
+      "Villa Santillán"
+    ],
+    "responsable": "Municipio",
+    "base": "trabajo",
+    "anio": 2026,
     "opciones": [
       {
-        "id": "limpiar",
+        "id": "desobstruir",
+        "texto": "Desobstruir",
+        "costo": 50,
+        "aprobacion": 1,
+        "meses": 0,
+        "vuelveEn": 3
+      },
+      {
+        "id": "cambiar",
+        "texto": "Cambiar el tramo de red",
+        "costo": 200,
+        "aprobacion": 6,
+        "meses": 2
+      }
+    ]
+  },
+  {
+    "id": "red-lujan",
+    "ref": 34,
+    "tipo": "cloacas",
+    "icono": "🚽",
+    "titulo": "Cañería cloacal vieja",
+    "descripcion": "En 2026 se reemplazaron cañerías cloacales del barrio.",
+    "lugares": [
+      "Nuestra Señora de Luján"
+    ],
+    "responsable": "Municipio",
+    "base": "trabajo",
+    "anio": 2026,
+    "opciones": [
+      {
+        "id": "desobstruir",
+        "texto": "Desobstruir",
+        "costo": 50,
+        "aprobacion": 1,
+        "meses": 0,
+        "vuelveEn": 3
+      },
+      {
+        "id": "cambiar",
+        "texto": "Cambiar el tramo de red",
+        "costo": 200,
+        "aprobacion": 6,
+        "meses": 2
+      }
+    ]
+  },
+  {
+    "id": "cloacas-34",
+    "ref": 35,
+    "tipo": "cloacas",
+    "icono": "🚽",
+    "titulo": "Pérdida de líquidos cloacales",
+    "descripcion": "Vecinos denunciaron una pérdida y pidieron que se destapen las cloacas.",
+    "lugares": [
+      "Fonavi 34"
+    ],
+    "responsable": "Municipio",
+    "base": "reclamo",
+    "anio": 2025,
+    "opciones": [
+      {
+        "id": "desobstruir",
+        "texto": "Desobstruir",
+        "costo": 50,
+        "aprobacion": 1,
+        "meses": 0,
+        "vuelveEn": 3
+      },
+      {
+        "id": "cambiar",
+        "texto": "Cambiar el tramo de red",
+        "costo": 200,
+        "aprobacion": 6,
+        "meses": 2
+      }
+    ]
+  },
+  {
+    "id": "perdidas",
+    "ref": 36,
+    "tipo": "agua",
+    "icono": "🚰",
+    "titulo": "Pérdidas de agua sin reparar",
+    "descripcion": "Vecinos reclaman por pérdidas de agua en la calle.",
+    "lugares": [
+      "Colonia Escalante"
+    ],
+    "responsable": "Municipio",
+    "base": "reclamo",
+    "anio": 2026,
+    "opciones": [
+      {
+        "id": "reparar",
+        "texto": "Reparar la pérdida",
+        "costo": 50,
+        "aprobacion": 1,
+        "meses": 0,
+        "vuelveEn": 3
+      },
+      {
+        "id": "caneria",
+        "texto": "Cambiar la cañería",
+        "costo": 220,
+        "aprobacion": 6,
+        "meses": 2
+      }
+    ]
+  },
+  {
+    "id": "basural",
+    "ref": 37,
+    "tipo": "basura",
+    "icono": "🗑️",
+    "titulo": "Basural en el cruce del barrio",
+    "descripcion": "Vecinos denuncian basura, pozos y una laguna cuando llueve.",
+    "lugares": [
+      "Villa Amalia",
+      "Villa Martita"
+    ],
+    "responsable": "Municipio",
+    "base": "reclamo",
+    "anio": 2026,
+    "opciones": [
+      {
+        "id": "levantar",
         "texto": "Levantar la basura",
         "costo": 30,
         "aprobacion": 1,
         "meses": 0,
-        "vuelveEn": 2
+        "vuelveEn": 3
       },
       {
-        "id": "punto",
+        "id": "contenedores",
         "texto": "Limpiar y poner contenedores",
         "costo": 95,
         "aprobacion": 4,
@@ -182,83 +1093,308 @@
     ]
   },
   {
-    "id": "recoleccion",
-    "icono": "🚛",
-    "tipo": "basura",
-    "titulo": "La recolección no pasa",
-    "descripcion": "Las bolsas se juntan en las veredas.",
+    "id": "obra-clausurada",
+    "ref": 38,
+    "tipo": "urbanismo",
+    "icono": "🏗️",
+    "titulo": "Una obra que preocupa al barrio",
+    "descripcion": "Vecinos piden saber qué se construye en una obra que fue clausurada.",
+    "lugares": [
+      "Villa Martita"
+    ],
+    "responsable": "Municipio",
+    "base": "reclamo",
+    "anio": 2026,
     "opciones": [
       {
-        "id": "refuerzo",
-        "texto": "Mandar un camión de refuerzo",
-        "costo": 40,
-        "aprobacion": 2,
+        "id": "reunion",
+        "texto": "Recibir a los vecinos",
+        "costo": 0,
+        "aprobacion": 1,
         "meses": 0,
         "vuelveEn": 3
       },
       {
-        "id": "recorrido",
-        "texto": "Rediseñar los recorridos",
-        "costo": 110,
-        "aprobacion": 4,
+        "id": "codigo",
+        "texto": "Hacer cumplir el Código Urbano",
+        "costo": 30,
+        "aprobacion": 3,
         "meses": 1
       }
     ]
   },
   {
-    "id": "transporte",
-    "icono": "🚌",
-    "tipo": "transporte",
-    "titulo": "El colectivo pasa poco",
-    "descripcion": "Hay quienes esperan más de una hora.",
+    "id": "canal",
+    "ref": 39,
+    "tipo": "anegamientos",
+    "icono": "🌧️",
+    "titulo": "El Canal Pensamiento",
+    "descripcion": "El agua del sector sale por este canal. Si no se mantiene, las calles tardan en desagotar.",
+    "lugares": [
+      "Butaló",
+      "Villaparque",
+      "26 de Septiembre"
+    ],
+    "responsable": "Municipio",
+    "base": "trabajo",
+    "anio": 2026,
     "opciones": [
       {
-        "id": "frecuencia",
-        "texto": "Sumar un coche en hora pico",
-        "costo": 70,
-        "aprobacion": 3,
+        "id": "limpiar",
+        "texto": "Limpiar el canal",
+        "costo": 55,
+        "aprobacion": 1,
         "meses": 0,
-        "vuelveEn": 2
+        "vuelveEn": 3
       },
       {
-        "id": "paradas",
-        "texto": "Mejorar recorrido y paradas",
+        "id": "alcantarilla",
+        "texto": "Mejorar la alcantarilla",
         "costo": 150,
+        "aprobacion": 4,
+        "meses": 2
+      }
+    ]
+  },
+  {
+    "id": "agua-butalo",
+    "ref": 40,
+    "tipo": "agua",
+    "icono": "🚰",
+    "titulo": "El sistema de agua del barrio",
+    "descripcion": "En 2026 se estaba renovando el sistema de agua potable.",
+    "lugares": [
+      "Butaló"
+    ],
+    "responsable": "Municipio",
+    "base": "trabajo",
+    "anio": 2026,
+    "opciones": [
+      {
+        "id": "valvulas",
+        "texto": "Cambiar válvulas",
+        "costo": 45,
+        "aprobacion": 1,
+        "meses": 0,
+        "vuelveEn": 3
+      },
+      {
+        "id": "completar",
+        "texto": "Completar la renovación",
+        "costo": 220,
+        "aprobacion": 6,
+        "meses": 2
+      }
+    ]
+  },
+  {
+    "id": "servicios",
+    "ref": 41,
+    "tipo": "baches",
+    "icono": "🚧",
+    "titulo": "Calles y servicios del barrio",
+    "descripcion": "En 2026 hubo trabajos de calles y servicios en el barrio.",
+    "lugares": [
+      "CEC",
+      "Sur"
+    ],
+    "responsable": "Municipio",
+    "base": "trabajo",
+    "anio": 2026,
+    "opciones": [
+      {
+        "id": "parche",
+        "texto": "Bacheo rápido",
+        "costo": 40,
+        "aprobacion": 1,
+        "meses": 0,
+        "vuelveEn": 3
+      },
+      {
+        "id": "repavimentar",
+        "texto": "Repavimentar el tramo",
+        "costo": 160,
         "aprobacion": 5,
         "meses": 2
       }
     ]
   },
   {
-    "id": "arbolado",
-    "icono": "🌳",
-    "tipo": "arbolado",
-    "titulo": "Árboles con ramas peligrosas",
-    "descripcion": "Una rama cayó cerca de una escuela.",
+    "id": "cuencos",
+    "ref": 42,
+    "tipo": "anegamientos",
+    "icono": "🌧️",
+    "titulo": "Mantener el cuenco",
+    "descripcion": "El cuenco del barrio necesita retirar sedimentos y cortar el pasto.",
+    "lugares": [
+      "Escondido",
+      "Procrear"
+    ],
+    "responsable": "Municipio",
+    "base": "trabajo",
+    "anio": 2026,
     "opciones": [
       {
-        "id": "podar",
-        "texto": "Podar lo urgente",
-        "costo": 25,
+        "id": "limpiar",
+        "texto": "Limpiar el cuenco",
+        "costo": 45,
         "aprobacion": 1,
         "meses": 0,
         "vuelveEn": 3
       },
       {
         "id": "plan",
-        "texto": "Plan de poda y reposición",
-        "costo": 85,
+        "texto": "Plan de mantenimiento",
+        "costo": 120,
+        "aprobacion": 4,
+        "meses": 1
+      }
+    ]
+  },
+  {
+    "id": "inseguridad",
+    "ref": 43,
+    "tipo": "seguridad",
+    "icono": "🚨",
+    "titulo": "Inseguridad en el barrio",
+    "descripcion": "Vecinos pidieron a las autoridades provinciales que intervengan.",
+    "lugares": [
+      "Nelson Mandela"
+    ],
+    "responsable": "Provincia",
+    "base": "reclamo",
+    "anio": 2026,
+    "ajeno": true,
+    "opciones": [
+      {
+        "id": "luces",
+        "texto": "Mejorar la iluminación",
+        "costo": 40,
+        "aprobacion": 1,
+        "meses": 0,
+        "vuelveEn": 3
+      },
+      {
+        "id": "gestionar",
+        "texto": "Gestionar ante la Provincia",
+        "costo": 20,
+        "aprobacion": 5,
+        "meses": 8,
+        "gestion": true
+      }
+    ]
+  },
+  {
+    "id": "pastizales",
+    "ref": 44,
+    "tipo": "incendios",
+    "icono": "🔥",
+    "titulo": "Incendios de pastizales",
+    "descripcion": "Se prendieron fuego terrenos del barrio.",
+    "lugares": [
+      "Nelson Mandela"
+    ],
+    "responsable": "Municipio",
+    "base": "hecho",
+    "anio": 2026,
+    "opciones": [
+      {
+        "id": "limpiar",
+        "texto": "Limpiar el terreno quemado",
+        "costo": 30,
+        "aprobacion": 1,
+        "meses": 0,
+        "vuelveEn": 3
+      },
+      {
+        "id": "desmalezar",
+        "texto": "Plan de desmalezado",
+        "costo": 90,
         "aprobacion": 3,
         "meses": 1
       }
     ]
   },
   {
-    "id": "plaza",
-    "icono": "⛲",
+    "id": "estacionamiento",
+    "ref": 45,
+    "tipo": "tránsito",
+    "icono": "🚧",
+    "titulo": "El estacionamiento medido",
+    "descripcion": "Hay empleados de comercio que piden una excepción porque pagan todos los días.",
+    "lugares": [
+      "Centro"
+    ],
+    "responsable": "Municipio y Concejo",
+    "base": "reclamo",
+    "anio": 2026,
+    "opciones": [
+      {
+        "id": "mesa",
+        "texto": "Abrir una mesa con el sector",
+        "costo": 0,
+        "aprobacion": 0,
+        "meses": 0,
+        "vuelveEn": 3
+      },
+      {
+        "id": "excepcion",
+        "texto": "Crear una excepción",
+        "costo": 60,
+        "aprobacion": 4,
+        "meses": 1
+      }
+    ]
+  },
+  {
+    "id": "viviendas",
+    "ref": 46,
+    "tipo": "urbanismo",
+    "icono": "🏗️",
+    "titulo": "Obras de vivienda sin terminar",
+    "descripcion": "La Provincia terminó casas que Nación dejó paradas. En la zona quedan yuyos y obra sin terminar.",
+    "lugares": [
+      "280 Viviendas Casa Propia"
+    ],
+    "responsable": "Provincia",
+    "base": "hecho",
+    "anio": 2026,
+    "ajeno": true,
+    "opciones": [
+      {
+        "id": "desmalezar",
+        "texto": "Desmalezar la zona",
+        "costo": 35,
+        "aprobacion": 1,
+        "meses": 0,
+        "vuelveEn": 3
+      },
+      {
+        "id": "gestionar",
+        "texto": "Gestionar ante la Provincia",
+        "costo": 20,
+        "aprobacion": 5,
+        "meses": 8,
+        "gestion": true
+      }
+    ]
+  },
+  {
+    "id": "plazas",
+    "ref": 47,
     "tipo": "plazas",
-    "titulo": "La plaza está abandonada",
-    "descripcion": "Juegos rotos y pasto sin cortar.",
+    "icono": "⛲",
+    "titulo": "La plaza necesita mantenimiento",
+    "descripcion": "La plaza del barrio necesita limpieza, pintura y juegos en condiciones.",
+    "lugares": [
+      "Regazzoli",
+      "Kirchner",
+      "Congreso",
+      "Aeropuerto"
+    ],
+    "responsable": "Municipio",
+    "base": "trabajo",
+    "anio": 2026,
     "opciones": [
       {
         "id": "cortar",
@@ -266,7 +1402,7 @@
         "costo": 20,
         "aprobacion": 1,
         "meses": 0,
-        "vuelveEn": 2
+        "vuelveEn": 3
       },
       {
         "id": "juegos",
@@ -281,6 +1417,40 @@
         "costo": 210,
         "aprobacion": 7,
         "meses": 3
+      }
+    ]
+  },
+  {
+    "id": "cortes",
+    "ref": 48,
+    "tipo": "tránsito",
+    "icono": "🚧",
+    "titulo": "Calles cortadas por obras",
+    "descripcion": "Las obras sanitarias provinciales cortan calles del barrio.",
+    "lugares": [
+      "Parque Fitte",
+      "Villa Alonso"
+    ],
+    "responsable": "Provincia",
+    "base": "trabajo",
+    "anio": 2026,
+    "ajeno": true,
+    "opciones": [
+      {
+        "id": "desvios",
+        "texto": "Ordenar los desvíos",
+        "costo": 25,
+        "aprobacion": 1,
+        "meses": 0,
+        "vuelveEn": 3
+      },
+      {
+        "id": "gestionar",
+        "texto": "Acordar plazos con la Provincia",
+        "costo": 20,
+        "aprobacion": 4,
+        "meses": 8,
+        "gestion": true
       }
     ]
   }
