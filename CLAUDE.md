@@ -1,8 +1,8 @@
 # Simulador de intendencia de Santa Rosa (La Pampa)
 
 ## Qué es
-Juego web de gestión municipal. El jugador es intendente de Santa Rosa durante 12 meses
-(12 turnos) y tiene que terminar con las cuentas en orden y buena aprobación.
+Juego web de gestión municipal. El jugador es intendente de Santa Rosa durante un mandato de 4 años
+(48 turnos, uno por mes) y tiene que terminar con las cuentas en orden y buena aprobación.
 Es un proyecto propio: no copiar código, textos, diseño ni nombre de otros simuladores.
 Nombre provisorio: "Intendencia Santa Rosa".
 
@@ -32,11 +32,11 @@ Nombre provisorio: "Intendencia Santa Rosa".
 - DATOS.md     fuentes
 
 ## Reglas del juego (valores ficticios, todos en src/data/config.json)
-Estado: caja, aprobación (0-100), apoyo en el Concejo, mes (1-12).
+Estado: caja, aprobación (0-100), apoyo en el Concejo, mes (1-48).
 Cada mes:
 1. Entran coparticipación, tasas y transferencias.
 2. Salen sueldos, servicios básicos y cuotas de obras. Inflación mensual configurable.
-3. Aparecen 2 a 4 reclamos ubicados en el mapa, cada uno con 2 o 3 opciones
+3. Aparecen 1 a 3 reclamos ubicados en el mapa, cada uno con 2 o 3 opciones
    (costo, efecto en aprobación, plazo).
 4. Reclamo ignorado: empeora y puede terminar en protesta.
 5. El jugador puede iniciar obras o proponer ordenanzas.
@@ -47,7 +47,7 @@ Subir tasas, tomar préstamos y hacer obras grandes requiere mayoría.
 Se puede negociar (ceder una obra barrial a cambio del voto). Sin coimas como mecánica.
 
 Fin: se pierde si la caja queda negativa 2 meses seguidos o la aprobación baja de 20.
-Al mes 12 hay puntaje: aprobación, caja, obras terminadas y reclamos resueltos.
+Al mes 48 hay puntaje: aprobación, caja, obras terminadas y reclamos resueltos.
 
 Reclamos iniciales: baches, calles de tierra, luminarias, agua, cloacas,
 anegamientos tras lluvias, basura y microbasurales, transporte, arbolado, plazas.
