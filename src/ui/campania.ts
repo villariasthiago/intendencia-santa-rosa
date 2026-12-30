@@ -133,7 +133,7 @@ export function crearCampania(alAsumir: (g: Gobierno) => void, redibujar: () => 
       preside = undefined;
       redibujar();
       document.querySelector("#panel")?.scrollTo(0, 0);
-    }, "", "eleccion");
+    }, "principal", "eleccion");
     votar.disabled = !!motivo;
     seccion.append(votar);
     return seccion;
@@ -176,7 +176,7 @@ export function crearCampania(alAsumir: (g: Gobierno) => void, redibujar: () => 
         etiqueta,
         boton(`Asumir en enero de ${config.anioDeAsuncion}`, () =>
           alAsumir(asumir(armado, concejo, preside)),
-        ),
+        "principal", "asumir"),
       );
     } else {
       seccion.append(
@@ -189,23 +189,56 @@ export function crearCampania(alAsumir: (g: Gobierno) => void, redibujar: () => 
     return seccion;
   }
 
+  /** En qué paso se está: la alianza y la lista se arman juntas, antes de la elección. */
+  function pasos(actual: 1 | 3) {
+    const lista = crear("ol", "", "pasos");
+    ["Alianza", "Lista", "Elección"].forEach((nombre, i) => {
+      const paso = crear("li", `${i + 1}. ${nombre}`);
+      if (actual === 3 ? i === 2 : i < 2) paso.setAttribute("aria-current", "step");
+      lista.append(paso);
+    });
+    return lista;
+  }
+
+  /** La estimación en una línea, siempre a la vista mientras se arma la lista. */
+  function resumen() {
+    const candidaturas = estimar(armado);
+    const reparto = bancasDe(candidaturas);
+    const texto = candidaturas
+      .map((c, i) => `${nombreDe(c.id)} ${porciento(c.porcentaje)} (${bancas(reparto[i])})`)
+      .slice(0, 2)
+      .join(" · ");
+    const p = crear("p", `Estimación: ${texto}`, "estimacion-fija");
+    p.role = "status";
+    return p;
+  }
+
   return {
     reiniciar() {
       armado = armadoInicial();
       resultado = undefined;
     },
     pantalla() {
-      if (resultado) return pantallaDeResultado(resultado);
+      if (resultado) {
+        const seccion = pantallaDeResultado(resultado);
+        seccion.prepend(pasos(3));
+        return seccion;
+      }
       const seccion = crear("div", "", "campania");
+      const armar = crear("div", "", "armar");
+      armar.append(seccionDeAlianza(), seccionDeLista());
+      const columnas = crear("div", "", "columnas-de-campania");
+      columnas.append(armar, seccionDeEstimacion());
       seccion.append(
+        pasos(1),
         crear("p", "2027: sos candidato a intendente por LLA y enfrente está el PJ. Los votos son ficticios."),
         crear(
           "p",
           "Algunos nombres aluden a concejales actuales. Su conducta, sus intereses y sus lealtades son inventados.",
+          "suave",
         ),
-        seccionDeAlianza(),
-        seccionDeLista(),
-        seccionDeEstimacion(),
+        resumen(),
+        columnas,
       );
       return seccion;
     },

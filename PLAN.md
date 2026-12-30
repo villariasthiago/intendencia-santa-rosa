@@ -16,7 +16,7 @@ Al terminar, marcar la casilla.
 - [x] D1. Pantalla nueva: barras, menú, panel y mapa de fondo
 - [x] D2. Reclamos y Obras
 - [x] D3. Concejo y Presupuesto
-- [ ] D4. Campaña, diario, final y celular
+- [x] D4. Campaña, diario, final y celular
 - [ ] R4b2. Tasas libres y economía privada (después de D4)
 - [ ] R4c. Organigrama y planta
 - [ ] R4d. Reelección
@@ -381,3 +381,5 @@ Fuente: ORGANIGRAMA.md. No volver a buscar cargos ni montos.
   `obras.ts`: filas que se despliegan, en marcha primero; la barrial se confirma con el barrio tocado en el mapa.
 - **D3:** `concejo.ts`: ordenanzas a la izquierda; votos, artículo, 12 bancas pintadas por voto y bloques que se
   despliegan. `presupuesto.ts`: saldo siempre a la vista, barras de entrada y salida, y pestañas Áreas y Tasas.
+- **D4:** campaña en dos columnas con los pasos a la vista y el resumen de la estimación fijo; lo que se toca en el
+  mapa se avisa sobre el mapa; repaso de celular, mapa simple y lista de lo que había antes; borrar lo que sobra.

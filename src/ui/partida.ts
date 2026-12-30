@@ -245,7 +245,7 @@ export function iniciarPartida(mapa: Mapa, lugar: HTMLElement) {
         redibujar: dibujar,
       });
     }
-    const caja = crear("section", "", cual);
+    const caja = crear("section", "", `seccion-${cual}`);
     if (cual === "municipio") {
       caja.append(crear("h2", "Municipio"), crear("p", "Llega con el organigrama: secretarías, cargos y planta."));
     } else if (cual === "diario") {

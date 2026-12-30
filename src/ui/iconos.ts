@@ -64,5 +64,3 @@ export function icono(nombre: string, tamano = 24): SVGSVGElement {
   svg.append(trazo);
   return svg;
 }
-
-export const hayDibujo = (nombre: string) => nombre in DIBUJOS;

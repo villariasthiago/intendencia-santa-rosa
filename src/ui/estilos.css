@@ -220,6 +220,8 @@ main {
 #mapa {
   position: absolute;
   inset: 0;
+  /* Leaflet usa capas altas: que no pasen por encima del menú ni del panel. */
+  isolation: isolate;
   background: #dfd6b4;
 }
 
@@ -447,9 +449,7 @@ label {
   font-weight: 600;
 }
 
-.obra,
-.concejal,
-.resumen {
+.obra {
   padding: 0.75rem;
   border-radius: 10px;
   background: var(--tarjeta);
@@ -850,14 +850,99 @@ label {
   display: none;
 }
 
+/* Campaña */
+.campania {
+  container-type: inline-size;
+}
+.pasos {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pasos li {
+  flex: 1;
+  padding: 4px 6px;
+  border-bottom: 4px solid #d3dfde;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--suave);
+}
+.pasos li[aria-current] {
+  border-color: var(--oro);
+  color: var(--texto);
+}
+.estimacion-fija {
+  position: sticky;
+  top: -18px;
+  z-index: 1;
+  padding: 8px 0;
+  border-bottom: 2px solid var(--barra);
+  background: #fff;
+  font-weight: 700;
+}
+.columnas-de-campania {
+  display: grid;
+  gap: 16px;
+}
+.armar,
 .campania section,
 .resultado {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
+@container (min-width: 620px) {
+  .columnas-de-campania {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 24px;
+  }
+  .columnas-de-campania > .estimacion {
+    position: sticky;
+    top: 30px;
+  }
+}
 .resultado label {
   display: block;
+}
+#panel table {
+  width: 100%;
+  border-collapse: collapse;
+}
+#panel td {
+  padding: 4px 0;
+  border-bottom: 1px solid #d3dfde;
+}
+#panel td + td {
+  text-align: right;
+}
+
+.tocado {
+  position: absolute;
+  right: 10px;
+  bottom: calc(var(--tapa-abajo, 0px) + 26px);
+  z-index: 3;
+  max-width: min(22rem, 90%);
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgb(18 56 63 / 35%);
+  pointer-events: none;
+}
+.tocado:empty {
+  display: none;
+}
+
+/* Lo que heredás, dentro de la ventana */
+.ventana section > * + * {
+  margin-top: 0.6rem;
+}
+.ventana h3 {
+  margin-top: 0.75rem;
 }
 
 /* Ventanas: lo que heredás, diario y final */
@@ -874,6 +959,14 @@ label {
 }
 .ventana > * + * {
   margin-top: 0.75rem;
+}
+.ventana > button {
+  position: sticky;
+  bottom: -1rem;
+  outline: 0.5rem solid #fff;
+}
+.ventana > button:focus-visible {
+  outline: 3px solid var(--oro);
 }
 .ventana > .pie {
   font-size: 14px;
@@ -1169,7 +1262,8 @@ label {
   #panel {
     padding-top: 0 !important;
   }
-  .saldo {
+  .saldo,
+  .estimacion-fija {
     top: 44px;
   }
   /* Barra fija arriba de la hoja, para bajarla sin tapar nada. */

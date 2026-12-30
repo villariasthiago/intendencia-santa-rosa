@@ -15,7 +15,7 @@ lugar.innerHTML = `
   <select id="barrio" data-foco="barrio" disabled>
     <option value="">Elegí un barrio o una zona</option>
   </select>
-  <p id="eleccion" aria-live="polite">Tocá un barrio, la laguna o el Parque Lineal en el mapa.</p>
+  <p id="eleccion">Tocá un barrio, la laguna o el Parque Lineal en el mapa.</p>
 `;
 
 const selector = lugar.querySelector<HTMLSelectElement>("#barrio")!;
@@ -32,6 +32,12 @@ function grupo(titulo: string, opciones: HTMLOptionElement[]) {
   return g;
 }
 
+// Lo que se toca se avisa también sobre el mapa, unos segundos.
+const aviso = document.createElement("p");
+aviso.className = "tocado";
+aviso.setAttribute("aria-live", "polite");
+let apagar: ReturnType<typeof setTimeout>;
+
 let partida: ReturnType<typeof iniciarPartida> | undefined;
 
 function mostrar({ barrio, plaza, zona }: Eleccion) {
@@ -42,6 +48,9 @@ function mostrar({ barrio, plaza, zona }: Eleccion) {
   if (lineas.length === 0) lineas.push("Sin barrio en ese punto.");
   if (plaza) lineas.unshift(plaza);
   texto.textContent = lineas.join(" · ");
+  aviso.textContent = texto.textContent;
+  clearTimeout(apagar);
+  apagar = setTimeout(() => (aviso.textContent = ""), 6000);
   partida?.elegirBarrio(barrio);
 }
 
@@ -57,6 +66,7 @@ try {
     if (valor.startsWith(DE_ZONA)) mapa.elegirZona(valor.slice(DE_ZONA.length));
     else mapa.elegirBarrio(valor);
   });
+  contenedor.append(aviso);
   partida = iniciarPartida(mapa, lugar);
 } catch (error) {
   console.error(error);
