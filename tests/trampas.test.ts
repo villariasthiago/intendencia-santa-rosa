@@ -2,17 +2,20 @@ import { describe, expect, it } from "vitest";
 import { config } from "../src/core/config";
 import { cerrarMes, negociar } from "../src/core/juego";
 import { puntaje } from "../src/core/puntaje";
-import { concejales, type Estado } from "../src/core/tipos";
+import type { Estado } from "../src/core/tipos";
 import { estadoDe, partida } from "./ayudas";
 
 const tranquila = (): Estado => ({ ...partida(), reclamos: [], aprobacion: 60 });
-const prometer = (e: Estado) => estadoDe(negociar(e, "c6", "garita", { tipo: "prestamo" }));
+const deLa = (e: Estado, partido: string) => e.concejo.filter((c) => c.partido === partido);
+const prometer = (e: Estado) =>
+  estadoDe(negociar(e, deLa(e, "ucr")[0].id, ["garita"], { tipo: "prestamo" }));
 
-/** c6 es de la UCR, junto con c7 y c8. */
 function esperarCastigo(antes: Estado, despues: Estado) {
-  expect(despues.lealtades.c6).toBe(antes.lealtades.c6 - 25);
-  expect(despues.lealtades.c7).toBe(antes.lealtades.c7 - 10);
-  expect(despues.lealtades.c1).toBe(antes.lealtades.c1);
+  const [quien, companiero] = deLa(antes, "ucr").map((c) => c.id);
+  const ajeno = deLa(antes, "lla")[0].id;
+  expect(despues.lealtades[quien]).toBe(antes.lealtades[quien] - 25);
+  expect(despues.lealtades[companiero]).toBe(antes.lealtades[companiero] - 10);
+  expect(despues.lealtades[ajeno]).toBe(antes.lealtades[ajeno]);
   expect(despues.aprobacion).toBe(antes.aprobacion - config.desgasteMensual - 4);
 }
 
@@ -21,7 +24,6 @@ describe("romper una promesa", () => {
     const antes = { ...prometer(tranquila()), mes: 3, reclamos: [] };
     antes.compromisos = antes.compromisos.map((c) => ({ ...c, venceMes: 3 }));
     esperarCastigo(antes, estadoDe(cerrarMes(antes)));
-    expect(concejales.find((c) => c.id === "c7")!.partido).toBe("ucr");
   });
 
   it("también se cobra si el mandato termina antes del plazo", () => {

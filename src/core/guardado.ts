@@ -1,6 +1,7 @@
-import { concejales, obras, partidos, plantillas, type Estado } from "./tipos";
+import { config } from "./config";
+import { obras, partidos, plantillas, type Estado } from "./tipos";
 
-const VERSION = 6;
+const VERSION = 7;
 
 export function serializar(estado: Estado): string {
   return JSON.stringify({ version: VERSION, estado });
@@ -28,7 +29,14 @@ export function deserializar(texto: string): Estado | undefined {
     const listas = ["barrios", "reclamos", "pendientes", "obras", "compromisos", "votadasEsteMes", "novedades"];
     if (!listas.every((n) => Array.isArray(estado[n])) || estado.barrios.length === 0) return;
     if (typeof estado.prorrogado !== "boolean") return;
-    if (!partidos.some((p) => p.id === estado.partido)) return;
+    const concejalValido = (c: any) =>
+      typeof c.id === "string" &&
+      typeof c.nombre === "string" &&
+      typeof c.interes === "string" &&
+      partidos.some((p) => p.id === c.partido);
+    if (!Array.isArray(estado.concejo) || estado.concejo.length !== config.bancas) return;
+    if (!estado.concejo.every(concejalValido)) return;
+    if (!estado.concejo.some((c: any) => c.id === estado.preside)) return;
     const conocidos = [...estado.reclamos, ...estado.pendientes];
     if (!conocidos.every((r: any) => plantillas.some((p) => p.id === r.plantillaId))) return;
     const obraValida = (o: any) => {
@@ -36,7 +44,7 @@ export function deserializar(texto: string): Estado | undefined {
       return !!obra && (obra.grande || estado.barrios.includes(o.barrio));
     };
     if (!estado.obras.every(obraValida)) return;
-    if (!concejales.every((c) => Number.isFinite(estado.lealtades[c.id]))) return;
+    if (!estado.concejo.every((c: any) => Number.isFinite(estado.lealtades[c.id]))) return;
     return estado as Estado;
   } catch {
     return;

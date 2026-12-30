@@ -403,9 +403,16 @@ footer {
   outline: 3px solid #ffd54a;
 }
 
-/* Elección de partido al empezar. */
-.inicio {
+/* Campaña, antes de gobernar. */
+.campania section,
+.resultado {
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+.campania label,
+.resultado label {
+  display: block;
+  font-weight: 600;
 }

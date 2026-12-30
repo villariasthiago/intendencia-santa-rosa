@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { concejales, partidos, obras, plantillas } from "../src/core/tipos";
+import { partidos, obras, plantillas } from "../src/core/tipos";
+import candidatos from "../src/data/candidatos.json";
 
 const unicos = (ids: string[]) => new Set(ids).size === ids.length;
 
 describe("datos del juego", () => {
   it("tienen ids únicos", () => {
-    for (const lista of [plantillas, obras, concejales, partidos]) {
+    for (const lista of [plantillas, obras, partidos]) {
       expect(unicos(lista.map((x) => x.id))).toBe(true);
     }
   });
@@ -32,10 +33,12 @@ describe("datos del juego", () => {
     expect(new Set(plantillas.map((p) => p.tipo)).size).toBe(10);
   });
 
-  it("los cinco partidos, y cada concejal pertenece a uno", () => {
-    expect(partidos.map((p) => p.nombre)).toEqual(["PJ", "UCR", "PRO", "LLA", "Comunidad Organizada"]);
-    const ids = partidos.map((p) => p.id);
-    for (const c of concejales) expect(ids).toContain(c.partido);
-    for (const p of partidos) for (const otro of p.cercanos) expect(ids).toContain(otro);
+  it("cada partido tiene 6 candidatas y 6 candidatos, sin nombres repetidos", () => {
+    expect(Object.keys(candidatos).sort()).toEqual(partidos.map((p) => p.id).sort());
+    const listas = Object.values(candidatos);
+    for (const { mujeres, varones } of listas) {
+      expect([mujeres.length, varones.length]).toEqual([6, 6]);
+    }
+    expect(unicos(listas.flatMap((l) => [...l.mujeres, ...l.varones]).map((p) => p.nombre))).toBe(true);
   });
 });

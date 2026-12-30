@@ -1,10 +1,17 @@
 /** Pestaña del Concejo: ordenanzas, intención de voto y negociación. */
-import { claveDe, reglaDe, votar, votosNecesarios, type Regla } from "../core/concejo";
+import {
+  claveDe,
+  obrasPorVoto,
+  reglaDe,
+  votar,
+  votosNecesarios,
+  type Regla,
+} from "../core/concejo";
 import { prestamoDe } from "../core/caja";
 import { config } from "../core/config";
 import { impedimentoDeOrdenanza, negociar, nombreDeOrdenanza } from "../core/juego";
 import { buscarObra, cuotaDe } from "../core/obras";
-import { concejales, obras, partidos, preside, type Estado, type Ordenanza, type Resultado } from "../core/tipos";
+import { obras, partidos, type Estado, type Ordenanza, type Resultado } from "../core/tipos";
 import { bancas, boton, crear, plata } from "./dom";
 
 export const ORDENANZAS: Ordenanza[] = [
@@ -82,14 +89,14 @@ export function seccionDeConcejo(estado: Estado, elegida: string, acciones: Acci
     const cuenta = faltan
       ? `${faltan === 1 ? "Falta" : "Faltan"} ${faltan} para aprobarla.`
       : "Alcanza para aprobarla.";
-    seccion.append(crear("p", `A favor: ${aFavor} de ${concejales.length}. ${cuenta}`, "estado"));
+    seccion.append(crear("p", `A favor: ${aFavor} de ${estado.concejo.length}. ${cuenta}`, "estado"));
     seccion.append(boton("Llevar a votación", () => acciones.votar(ordenanza), "", "votar"));
   }
 
   if (estado.compromisos.length > 0) {
     const promesas = crear("ul");
     for (const c of estado.compromisos) {
-      const quien = concejales.find((x) => x.id === c.concejalId)!.nombre;
+      const quien = estado.concejo.find((x) => x.id === c.concejalId)!.nombre;
       const plazo = c.cumplido
         ? "cumplida, falta votar"
         : `empezala antes de cerrar el mes ${Math.min(c.venceMes, config.mesesDeMandato)}`;
@@ -106,8 +113,9 @@ export function seccionDeConcejo(estado: Estado, elegida: string, acciones: Acci
   );
 
   for (const partido of partidos) {
-    const bloque = concejales.filter((x) => x.partido === partido.id);
-    const tuyo = partido.id === estado.partido ? " (tu bloque)" : "";
+    const bloque = estado.concejo.filter((x) => x.partido === partido.id);
+    if (bloque.length === 0) continue;
+    const tuyo = partido.id === "lla" ? " (tu bloque)" : "";
     seccion.append(crear("h3", `${partido.nombre} · ${bancas(bloque.length)}${tuyo}`));
     for (const c of bloque) {
       const aFavorDe = votos.find((v) => v.concejalId === c.id)!.aFavor;
@@ -115,24 +123,36 @@ export function seccionDeConcejo(estado: Estado, elegida: string, acciones: Acci
       fila.dataset.concejal = c.id;
       const voto = impedimento ? "" : aFavorDe ? "✔ A favor" : "✘ En contra";
       fila.append(
-        crear("strong", c.id === preside ? `${c.nombre} (preside)` : c.nombre),
+        crear(
+          "strong",
+          c.id === estado.preside ? `${c.nombre} (preside)` : c.nombre,
+        ),
         crear("p", `Le importa: ${c.interes}. Lealtad: ${estado.lealtades[c.id]}.`),
         crear("p", voto, aFavorDe ? "a-favor" : "en-contra"),
       );
+      const pide = obrasPorVoto(c);
       const puede =
         !impedimento &&
         !aFavorDe &&
-        disponibles.length > 0 &&
+        disponibles.length >= pide &&
         !estado.compromisos.some((x) => x.concejalId === c.id);
       if (puede) {
-        const selector = crear("select");
-        selector.setAttribute("aria-label", `Obra para prometerle a ${c.nombre}`);
-        selector.append(...disponibles.map((o) => new Option(o.nombre, o.id)));
+        if (pide > 1) fila.append(crear("p", `Para darte el voto pide ${pide} obras.`));
+        const selectores = Array.from({ length: pide }, (_, i) => {
+          const selector = crear("select");
+          selector.setAttribute("aria-label", `Obra ${i + 1} para prometerle a ${c.nombre}`);
+          selector.append(...disponibles.map((o) => new Option(o.nombre, o.id)));
+          selector.selectedIndex = i;
+          return selector;
+        });
         fila.append(
-          selector,
+          ...selectores,
           boton(
             "Prometer a cambio del voto",
-            () => acciones.aplicar(negociar(estado, c.id, selector.value, ordenanza)),
+            () => {
+              const elegidas = selectores.map((s) => s.value);
+              acciones.aplicar(negociar(estado, c.id, elegidas, ordenanza));
+            },
             "",
             `prometer:${c.id}`,
           ),

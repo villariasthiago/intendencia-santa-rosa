@@ -1,6 +1,8 @@
 {
   "ficticio": true,
   "mesesDeMandato": 48,
+  "anioDeAsuncion": 2028,
+  "bancas": 12,
   "aprobacionMinima": 20,
   "mesesConCajaNegativaParaPerder": 2,
   "cajaInicial": 1500,
@@ -33,18 +35,15 @@
     }
   },
   "concejo": {
-    "lealtadInicial": {
-      "propio": 70,
-      "cercano": 52,
-      "otro": 32
-    },
     "puntosParaVotarAFavor": 50,
     "pesoAprobacion": 0.5,
     "pesoInteres": 15,
     "plazoDeCompromiso": 2,
     "castigoPorIncumplir": 25,
     "castigoAlBloque": 10,
-    "castigoEnAprobacion": 4
+    "castigoEnAprobacion": 4,
+    "pesoAprobacionDelPro": 1,
+    "obrasPorVotoDelPj": 2
   },
   "presupuesto": {
     "mesDePresentacion": 10

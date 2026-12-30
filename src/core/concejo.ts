@@ -1,9 +1,6 @@
 import { config } from "./config";
 import { buscarObra } from "./obras";
 import {
-  concejales,
-  partidos,
-  preside,
   type Compromiso,
   type Concejal,
   type Estado,
@@ -13,8 +10,8 @@ import {
 } from "./tipos";
 
 /** Con 12 bancas: 7 y 8 votos (Ley 1597, art. 163). */
-export const MAYORIA = Math.floor(concejales.length / 2) + 1;
-export const DOS_TERCIOS = Math.ceil((concejales.length * 2) / 3);
+export const MAYORIA = Math.floor(config.bancas / 2) + 1;
+export const DOS_TERCIOS = Math.ceil((config.bancas * 2) / 3);
 
 export type Regla = "simple" | "absoluta" | "dosTercios";
 
@@ -28,7 +25,7 @@ export function reglaDe(ordenanza: Ordenanza): Regla {
 export const votosNecesarios = (regla: Regla) => (regla === "dosTercios" ? DOS_TERCIOS : MAYORIA);
 
 /** En mayoría simple, el empate lo resuelve quien preside (art. 58 inc. 3). */
-export function seAprueba(regla: Regla, votos: Voto[]): boolean {
+export function seAprueba(regla: Regla, votos: Voto[], preside: string): boolean {
   const aFavor = votos.filter((v) => v.aFavor).length;
   if (regla === "simple" && aFavor * 2 === votos.length) {
     return votos.some((v) => v.concejalId === preside && v.aFavor);
@@ -36,24 +33,14 @@ export function seAprueba(regla: Regla, votos: Voto[]): boolean {
   return aFavor >= votosNecesarios(regla);
 }
 
+/** El PJ es oposición: su voto sale más caro. */
+export const obrasPorVoto = ({ partido }: Concejal) =>
+  partido === "pj" ? config.concejo.obrasPorVotoDelPj : 1;
+
 export function claveDe(ordenanza: Ordenanza): string {
   if (ordenanza.tipo === "obra") return `obra:${ordenanza.obraId}`;
   if (ordenanza.tipo === "presupuesto" && ordenanza.suba) return "presupuesto:suba";
   return ordenanza.tipo;
-}
-
-/** La lealtad de arranque depende de la cercanía con el partido del intendente. */
-export function lealtadesIniciales(partidoId: string): Record<string, number> {
-  const partido = partidos.find((p) => p.id === partidoId);
-  if (!partido) throw new Error(`Partido desconocido: ${partidoId}`);
-  const { propio, cercano, otro } = config.concejo.lealtadInicial;
-  return Object.fromEntries(
-    concejales.map((c) => {
-      const base =
-        c.partido === partidoId ? propio : partido.cercanos.includes(c.partido) ? cercano : otro;
-      return [c.id, base + c.ajuste];
-    }),
-  );
 }
 
 /** A qué intereses favorece y a cuáles perjudica cada ordenanza. */
@@ -78,19 +65,21 @@ export function votoDe(concejal: Concejal, estado: Estado, ordenanza: Ordenanza)
   if (comprometido) return true;
   const { pesoAprobacion, pesoInteres, puntosParaVotarAFavor } = config.concejo;
   const { favorece, perjudica } = interesesDe(ordenanza);
+  // El PRO sigue a la aprobación más que el resto.
+  const peso = concejal.partido === "pro" ? config.concejo.pesoAprobacionDelPro : pesoAprobacion;
   let puntos = estado.lealtades[concejal.id];
-  puntos += (estado.aprobacion - 50) * pesoAprobacion;
+  puntos += (estado.aprobacion - 50) * peso;
   if (favorece.includes(concejal.interes)) puntos += pesoInteres;
   if (perjudica.includes(concejal.interes)) puntos -= pesoInteres;
   return puntos >= puntosParaVotarAFavor;
 }
 
 export function votar(estado: Estado, ordenanza: Ordenanza): { aprobada: boolean; votos: Voto[] } {
-  const votos = concejales.map((c) => ({
+  const votos = estado.concejo.map((c) => ({
     concejalId: c.id,
     aFavor: votoDe(c, estado, ordenanza),
   }));
-  return { aprobada: seAprueba(reglaDe(ordenanza), votos), votos };
+  return { aprobada: seAprueba(reglaDe(ordenanza), votos, estado.preside), votos };
 }
 
 /**
@@ -106,9 +95,9 @@ export function revisarCompromisos(estado: Estado, todas = false) {
     lealtades[id] = Math.max(0, lealtades[id] - cuanto);
   };
   const sucesos: Suceso[] = vencidos.map((c) => {
-    const quien = concejales.find((x) => x.id === c.concejalId)!;
+    const quien = estado.concejo.find((x) => x.id === c.concejalId)!;
     bajar(quien.id, castigoPorIncumplir);
-    for (const otro of concejales) {
+    for (const otro of estado.concejo) {
       if (otro.partido === quien.partido && otro.id !== quien.id) bajar(otro.id, castigoAlBloque);
     }
     const texto = `No cumpliste con ${quien.nombre}: ${buscarObra(c.obraId)!.nombre}.`;

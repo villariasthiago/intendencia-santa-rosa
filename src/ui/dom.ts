@@ -1,6 +1,9 @@
 /** Ayudas mínimas para armar la pantalla. El texto siempre va con textContent. */
 export const plata = (n: number) => `$${n.toLocaleString("es-AR")} M`;
 export const bancas = (n: number) => (n === 1 ? "1 banca" : `${n} bancas`);
+const MESES = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
+export const fecha = (mes: number, anio: number) =>
+  `${MESES[(mes - 1) % 12]} ${anio + Math.floor((mes - 1) / 12)}`;
 export const meses = (n: number) => (n === 1 ? "1 mes" : `${n} meses`);
 
 export function crear<K extends keyof HTMLElementTagNameMap>(

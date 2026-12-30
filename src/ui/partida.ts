@@ -14,10 +14,18 @@ import {
 import { cuotaDe } from "../core/obras";
 import { tocaPresupuesto } from "../core/presupuesto";
 import { costoDe, plantillaDe } from "../core/reclamos";
-import { concejales, obras, partidos, type Estado, type Obra, type Reclamo, type Resultado } from "../core/tipos";
+import {
+  obras,
+  type Estado,
+  type Gobierno,
+  type Obra,
+  type Reclamo,
+  type Resultado,
+} from "../core/tipos";
+import { crearCampania } from "./campania";
 import { ORDENANZAS, seccionDeConcejo } from "./concejo";
 import { tapa } from "./diario";
-import { bancas, boton, crear, meses, plata } from "./dom";
+import { boton, crear, fecha, meses, plata } from "./dom";
 import { resultado } from "./final";
 import type { Mapa } from "./mapa";
 import { claveDeReclamo, marcadoresDe, type Marcador } from "./marcadores";
@@ -118,28 +126,18 @@ export function iniciarPartida(contenedor: HTMLElement, mapa: Mapa) {
     }
   }
 
-  const empezar = (partido: string) => {
+  const asumirGobierno = (gobierno: Gobierno) => {
     mesEncuadrado = undefined;
     pestana = "reclamos";
-    cambiar(nuevaPartida(mapa.barrios, Math.floor(Math.random() * 2 ** 32), partido));
+    cambiar(nuevaPartida(mapa.barrios, Math.floor(Math.random() * 2 ** 32), gobierno));
+    contenedor.scrollIntoView();
   };
+  const campania = crearCampania(asumirGobierno, () => dibujar());
 
-  const volverAElegir = () => cambiar(undefined);
-
-  function pantallaDeInicio() {
-    const inicio = crear("section", "", "inicio");
-    inicio.append(
-      crear("p", `Vas a gobernar la ciudad durante ${config.mesesDeMandato} meses.`),
-      crear("h2", "¿Por qué partido?"),
-      ...partidos.map((p) => {
-        const propias = concejales.filter((c) => c.partido === p.id).length;
-        const texto = `${p.nombre} · ${bancas(propias)} propia${propias === 1 ? "" : "s"}`;
-        return boton(texto, () => empezar(p.id), "opcion", `partido:${p.id}`);
-      }),
-      crear("p", "La banca de LLA es un escenario hipotético: no compitió por el Concejo en 2023."),
-    );
-    return inicio;
-  }
+  const volverAElegir = () => {
+    campania.reiniciar();
+    cambiar(undefined);
+  };
 
   function tarjeta(e: Estado, r: Reclamo) {
     const p = plantillaDe(r);
@@ -299,13 +297,13 @@ export function iniciarPartida(contenedor: HTMLElement, mapa: Mapa) {
     }
     const e = estado;
     if (!e) {
-      contenedor.append(pantallaDeInicio());
+      contenedor.append(campania.pantalla());
       return;
     }
 
     const marcador = crear("p", "", "marcador");
     marcador.append(
-      crear("span", `Año ${Math.ceil(e.mes / 12)} · Mes ${e.mes}/${config.mesesDeMandato}`),
+      crear("span", `${fecha(e.mes, config.anioDeAsuncion)} · Mes ${e.mes}/${config.mesesDeMandato}`),
       crear("span", `Caja ${plata(e.caja)}`, e.caja < 0 ? "rojo" : ""),
       crear("span", `Aprobación ${e.aprobacion}%`),
     );
@@ -315,9 +313,7 @@ export function iniciarPartida(contenedor: HTMLElement, mapa: Mapa) {
       return;
     }
 
-    const propio = partidos.find((p) => p.id === e.partido)!.nombre;
     contenedor.append(
-      crear("p", `Gobernás por ${propio}.`),
       crear(
         "p",
         `Este mes entran ${plata(ingresos(e))} y salen ${plata(gastosFijos(e) + cuotas(e))}.`,
@@ -353,7 +349,7 @@ export function iniciarPartida(contenedor: HTMLElement, mapa: Mapa) {
       boton(
         "Abandonar partida",
         () => {
-          if (window.confirm("¿Borrar esta partida?")) cambiar(undefined);
+          if (window.confirm("¿Borrar esta partida?")) volverAElegir();
         },
         "enlace",
       ),

@@ -54,7 +54,8 @@ Cada mes:
 6. Cierre: resumen en un diario ficticio.
 
 Concejo: 12 concejales ficticios de PJ, UCR, PRO, LLA y Comunidad Organizada, cada uno con intereses
-y lealtad. El partido del intendente se elige al empezar.
+y lealtad. El jugador es siempre de LLA: antes de gobernar arma
+alianza y lista, y compite en 2027 contra el PJ. El Concejo sale de esa elección (R2b en PLAN.md).
 Subir tasas, tomar préstamos y hacer obras grandes requiere mayoría.
 Se puede negociar (ceder una obra barrial a cambio del voto). Sin coimas como mecánica.
 

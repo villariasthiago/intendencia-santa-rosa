@@ -1,18 +1,31 @@
-import concejo from "../data/concejales.json";
 import obrasJson from "../data/obras.json";
+import partidosJson from "../data/partidos.json";
 import reclamosJson from "../data/reclamos.json";
 
 export type PlantillaReclamo = (typeof reclamosJson)[number];
 export type Opcion = PlantillaReclamo["opciones"][number];
 export type Obra = (typeof obrasJson)[number];
-export type Concejal = (typeof concejo.concejales)[number];
+export type PartidoId = "lla" | "ucr" | "pro" | "co" | "pj";
+
+export interface Concejal {
+  id: string;
+  nombre: string;
+  partido: PartidoId;
+  interes: string;
+  /** Matiz personal sobre la lealtad de su partido. */
+  ajuste: number;
+}
+
+/** Lo que deja la elección: el Concejo, quién lo preside y las lealtades de arranque. */
+export interface Gobierno {
+  concejo: Concejal[];
+  preside: string;
+  lealtades: Record<string, number>;
+}
 
 export const plantillas: PlantillaReclamo[] = reclamosJson;
 export const obras: Obra[] = obrasJson;
-export const concejales: Concejal[] = concejo.concejales;
-export const partidos = concejo.partidos;
-/** Id de quien preside el Concejo: desempata con doble voto. */
-export const preside: string = concejo.preside;
+export const partidos = partidosJson as { id: PartidoId; nombre: string }[];
 
 export const GRAVEDADES = ["nuevo", "grave", "protesta"] as const;
 export type Gravedad = (typeof GRAVEDADES)[number];
@@ -102,8 +115,9 @@ export type Fin =
 
 export interface Estado {
   azar: number;
-  /** Id del partido del intendente. */
-  partido: string;
+  concejo: Concejal[];
+  /** Id de quien preside el Concejo: desempata con doble voto. */
+  preside: string;
   barrios: string[];
   mes: number;
   caja: number;

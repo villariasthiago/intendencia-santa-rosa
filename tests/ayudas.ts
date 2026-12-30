@@ -1,4 +1,5 @@
 import { alcanza } from "../src/core/caja";
+import { armadoInicial, asumir, concejoDe } from "../src/core/campania";
 import { config } from "../src/core/config";
 import {
   cerrarMes,
@@ -8,10 +9,20 @@ import {
   resolverReclamo,
 } from "../src/core/juego";
 import { costoDe, plantillaDe } from "../src/core/reclamos";
-import { obras, type Estado, type Resultado } from "../src/core/tipos";
+import { obras, type Estado, type Gobierno, type Resultado } from "../src/core/tipos";
 
 export const BARRIOS = ["Centro", "Norte", "Sur", "Este", "Oeste"];
-export const partida = (semilla = 1, partido = "pj") => nuevaPartida(BARRIOS, semilla, partido);
+/** Gobierno que sale de ganar con la lista inicial y `n` bancas; el resto son del PJ. */
+export function gobiernoCon(n: number, armado = armadoInicial()): Gobierno {
+  const concejo = concejoDe(armado, [
+    { id: "alianza", bancas: n },
+    { id: "pj", bancas: 12 - n },
+  ]);
+  return asumir(armado, concejo);
+}
+
+export const partida = (semilla = 1, gobierno = gobiernoCon(7)) =>
+  nuevaPartida(BARRIOS, semilla, gobierno);
 
 export function estadoDe(resultado: Resultado | { ok: false; motivo: string }): Estado {
   if (!resultado.ok) throw new Error(resultado.motivo);
@@ -110,8 +121,8 @@ export const mixtaConObras: Estrategia = (estado) => {
   return e;
 };
 
-export function jugar(estrategia: Estrategia, semilla: number, partido = "pj"): Estado {
-  let e = partida(semilla, partido);
+export function jugar(estrategia: Estrategia, semilla: number, gobierno?: Gobierno): Estado {
+  let e = partida(semilla, gobierno);
   while (!e.fin) e = estadoDe(cerrarMes(estrategia(e)));
   return e;
 }

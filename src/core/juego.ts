@@ -1,6 +1,6 @@
 /** Punto de entrada del motor. Ninguna función modifica el estado que recibe. */
 import { alcanza, cuotas, dentroDelTopeDeDeuda, gastosFijos, ingresos, prestamoDe } from "./caja";
-import { claveDe, lealtadesIniciales, revisarCompromisos, votar } from "./concejo";
+import { claveDe, obrasPorVoto, revisarCompromisos, votar } from "./concejo";
 import { config } from "./config";
 import { avanzarObras, buscarObra, cuotaDe, ponerEnMarcha } from "./obras";
 import { cambiarDeAnio, tocaPresupuesto } from "./presupuesto";
@@ -17,6 +17,7 @@ import {
   plantillas,
   type Estado,
   type Fin,
+  type Gobierno,
   type Ordenanza,
   type Resultado,
   type Suceso,
@@ -28,11 +29,12 @@ const no = (motivo: string) => ({ ok: false, motivo }) as const;
 const si = (estado: Estado) => ({ ok: true, estado }) as const;
 const TERMINADA = "La partida ya terminó.";
 
-export function nuevaPartida(barrios: string[], semilla: number, partido: string): Estado {
+export function nuevaPartida(barrios: string[], semilla: number, gobierno: Gobierno): Estado {
   if (barrios.length === 0) throw new Error("Hacen falta barrios para jugar");
   return generarReclamos({
     azar: semilla >>> 0,
-    partido,
+    concejo: gobierno.concejo,
+    preside: gobierno.preside,
     barrios,
     mes: 1,
     caja: config.cajaInicial,
@@ -48,7 +50,7 @@ export function nuevaPartida(barrios: string[], semilla: number, partido: string
     pendientes: [],
     vueltas: 0,
     obras: [],
-    lealtades: lealtadesIniciales(partido),
+    lealtades: { ...gobierno.lealtades },
     compromisos: [],
     votadasEsteMes: [],
     novedades: [],
@@ -206,36 +208,43 @@ export function proponerOrdenanza(
   return { ok: true, estado: nuevo, aprobada, votos };
 }
 
-/** Se le promete a un concejal una obra barrial a cambio de su voto en una ordenanza. */
+/** Se le prometen obras barriales a un concejal a cambio de su voto en una ordenanza. */
 export function negociar(
   estado: Estado,
   concejalId: string,
-  obraId: string,
+  obraIds: string[],
   ordenanza: Ordenanza,
 ): Resultado {
   if (estado.fin) return no(TERMINADA);
-  if (!(concejalId in estado.lealtades)) return no("Ese concejal no existe.");
-  const obra = buscarObra(obraId);
-  if (!obra || obra.grande) return no("Solo se puede prometer una obra barrial.");
-  if (estado.obras.some((o) => o.obraId === obraId && !o.terminada)) {
-    return no("Esa obra ya está en marcha.");
+  const concejal = estado.concejo.find((c) => c.id === concejalId);
+  if (!concejal) return no("Ese concejal no existe.");
+  const pide = obrasPorVoto(concejal);
+  if (new Set(obraIds).size !== pide) {
+    return no(pide === 1 ? "Elegí una obra." : `Pide ${pide} obras distintas.`);
   }
-  if (estado.compromisos.some((c) => c.obraId === obraId)) return no("Esa obra ya está prometida.");
+  for (const obraId of obraIds) {
+    const obra = buscarObra(obraId);
+    if (!obra || obra.grande) return no("Solo se puede prometer una obra barrial.");
+    if (estado.obras.some((o) => o.obraId === obraId && !o.terminada)) {
+      return no("Esa obra ya está en marcha.");
+    }
+    if (estado.compromisos.some((c) => c.obraId === obraId)) return no("Esa obra ya está prometida.");
+  }
   if (estado.compromisos.some((c) => c.concejalId === concejalId)) {
     return no("Ya tenés un compromiso pendiente con esa persona.");
   }
   const motivo = impedimentoDeOrdenanza(estado, ordenanza);
   if (motivo) return no(motivo);
   const venceMes = estado.mes + config.concejo.plazoDeCompromiso;
-  const compromiso = {
+  const nuevos = obraIds.map((obraId) => ({
     concejalId,
     obraId,
     ordenanza: claveDe(ordenanza),
     venceMes,
     votado: false,
     cumplido: false,
-  };
-  return si({ ...estado, compromisos: [...estado.compromisos, compromiso] });
+  }));
+  return si({ ...estado, compromisos: [...estado.compromisos, ...nuevos] });
 }
 
 export function cerrarMes(estado: Estado): Resultado {

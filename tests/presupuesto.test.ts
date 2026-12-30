@@ -3,7 +3,7 @@ import { dentroDelTopeDeDeuda, ingresos } from "../src/core/caja";
 import { config } from "../src/core/config";
 import { cerrarMes, impedimentoDeOrdenanza, proponerOrdenanza } from "../src/core/juego";
 import { tocaPresupuesto } from "../src/core/presupuesto";
-import { concejales, type Estado, type Ordenanza } from "../src/core/tipos";
+import type { Estado, Ordenanza } from "../src/core/tipos";
 import { estadoDe, partida } from "./ayudas";
 
 const sinSuba: Ordenanza = { tipo: "presupuesto", suba: false };
@@ -13,7 +13,7 @@ const enElMes = (mes: number, lealtad = 100): Estado => ({
   ...partida(),
   mes,
   reclamos: [],
-  lealtades: Object.fromEntries(concejales.map((c) => [c.id, lealtad])),
+  lealtades: Object.fromEntries(partida().concejo.map((c) => [c.id, lealtad])),
 });
 
 function aprobar(e: Estado, o: Ordenanza): Estado {

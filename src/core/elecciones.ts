@@ -1,7 +1,4 @@
 /** Reparto de bancas por D'Hondt (Ley 1593, arts. 3 y 12). */
-import datos from "../data/elecciones.json";
-import { concejales } from "./tipos";
-
 export interface Lista {
   nombre: string;
   votos: number;
@@ -23,7 +20,3 @@ export function repartirBancas(listas: Lista[], minimo: number, bancas: number):
   for (const { indice } of cocientes.slice(0, bancas)) reparto[indice]++;
   return reparto;
 }
-
-/** El reparto del Concejo con el que se juega. */
-export const bancasPorLista = () =>
-  repartirBancas(datos.listas, datos.padron * datos.pisoSobrePadron, concejales.length);

@@ -1,15 +1,19 @@
 {
-  "eleccion": "Concejales de Santa Rosa, 14 de mayo de 2023",
-  "padron": 93718,
+  "ficticio": true,
+  "padron": 100000,
+  "participacion": 0.7,
   "pisoSobrePadron": 0.03,
-  "listas": [
-    {"nombre": "Frente Justicialista Pampeano", "votos": 26864, "integran": {"pj": 5}},
-    {"nombre": "Frente Juntos por el Cambio La Pampa", "votos": 23645, "integran": {"ucr": 3, "pro": 2}},
-    {"nombre": "La Libertad Avanza", "votos": 6000, "integran": {"lla": 1}, "ficticia": true},
-    {"nombre": "Comunidad Organizada", "votos": 5919, "integran": {"co": 1}},
-    {"nombre": "Partido Libertario", "votos": 1544},
-    {"nombre": "Frente de Izquierda y de Trabajadores – Unidad", "votos": 1425},
-    {"nombre": "Movimiento Federalista Pampeano", "votos": 1154},
-    {"nombre": "Desde el Pie", "votos": 691}
-  ]
+  "margen": 5,
+  "caudales": { "lla": 24, "ucr": 13, "pro": 8, "co": 8, "pj": 42 },
+  "rendimientoEnAlianza": { "co": 0.95, "pro": 0.9, "ucr": 0.8 },
+  "pocaAfinidad": [["co", "ucr"], ["co", "pro"]],
+  "restaPorPocaAfinidad": 1.5,
+  "lugaresConChance": 6,
+  "rendimientoSinChance": 0.6,
+  "lugaresQuePideElPro": 2,
+  "lealtad": { "lla": 70, "co": 58, "pro": 52, "ucr": 46, "pj": 25 },
+  "lealtadAliadoAfuera": -15,
+  "lealtadSinChance": -8,
+  "lealtadPorVice": 8,
+  "lealtadPorPresidencia": 5
 }

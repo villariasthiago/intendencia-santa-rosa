@@ -2,15 +2,20 @@ import { describe, expect, it } from "vitest";
 import { DOS_TERCIOS, MAYORIA, revisarCompromisos, seAprueba, votar } from "../src/core/concejo";
 import { config } from "../src/core/config";
 import { iniciarObra, negociar, proponerOrdenanza } from "../src/core/juego";
-import { concejales, type Estado, type Ordenanza } from "../src/core/tipos";
-import { estadoDe, partida } from "./ayudas";
+import type { Estado, Ordenanza } from "../src/core/tipos";
+import { estadoDe, gobiernoCon, partida } from "./ayudas";
 
 const prestamo: Ordenanza = { tipo: "prestamo" };
 
+/** Con 9 bancas propias, los primeros 9 no son del PJ y el primero preside. */
+const base = () => partida(1, gobiernoCon(9));
+const idDe = (i: number) => base().concejo[i].id;
+
 /** Los primeros `aFavor` votan que sí seguro; el resto, que no. */
 function conLealtades(aFavor: number): Estado {
-  const lealtades = Object.fromEntries(concejales.map((c, i) => [c.id, i < aFavor ? 100 : 0]));
-  return { ...partida(), lealtades };
+  const estado = base();
+  const lealtades = Object.fromEntries(estado.concejo.map((c, i) => [c.id, i < aFavor ? 100 : 0]));
+  return { ...estado, lealtades };
 }
 
 function proponer(estado: Estado, ordenanza: Ordenanza) {
@@ -21,7 +26,7 @@ function proponer(estado: Estado, ordenanza: Ordenanza) {
 
 describe("concejo", () => {
   it("son 12 bancas, con las mayorías de la ley", () => {
-    expect(concejales).toHaveLength(12);
+    expect(base().concejo).toHaveLength(12);
     expect([MAYORIA, DOS_TERCIOS]).toEqual([7, 8]);
   });
 
@@ -34,13 +39,14 @@ describe("concejo", () => {
   });
 
   it("el empate solo se desempata en mayoría simple, según quien preside", () => {
+    const { concejo, preside } = base();
     const votos = (ids: number[]) =>
-      concejales.map((c, i) => ({ concejalId: c.id, aFavor: ids.includes(i) }));
+      concejo.map((c, i) => ({ concejalId: c.id, aFavor: ids.includes(i) }));
     const conPresidencia = votos([0, 1, 2, 3, 4, 5]);
     const sinPresidencia = votos([1, 2, 3, 4, 5, 6]);
-    expect(seAprueba("simple", conPresidencia)).toBe(true);
-    expect(seAprueba("simple", sinPresidencia)).toBe(false);
-    expect(seAprueba("absoluta", conPresidencia)).toBe(false);
+    expect(seAprueba("simple", conPresidencia, preside)).toBe(true);
+    expect(seAprueba("simple", sinPresidencia, preside)).toBe(false);
+    expect(seAprueba("absoluta", conPresidencia, preside)).toBe(false);
   });
 
   it("un préstamo aprobado suma caja y cuotas", () => {
@@ -70,25 +76,25 @@ describe("concejo", () => {
 
   it("negociar asegura el voto que faltaba", () => {
     const antes = conLealtades(7);
-    const conPromesa = estadoDe(negociar(antes, "c8", "garita", prestamo));
+    const conPromesa = estadoDe(negociar(antes, idDe(7), ["garita"], prestamo));
     const { aprobada, estado } = proponer(conPromesa, prestamo);
     expect(aprobada).toBe(true);
     expect(estado.compromisos[0].votado).toBe(true);
   });
 
   it("la promesa sirve solo para esa ordenanza", () => {
-    const estado = estadoDe(negociar(conLealtades(6), "c8", "garita", prestamo));
+    const estado = estadoDe(negociar(conLealtades(6), idDe(7), ["garita"], prestamo));
     expect(votar(estado, { tipo: "obra", obraId: "desague" }).aprobada).toBe(false);
   });
 
   it("votar y después cumplir cierra el compromiso", () => {
-    const prometido = estadoDe(negociar(conLealtades(7), "c8", "garita", prestamo));
+    const prometido = estadoDe(negociar(conLealtades(7), idDe(7), ["garita"], prestamo));
     const votado = proponer(prometido, prestamo).estado;
     expect(estadoDe(iniciarObra(votado, "garita", "Centro")).compromisos).toHaveLength(0);
   });
 
   it("cumplir antes de votar mantiene el voto prometido", () => {
-    const prometido = estadoDe(negociar(conLealtades(7), "c8", "garita", prestamo));
+    const prometido = estadoDe(negociar(conLealtades(7), idDe(7), ["garita"], prestamo));
     const cumplido = estadoDe(iniciarObra(prometido, "garita", "Centro"));
     const { aprobada, estado } = proponer(cumplido, prestamo);
     expect(aprobada).toBe(true);
@@ -96,28 +102,47 @@ describe("concejo", () => {
   });
 
   it("una promesa cumplida no vence ni cuesta lealtad", () => {
-    const prometido = estadoDe(negociar(conLealtades(7), "c8", "garita", prestamo));
+    const prometido = estadoDe(negociar(conLealtades(7), idDe(7), ["garita"], prestamo));
     const cumplido = estadoDe(iniciarObra(prometido, "garita", "Centro"));
     const despues = revisarCompromisos({ ...cumplido, mes: 12 });
     expect(despues.sucesos).toHaveLength(0);
-    expect(despues.lealtades.c8).toBe(cumplido.lealtades.c8);
+    expect(despues.lealtades[idDe(7)]).toBe(cumplido.lealtades[idDe(7)]);
     expect(votar({ ...cumplido, mes: 12 }, prestamo).aprobada).toBe(true);
   });
 
   it("no cumplir a tiempo baja la lealtad", () => {
-    const prometido = estadoDe(negociar(conLealtades(11), "c6", "garita", prestamo));
+    const prometido = estadoDe(negociar(conLealtades(11), idDe(5), ["garita"], prestamo));
     expect(revisarCompromisos(prometido).compromisos).toHaveLength(1);
     const vencido = revisarCompromisos({ ...prometido, mes: prometido.compromisos[0].venceMes });
     expect(vencido.compromisos).toHaveLength(0);
-    expect(vencido.lealtades.c6).toBe(100 - config.concejo.castigoPorIncumplir);
+    expect(vencido.lealtades[idDe(5)]).toBe(100 - config.concejo.castigoPorIncumplir);
     expect(vencido.sucesos[0].texto).toContain("No cumpliste");
   });
 
   it("rechaza promesas inválidas", () => {
-    const estado = estadoDe(negociar(partida(), "c6", "garita", prestamo));
-    expect(negociar(estado, "c7", "garita", prestamo).ok).toBe(false);
-    expect(negociar(estado, "c6", "cordon", prestamo).ok).toBe(false);
-    expect(negociar(partida(), "nadie", "garita", prestamo).ok).toBe(false);
-    expect(negociar(partida(), "c6", "pavimento", prestamo).ok).toBe(false);
+    const estado = estadoDe(negociar(base(), idDe(5), ["garita"], prestamo));
+    expect(negociar(estado, idDe(6), ["garita"], prestamo).ok).toBe(false);
+    expect(negociar(estado, idDe(5), ["cordon"], prestamo).ok).toBe(false);
+    expect(negociar(base(), "nadie", ["garita"], prestamo).ok).toBe(false);
+    expect(negociar(base(), idDe(5), ["pavimento"], prestamo).ok).toBe(false);
+  });
+
+  it("el voto del PJ cuesta dos obras distintas", () => {
+    const pj = idDe(9);
+    expect(base().concejo[9].partido).toBe("pj");
+    expect(negociar(base(), pj, ["garita"], prestamo).ok).toBe(false);
+    expect(negociar(base(), pj, ["garita", "garita"], prestamo).ok).toBe(false);
+    const estado = estadoDe(negociar(conLealtades(7), pj, ["garita", "cordon"], prestamo));
+    expect(estado.compromisos).toHaveLength(2);
+    expect(votar(estado, prestamo).aprobada).toBe(true);
+  });
+
+  it("al PRO la aprobación le pesa más", () => {
+    const estado = base();
+    const gemelos = estado.concejo.map((c, i) => ({ ...c, interes: "nada", partido: i === 0 ? ("pro" as const) : ("ucr" as const) }));
+    const lealtades = Object.fromEntries(gemelos.map((c) => [c.id, 40]));
+    const { votos } = votar({ ...estado, concejo: gemelos, lealtades, aprobacion: 60 }, prestamo);
+    expect(votos[0].aFavor).toBe(true);
+    expect(votos[1].aFavor).toBe(false);
   });
 });
