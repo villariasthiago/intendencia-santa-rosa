@@ -728,6 +728,52 @@ label {
   background: var(--tarjeta);
 }
 
+/* Tasas y economía */
+.tasa {
+  padding: 8px 0;
+  border-top: 1px solid #d3dfde;
+}
+.tasa h4 {
+  margin: 0;
+  font-size: 16px;
+}
+.tasa > * + * {
+  margin-top: 4px;
+}
+.valor-de-tasa {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.valor-de-tasa input[type="range"] {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  accent-color: var(--barra);
+}
+.valor-de-tasa input[type="number"] {
+  width: 5.5rem;
+  min-height: 44px;
+  padding: 4px 8px;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 700;
+}
+.economia > * + * {
+  margin-top: 0.6rem;
+}
+#panel .economia th {
+  padding: 6px 0;
+  border-bottom: 1px solid #d3dfde;
+  font-weight: 500;
+  text-align: left;
+}
+.saldo .despues {
+  width: 100%;
+  font-size: 14px;
+}
+
 /* Presupuesto */
 .cuentas {
   container-type: inline-size;
@@ -1414,5 +1460,19 @@ label {
   }
   .cifras {
     grid-template-columns: auto auto 1fr;
+  }
+}
+
+/* En el celular el saldo fijo ocupa poco, para que se vea lo que se toca. */
+@media (max-width: 999px) {
+  .saldo {
+    padding: 4px 0;
+    font-size: 14px;
+  }
+  .saldo strong {
+    font-size: 1.4rem;
+  }
+  .saldo .despues {
+    font-size: 14px;
   }
 }

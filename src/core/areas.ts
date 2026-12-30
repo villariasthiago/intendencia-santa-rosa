@@ -1,9 +1,11 @@
 /** Gasto por área y rebajas de tasas. Los montos son de 2027; sus efectos, ficticios. Sin DOM. */
 import areasJson from "../data/areas.json";
-import tasasJson from "../data/tasas.json";
 import { config } from "./config";
+import { costoDeRebajas, pasosDe, pasosPara, tasas, valorDe } from "./economia";
 import { sortearCon } from "./reclamos";
 import { plantillas, type Estado, type Proyecto, type Suceso } from "./tipos";
+
+export * from "./economia";
 
 export interface Area {
   id: string;
@@ -19,48 +21,17 @@ export interface Area {
   fija: boolean;
 }
 
-export interface Tasa {
-  id: string;
-  nombre: string;
-  /** Lo que deja de entrar por mes con cada paso. */
-  porMes: number;
-  pasos: number;
-  beneficia: string;
-}
-
 export const areas: Area[] = areasJson;
-export const tasas: Tasa[] = tasasJson;
 
 const redondo = (n: number) => Math.round(n * 1000) / 1000;
 const acotarNivel = (n: number) =>
   redondo(Math.max(-config.areas.recorteMaximo, Math.min(config.areas.aumentoMaximo, n)));
 
 export const nivelDe = (estado: Estado, id: string) => estado.areas?.[id] ?? 0;
-export const pasosDe = (estado: Estado, id: string) => estado.rebajas?.[id]?.pasos ?? 0;
 
 /** Cuánto más o menos se gasta por mes que en 2027, sin inflación. */
 export const ajusteDeAreas = (niveles: Record<string, number> = {}) =>
   areas.reduce((suma, a) => suma + a.monto * (niveles[a.id] ?? 0), 0);
-
-/** Cuánto deja de entrar por las rebajas, sin inflación ni actividad. */
-export const costoDeRebajas = (pasos: Record<string, number>) =>
-  tasas.reduce((suma, t) => suma + t.porMes * (pasos[t.id] ?? 0), 0);
-
-/** Lo perdido por rebajas en un mes dado: parte vuelve por actividad y después baja la coparticipación. */
-export function efectoDeRebajas(estado: Estado) {
-  const r = config.rebajas;
-  let tasasPerdidas = 0;
-  let coparticipacion = 0;
-  for (const t of tasas) {
-    const rebaja = estado.rebajas?.[t.id];
-    if (!rebaja) continue;
-    const perdido = t.porMes * rebaja.pasos;
-    const meses = estado.mes - rebaja.desde;
-    tasasPerdidas += perdido * (meses >= r.mesesHastaLaActividad ? 1 - r.recupera : 1);
-    if (meses >= r.mesesHastaLaCoparticipacion) coparticipacion += perdido * r.pierdeDeCoparticipacion;
-  }
-  return { tasas: tasasPerdidas, coparticipacion };
-}
 
 /** Qué parte de las tasas se deja de cobrar por recortar Rentas. */
 export const faltaDeCobro = (estado: Estado) =>
@@ -79,7 +50,9 @@ export function proyectoVigente(estado: Estado): Proyecto {
 }
 
 export const hayRebajaEn = (estado: Estado, proyecto: Proyecto) =>
-  tasas.some((t) => proyecto.tasas[t.id] > pasosDe(estado, t.id));
+  tasas.some((t) => proyecto.tasas[t.id] > pasosDe(estado, t.id) + 1e-6);
+export const haySubaEn = (estado: Estado, proyecto: Proyecto) =>
+  tasas.some((t) => proyecto.tasas[t.id] < pasosDe(estado, t.id) - 1e-6);
 
 export function proyectarArea(estado: Estado, id: string, sentido: 1 | -1): Estado {
   const area = areas.find((a) => a.id === id);
@@ -93,8 +66,27 @@ export function proyectarTasa(estado: Estado, id: string, sentido: 1 | -1): Esta
   const tasa = tasas.find((t) => t.id === id);
   if (!tasa) return estado;
   const proyecto = proyectoVigente(estado);
-  proyecto.tasas[id] = Math.max(0, Math.min(tasa.pasos, proyecto.tasas[id] + sentido));
+  proyecto.tasas[id] = Math.max(0, Math.min(1 / tasa.paso, proyecto.tasas[id] + sentido));
   return { ...estado, proyecto };
+}
+
+/** Lleva una tasa al valor elegido: 1 es como hoy, 0 es sin cobrar. */
+export function fijarTasa(estado: Estado, id: string, valor: number): Estado {
+  const tasa = tasas.find((t) => t.id === id);
+  if (!tasa || !Number.isFinite(valor)) return estado;
+  const proyecto = proyectoVigente(estado);
+  proyecto.tasas[id] = pasosPara(tasa, valor);
+  return { ...estado, proyecto };
+}
+
+/** Puntos de aprobación que cuesta, al votarlas, subir tasas. */
+export function castigoPorSubas(estado: Estado, proyecto: Proyecto): number {
+  const { millonesPorPuntoDeSuba, castigoMaximoPorSuba } = config.tasas;
+  const subido = tasas.reduce(
+    (suma, t) => suma + t.porMes * Math.max(0, pasosDe(estado, t.id) - proyecto.tasas[t.id]),
+    0,
+  );
+  return Math.min(castigoMaximoPorSuba, Math.ceil(subido / millonesPorPuntoDeSuba - 1e-6));
 }
 
 /** Cuánta plata se puede pasar de un área a otra sin cambiar el total. */
@@ -125,15 +117,22 @@ export function moverPlata(estado: Estado, de: string, a: string): Estado {
   };
 }
 
+/** La fecha desde la que corre cada cambio: al agrandarlo se promedia con la anterior. */
+function desdeDe(antes: { pasos: number; desde: number } | undefined, pasos: number, desde: number) {
+  if (!antes || antes.pasos * pasos <= 0) return desde;
+  if (Math.abs(pasos) <= Math.abs(antes.pasos) + 1e-6) return antes.desde;
+  return Math.round((antes.pasos * antes.desde + (pasos - antes.pasos) * desde) / pasos);
+}
+
 /** En enero rige lo aprobado. Las rebajas nuevas suman aprobación una sola vez. */
 export function aplicarProyecto(estado: Estado, proyecto: Proyecto, desde: number) {
+  const cambian = tasas.filter((t) => Math.abs(proyecto.tasas[t.id] - pasosDe(estado, t.id)) > 1e-6);
   const rebajas = Object.fromEntries(
     tasas
-      .filter((t) => proyecto.tasas[t.id] > 0)
+      .filter((t) => Math.abs(proyecto.tasas[t.id]) > 1e-6)
       .map((t) => {
-        const antes = estado.rebajas?.[t.id];
-        const igual = antes && antes.pasos >= proyecto.tasas[t.id];
-        return [t.id, { pasos: proyecto.tasas[t.id], desde: igual ? antes.desde : desde }];
+        const pasos = proyecto.tasas[t.id];
+        return [t.id, { pasos, desde: desdeDe(estado.rebajas?.[t.id], pasos, desde) }];
       }),
   );
   const nuevo = costoDeRebajas(proyecto.tasas) - costoDeRebajas(
@@ -143,7 +142,21 @@ export function aplicarProyecto(estado: Estado, proyecto: Proyecto, desde: numbe
     config.rebajas.aprobacionMaxima,
     Math.max(0, Math.round(nuevo / config.rebajas.pesosPorPuntoDeAprobacion)),
   );
-  return { areas: proyecto.areas, rebajas, aprobacion };
+  const cambiosDeTasas = cambian.length
+    ? [...(estado.cambiosDeTasas ?? []), desde]
+    : estado.cambiosDeTasas;
+  const sucesos: Suceso[] = cambian.map((t) => {
+    const valor = Math.round(valorDe({ ...estado, rebajas }, t) * 100);
+    const diferencia = Math.round(t.porMes * (proyecto.tasas[t.id] - pasosDe(estado, t.id)));
+    const texto =
+      diferencia >= 0
+        ? `${t.nombre} pasa al ${valor}%: quedan $${diferencia} M más por mes en manos de ` +
+          `${t.beneficia.toLowerCase()}, que en unos meses pueden mover la actividad.`
+        : `${t.nombre} pasa al ${valor}%: salen $${-diferencia} M más por mes de manos de ` +
+          `${t.beneficia.toLowerCase()}, que van a gastar e invertir menos.`;
+    return { tipo: "economia", texto, detalle: t.nombre };
+  });
+  return { areas: proyecto.areas, rebajas, aprobacion, cambiosDeTasas, sucesos };
 }
 
 /** Un reclamo más de los tipos de esta área, en un lugar que hoy no lo tenga. */

@@ -3,49 +3,96 @@
     "id": "publicidad",
     "nombre": "Publicidad y propaganda",
     "porMes": 1.7,
-    "pasos": 1,
-    "beneficia": "Comercios"
+    "paso": 1,
+    "beneficia": "Comercios",
+    "paga": "Paga quien pone un cartel o hace publicidad, por cada metro y por mes.",
+    "deja": "El comercio deja de pagar todos los meses por su cartel.",
+    "consumo": 0.4,
+    "inversion": 0.4,
+    "dependeDeLaActividad": false
   },
   {
     "id": "habilitaciones",
     "nombre": "Habilitaciones",
     "porMes": 33.3,
-    "pasos": 1,
-    "beneficia": "Quien abre un local"
+    "paso": 1,
+    "beneficia": "Quien abre un local",
+    "paga": "Paga quien abre un local, una vez, al hacer el trámite.",
+    "deja": "Abrir un local deja de costar el trámite de habilitación.",
+    "consumo": 0.2,
+    "inversion": 0.6,
+    "dependeDeLaActividad": true
   },
   {
     "id": "construccion",
     "nombre": "Derechos de construcción",
     "porMes": 106.6,
-    "pasos": 1,
-    "beneficia": "Quien construye"
+    "paso": 1,
+    "beneficia": "Quien construye",
+    "paga": "Paga quien construye o amplía, por metro cuadrado.",
+    "deja": "Construir deja de pagar por cada metro.",
+    "consumo": 0.2,
+    "inversion": 0.6,
+    "dependeDeLaActividad": true
   },
   {
     "id": "oficina",
     "nombre": "Derechos de oficina y licencias",
     "porMes": 108.0,
-    "pasos": 1,
-    "beneficia": "Quien hace trámites"
+    "paso": 1,
+    "beneficia": "Quien hace trámites",
+    "paga": "Paga quien hace un trámite, como sacar la licencia de conducir.",
+    "deja": "El vecino deja de pagar por cada trámite y por la licencia.",
+    "consumo": 0.6,
+    "inversion": 0.15,
+    "dependeDeLaActividad": false
   },
   {
     "id": "seguridad",
     "nombre": "Seguridad e higiene",
     "porMes": 36.8,
-    "pasos": 2,
-    "beneficia": "Comercios e industrias"
+    "paso": 0.1,
+    "beneficia": "Comercios e industrias",
+    "paga": "Pagan comercios, industrias y servicios con local, todos los meses, sobre lo que facturan.",
+    "deja": "El comercio se queda cada mes con una parte mayor de lo que vende.",
+    "consumo": 0.4,
+    "inversion": 0.4,
+    "dependeDeLaActividad": true,
+    "alicuota": {
+      "desde": 0.6,
+      "hasta": 0.75,
+      "sobre": "de los ingresos brutos"
+    }
   },
   {
     "id": "servicios",
     "nombre": "Servicios municipales",
     "porMes": 140.0,
-    "pasos": 2,
-    "beneficia": "Dueños de inmuebles"
+    "paso": 0.1,
+    "beneficia": "Dueños de inmuebles",
+    "paga": "Pagan dueños y poseedores de inmuebles, todos los meses, por alumbrado, residuos, barrido y calles.",
+    "deja": "La familia paga menos cada mes por su casa o su local.",
+    "consumo": 0.6,
+    "inversion": 0.2,
+    "dependeDeLaActividad": false,
+    "alicuota": {
+      "desde": 1.2,
+      "hasta": 2,
+      "sobre": "del valor de referencia del inmueble"
+    },
+    "porServicio": true
   },
   {
     "id": "agua",
     "nombre": "Agua y cloacas",
     "porMes": 107.8,
-    "pasos": 2,
-    "beneficia": "Usuarios"
+    "paso": 0.1,
+    "beneficia": "Usuarios",
+    "paga": "Pagan los usuarios de la red, todos los meses, un cargo fijo y el consumo.",
+    "deja": "Cada hogar y comercio paga menos en su boleta de agua.",
+    "consumo": 0.7,
+    "inversion": 0.1,
+    "dependeDeLaActividad": false,
+    "porServicio": true
   }
 ]

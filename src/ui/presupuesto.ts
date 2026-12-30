@@ -8,10 +8,16 @@ import {
   nivelDe,
   pasosDe,
   proyectarArea,
-  proyectarTasa,
+  fijarTasa,
   proyectoVigente,
   tasas,
+  indices,
+  recaudacionDe,
+  valorCon,
+  valorDe,
+  type Tasa,
 } from "../core/areas";
+import { MAYORIA } from "../core/concejo";
 import { config } from "../core/config";
 import { cuotas, detalleDeGastos, detalleDeIngresos, factorDePrecios, gastosFijos, ingresos } from "../core/caja";
 import { cambiarMtm } from "../core/juego";
@@ -20,7 +26,7 @@ import type { Contexto } from "./contexto";
 import { boton, crear, plata } from "./dom";
 
 let mover = { de: "cultura", a: "obras" };
-let solapa: "areas" | "tasas" = "areas";
+let solapa: "areas" | "tasas" | "economia" = "areas";
 
 const porciento = (nivel: number) => `${nivel > 0 ? "+" : ""}${Math.round(nivel * 100)}%`;
 
@@ -44,6 +50,9 @@ function saldo(e: Estado) {
     : "Te queda para reclamos y obras, por mes";
   const monto = crear("strong", plata(Math.round(conCambios)), conCambios < hoy - 0.5 || conCambios < 0 ? "baja" : "sube");
   caja.append(crear("span", texto), monto);
+  if (e.proyecto) {
+    caja.append(crear("span", `Caja después de un mes así: ${plata(Math.round(e.caja + conCambios))}`, "despues"));
+  }
   caja.setAttribute("role", "status");
   return caja;
 }
@@ -164,34 +173,79 @@ function seccionDeAreas(e: Estado, ctx: Contexto) {
   return caja;
 }
 
-export function seccionDePresupuesto(e: Estado, ctx: Contexto) {
-  function seccionDeTasas(e: Estado) {
-    const caja = crear("section", "", "tasas");
-    const proyecto = proyectoVigente(e);
-    const hoy = factorDePrecios(e.mes);
-    caja.append(crear("h3", "Tasas"), crear("p", "Rebajar pide 7 votos (Ley 1597, art. 111)."));
-    for (const t of tasas) {
-      const tarjeta = crear("article", "", "obra");
-      const ahora = pasosDe(e, t.id);
-      const nuevo = proyecto.tasas[t.id];
-      const estadoDe = (n: number) =>
-        n === 0 ? "se cobra entera" : t.pasos === 1 ? "eliminada" : `${n * 10}% menos`;
-      tarjeta.append(
-        crear("h3", t.nombre),
-        crear("p", `Beneficia a: ${t.beneficia.toLowerCase()}.`),
-        crear("p", `${t.pasos === 1 ? "Eliminarla" : "Cada 10%"} cuesta ${plata(Math.round(t.porMes * hoy))} por mes.`),
-        crear("p", `Hoy ${estadoDe(ahora)}.`),
-      );
-      if (nuevo !== ahora) tarjeta.append(crear("p", `En el proyecto: ${estadoDe(nuevo)}.`, "estado"));
-      for (const sentido of [1, -1] as const) {
-        if (sentido === 1 ? nuevo >= t.pasos : nuevo <= 0) continue;
-        const nombre = sentido === 1 ? (t.pasos === 1 ? "Eliminar" : "Bajar 10%") : "Deshacer";
-        const b = boton(nombre, () => ctx.cambiar(proyectarTasa(e, t.id, sentido)), "opcion");
-        b.dataset.foco = `tasa:${t.id}:${sentido}`;
-        tarjeta.append(b);
-      }
-      caja.append(tarjeta);
-    }
+const unaCifra = (n: number) => n.toLocaleString("es-AR", { maximumFractionDigits: 1 });
+
+/** Las alícuotas reales cambian todas en la misma proporción. */
+function textoDeAlicuota(t: Tasa, valor: number) {
+  const { desde, hasta, sobre } = t.alicuota!;
+  const escala = (v: number) =>
+    `${(desde * v).toLocaleString("es-AR", { maximumFractionDigits: 2 })} % a ` +
+    `${(hasta * v).toLocaleString("es-AR", { maximumFractionDigits: 2 })} %`;
+  return `Hoy ${escala(1)} ${sobre}. Elegida: ${escala(valor)}.`;
+}
+
+function tarjetaDeTasa(e: Estado, ctx: Contexto, t: Tasa) {
+  const proyecto = proyectoVigente(e);
+  const hoy = factorDePrecios(e.mes);
+  const ahora = Math.round(valorDe(e, t) * 100);
+  const nuevo = Math.round(valorCon(t, proyecto.tasas[t.id]) * 100);
+  const tope = Math.round(config.tasas.topeDeSuba * 100);
+  const tarjeta = crear("article", "", "tasa");
+  tarjeta.append(
+    crear("h4", t.nombre),
+    crear("p", `${t.paga} Si se saca: ${t.deja.charAt(0).toLowerCase()}${t.deja.slice(1)}`, "suave"),
+    crear("p", `Hoy recauda ${plata(Number((recaudacionDe(e, t) * hoy).toFixed(1)))} por mes (${ahora}% del valor de 2027).`),
+  );
+  if (t.alicuota) tarjeta.append(crear("p", textoDeAlicuota(t, nuevo / 100)));
+
+  const controles = crear("div", "", "valor-de-tasa");
+  const control = (tipo: "range" | "number", etiqueta: string) => {
+    const campo = crear("input");
+    Object.assign(campo, { type: tipo, min: "0", max: String(tope), step: "1", value: String(nuevo) });
+    campo.setAttribute("aria-label", etiqueta);
+    campo.dataset.foco = `tasa:${t.id}:${tipo}`;
+    campo.addEventListener("change", () => {
+      if (campo.value !== "") ctx.cambiar(fijarTasa(e, t.id, Number(campo.value) / 100));
+    });
+    return campo;
+  };
+  const barraDeValor = control("range", `${t.nombre}: porcentaje del valor de 2027`);
+  const numero = control("number", `${t.nombre}: porcentaje escrito`);
+  barraDeValor.addEventListener("input", () => (numero.value = barraDeValor.value));
+  controles.append(barraDeValor, numero, crear("span", "%"));
+  tarjeta.append(controles);
+
+  const cambia = t.porMes * (proyecto.tasas[t.id] - pasosDe(e, t.id)) * hoy;
+  if (Math.abs(cambia) > 0.05) {
+    tarjeta.append(
+      crear(
+        "p",
+        cambia > 0
+          ? `En el proyecto: el municipio deja de cobrar ${plata(Number(cambia.toFixed(1)))} por mes.`
+          : `En el proyecto: el municipio cobra ${plata(Number((-cambia).toFixed(1)))} más por mes.`,
+        cambia > 0 ? "estado" : "aviso",
+      ),
+    );
+  }
+  return tarjeta;
+}
+
+function seccionDeTasas(e: Estado, ctx: Contexto) {
+  const caja = crear("section", "", "tasas");
+  caja.append(
+    crear(
+      "p",
+      "Elegí cada tasa: 100 es como en 2027 y 0 es no cobrarla. Se vota con el presupuesto y rige desde " +
+        `enero. Cambiarlas pide ${MAYORIA} votos (Ley 1597, arts. 110 y 111).`,
+    ),
+    crear(
+      "p",
+      "Las tasas por servicios tienen un límite legal: el costo más hasta 30 % (art. 109). El costo real no " +
+        `se conoce; el tope del ${Math.round(config.tasas.topeDeSuba * 100)}% es del juego.`,
+      "suave",
+    ),
+    ...tasas.map((t) => tarjetaDeTasa(e, ctx, t)),
+  );
     const congelado = e.mtmDesde !== undefined;
     const mtm = boton(
       congelado ? "Volver a actualizar el módulo tributario" : "Congelar el módulo tributario",
@@ -202,12 +256,49 @@ export function seccionDePresupuesto(e: Estado, ctx: Contexto) {
       crear("p", congelado ? "Módulo congelado: las tasas no siguen la inflación." : "Sin Concejo (Ord. 6985/2023, art. 63 bis)."),
       mtm,
     );
-    return caja;
-  }
+  return caja;
+}
 
+function seccionDeEconomia(e: Estado) {
+  const caja = crear("section", "", "economia");
+  const n = indices(e);
+  const hoy = factorDePrecios(e.mes);
+  const tabla = crear("table");
+  const filas: [string, string][] = [
+    [
+      n.enLaGente >= 0 ? "Plata por mes que queda en manos de la gente" : "Plata por mes que sale de la gente",
+      plata(Math.round(Math.abs(n.enLaGente) * hoy)),
+    ],
+    ["Inversión privada", unaCifra(n.inversion)],
+    ["Locales abiertos", unaCifra(n.locales)],
+    ["Empleo privado", unaCifra(n.empleo)],
+    ["Confianza (0 a 100)", unaCifra(n.confianza)],
+    ["Vuelve al municipio por más actividad, por mes", plata(Number((n.volvio * hoy).toFixed(1)))],
+  ];
+  tabla.append(
+    ...filas.map(([nombre, valor]) => {
+      const fila = crear("tr");
+      fila.append(crear("th", nombre), crear("td", valor));
+      return fila;
+    }),
+  );
+  caja.append(
+    crear(
+      "p",
+      "Lo que no se cobra se consume, se invierte o se guarda. Con demora, el consumo y la inversión mueven " +
+        "seguridad e higiene, habilitaciones y construcción. Con caja en rojo, déficit, deuda o cambios " +
+        "seguidos, se invierte menos.",
+    ),
+    tabla,
+    crear("p", "Los índices arrancan en 100. Todos estos efectos son ficticios: una baja no siempre se paga sola.", "suave"),
+  );
+  return caja;
+}
+
+export function seccionDePresupuesto(e: Estado, ctx: Contexto) {
   const seccion = crear("section", "", "cuentas");
   const solapas = crear("div", "", "solapas");
-  for (const [id, nombre] of [["areas", "Áreas"], ["tasas", "Tasas"]] as const) {
+  for (const [id, nombre] of [["areas", "Áreas"], ["tasas", "Tasas"], ["economia", "Economía"]] as const) {
     const b = boton(
       nombre,
       () => {
@@ -232,7 +323,11 @@ export function seccionDePresupuesto(e: Estado, ctx: Contexto) {
     saldo(e),
     barras(e),
     solapas,
-    solapa === "areas" ? seccionDeAreas(e, ctx) : seccionDeTasas(e),
+    solapa === "areas"
+      ? seccionDeAreas(e, ctx)
+      : solapa === "tasas"
+        ? seccionDeTasas(e, ctx)
+        : seccionDeEconomia(e),
     acciones,
     crear(
       "p",

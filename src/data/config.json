@@ -84,8 +84,7 @@
     "alivioCadaRefuerzo": 0.3
   },
   "rebajas": {
-    "mesesHastaLaActividad": 12,
-    "recupera": 0.3,
+    "mesesHastaLaActividad": 6,
     "mesesHastaLaCoparticipacion": 36,
     "pierdeDeCoparticipacion": 0.1,
     "pesosPorPuntoDeAprobacion": 60,
@@ -119,7 +118,29 @@
   "tasas": {
     "suba": 0.04,
     "aprobacion": -5,
-    "maximoDeSubas": 2
+    "maximoDeSubas": 2,
+    "topeDeSuba": 1.5,
+    "millonesPorPuntoDeSuba": 30,
+    "castigoMaximoPorSuba": 12
+  },
+  "actividad": {
+    "mesesDeRampa": 12,
+    "millonesPorCienPorCiento": 2000,
+    "maxima": 0.5,
+    "pesoDeLaInversion": 1.5,
+    "frenoDelRecorte": 0.25,
+    "confianzaMinima": 0.2,
+    "pierdeEnRojo": 0.4,
+    "pierdeConDeficit": 0.2,
+    "pierdeConDeuda": 0.2,
+    "pierdeConCambiosSeguidos": 0.2,
+    "mesesDeCambiosSeguidos": 24
+  },
+  "tramites": {
+    "costo": 40,
+    "mesesHastaQueRinde": 3,
+    "actividad": 0.02,
+    "aprobacion": 2
   },
   "prestamo": {
     "monto": 1620,

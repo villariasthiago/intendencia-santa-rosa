@@ -17,7 +17,7 @@ Al terminar, marcar la casilla.
 - [x] D2. Reclamos y Obras
 - [x] D3. Concejo y Presupuesto
 - [x] D4. Campaña, diario, final y celular
-- [ ] R4b2. Tasas libres y economía privada (después de D4)
+- [x] R4b2. Tasas libres y economía privada (después de D4)
 - [ ] R4c. Organigrama y planta
 - [ ] R4d. Reelección
 - [ ] R5b. Equilibrio final
@@ -383,3 +383,6 @@ Fuente: ORGANIGRAMA.md. No volver a buscar cargos ni montos.
   despliegan. `presupuesto.ts`: saldo siempre a la vista, barras de entrada y salida, y pestañas Áreas y Tasas.
 - **D4:** campaña en dos columnas con los pasos a la vista y el resumen de la estimación fijo; lo que se toca en el
   mapa se avisa sobre el mapa; repaso de celular, mapa simple y lista de lo que había antes; borrar lo que sobra.
+- **R4b2:** el valor de cada tasa se guarda como "pasos" (ahora con decimales y negativos), así las partidas viejas no
+  hay que convertirlas. `core/economia.ts` calcula actividad, confianza e índices a partir de esos valores. Trámites
+  va al Concejo como ordenanza. La pantalla "Economía" es una solapa del Presupuesto.

@@ -135,7 +135,9 @@ export type Ordenanza =
   | { tipo: "prestamo" }
   | { tipo: "obra"; obraId: string }
   /** Gastronomía y servicios en la Laguna y el Parque Lineal. */
-  | { tipo: "concesion" };
+  | { tipo: "concesion" }
+  /** Simplificar habilitaciones y trámites. */
+  | { tipo: "tramites" };
 
 /** Lo que se quiere que rija: niveles por área y pasos de rebaja por tasa. */
 export interface Proyecto {
@@ -173,7 +175,8 @@ export type TipoDeSuceso =
   | "gestionFallida"
   | "temporal"
   | "rechazo"
-  | "recorte";
+  | "recorte"
+  | "economia";
 
 export interface Suceso {
   tipo: TipoDeSuceso;
@@ -218,8 +221,12 @@ export interface Estado {
   proyecto?: Proyecto;
   /** Cuánto se movió cada área respecto de 2027: -0.2 a 0.1. Sin dato, 0. */
   areas?: Record<string, number>;
-  /** Tasas rebajadas: cuántos pasos y desde qué mes. */
+  /** Tasas movidas: cuántos pasos (negativo si se subió) y desde qué mes. */
   rebajas?: Record<string, { pasos: number; desde: number }>;
+  /** Meses desde los que rigieron cambios de tasas: muchos seguidos bajan la confianza. */
+  cambiosDeTasas?: number[];
+  /** Mes en que se aprobó la simplificación de trámites. */
+  tramites?: number;
   /** El módulo tributario quedó congelado en este mes. */
   mtmDesde?: number;
   /** Desgaste acumulado por área; al llenarse, pasa algo. */

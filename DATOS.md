@@ -258,3 +258,26 @@ ser real (ver `PROBLEMAS-2026.md`), el lugar exacto no.
 
 Los números se ajustaron con partidas simuladas (`tests/equilibrio.test.ts`), no con datos
 de la ciudad.
+
+## Tasas libres y economía privada (R4b2)
+
+Consultado el 2026-12-30. Montos y alícuotas: `RECAUDACION.md` (Presupuesto 2027 y Tarifaria 2027), dividido por 12.
+
+| Tasa | Base por mes en el juego ($ M) | Alícuota real que se muestra |
+|---|---|---|
+| Publicidad y propaganda | 1,7 | – |
+| Habilitaciones | 33,3 | – |
+| Derechos de construcción | 106,6 | – |
+| Derechos de oficina y licencias | 108 | – |
+| Seguridad e higiene, régimen general | 368 | 0,6 a 0,75 % de los ingresos brutos |
+| Servicios municipales | 1.400 | 1,2 a 2 % del valor municipal de referencia |
+| Agua y cloacas | 1.078 | – (en módulos) |
+
+- **Límite de las tasas por servicios:** costo más hasta 30 % (Ley 1597, art. 109). El costo real no se conoce.
+- **Mayorías:** subir, mayoría absoluta de los presentes (art. 110); bajar con carácter general, 7 votos (art. 111).
+- **Trámites:** no se encontró con fuente qué puede cambiar el intendente por decreto en las habilitaciones de
+  Santa Rosa. Se trata como ordenanza de mayoría simple (art. 33). **Regla del juego.**
+
+**Ficticio:** el tope del 150 % de cada tasa; qué parte de lo no cobrado se consume, se invierte o se guarda; la
+actividad, la confianza y los índices de Economía; demoras y rampas; el costo y el efecto de simplificar trámites;
+los puntos de aprobación que cuesta subir o suma bajar. Todo está en `src/data/config.json` y `src/data/tasas.json`.

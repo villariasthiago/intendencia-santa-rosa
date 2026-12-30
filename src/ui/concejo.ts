@@ -8,7 +8,18 @@ import {
   votosNecesarios,
   type Regla,
 } from "../core/concejo";
-import { ajusteDeAreas, areas, proyectoVigente, tasas, pasosDe, nivelDe } from "../core/areas";
+import {
+  ajusteDeAreas,
+  areas,
+  castigoPorSubas,
+  hayRebajaEn,
+  haySubaEn,
+  nivelDe,
+  pasosDe,
+  proyectoVigente,
+  tasas,
+  valorCon,
+} from "../core/areas";
 import { prestamoDe } from "../core/caja";
 import { config } from "../core/config";
 import { impedimentoDeOrdenanza, negociar, nombreDeOrdenanza } from "../core/juego";
@@ -18,14 +29,14 @@ import { bancas, boton, crear, plata } from "./dom";
 
 export const ORDENANZAS: Ordenanza[] = [
   { tipo: "presupuesto", suba: false },
-  { tipo: "presupuesto", suba: true },
   { tipo: "prestamo" },
   { tipo: "concesion" },
+  { tipo: "tramites" },
   ...obras.filter((o) => o.grande).map((o) => ({ tipo: "obra", obraId: o.id }) as const),
 ];
 
 /** La mayoría que pide cada ordenanza, con su artículo de la Ley 1597. */
-function textoDeRegla(ordenanza: Ordenanza, regla: Regla): string {
+function textoDeRegla(estado: Estado, ordenanza: Ordenanza, regla: Regla): string {
   if (regla === "simple") {
     return "Mayoría simple (art. 33). Si hay empate dos veces, decide quien preside (art. 58 inc. 3).";
   }
@@ -33,8 +44,8 @@ function textoDeRegla(ordenanza: Ordenanza, regla: Regla): string {
     const articulo = ordenanza.tipo === "prestamo" ? "85" : "100";
     return `Pide dos tercios del Concejo, ${votosNecesarios(regla)} votos (art. ${articulo}).`;
   }
-  const articulo =
-    ordenanza.tipo === "obra" ? "33" : ordenanza.tipo === "presupuesto" && !ordenanza.suba ? "111" : "110";
+  let articulo = ordenanza.tipo === "obra" ? "33" : "110";
+  if (ordenanza.tipo === "presupuesto" && hayRebajaEn(estado, proyectoVigente(estado))) articulo = "111";
   return `Pide mayoría absoluta, ${votosNecesarios(regla)} votos (art. ${articulo}).`;
 }
 
@@ -54,12 +65,8 @@ function detalleDe(estado: Estado, ordenanza: Ordenanza): string[] {
         .filter((a) => !a.fija && Math.abs(proyecto.areas[a.id] - nivelDe(estado, a.id)) > 0.001)
         .map((a) => `${a.nombre}: ${Math.round(proyecto.areas[a.id] * 100)}% sobre 2027.`),
       ...tasas
-        .filter((t) => proyecto.tasas[t.id] !== pasosDe(estado, t.id))
-        .map((t) =>
-          t.pasos === 1
-            ? `${t.nombre}: ${proyecto.tasas[t.id] ? "se elimina" : "vuelve a cobrarse"}.`
-            : `${t.nombre}: ${proyecto.tasas[t.id] * 10}% menos.`,
-        ),
+        .filter((t) => Math.abs(proyecto.tasas[t.id] - pasosDe(estado, t.id)) > 1e-6)
+        .map((t) => `${t.nombre}: ${Math.round(valorCon(t, proyecto.tasas[t.id]) * 100)}% del valor de 2027.`),
     ];
     const gasto = ajusteDeAreas(proyecto.areas) - ajusteDeAreas(estado.areas);
     if (cambios.length && Math.abs(gasto) >= 1) {
@@ -67,7 +74,13 @@ function detalleDe(estado: Estado, ordenanza: Ordenanza): string[] {
     }
     if (!ordenanza.suba) {
       return cambios.length
-        ? ["Proyecto armado en la pestaña Presupuesto:", ...cambios]
+        ? [
+            "Proyecto armado en Presupuesto:",
+            ...cambios,
+            ...(haySubaEn(estado, proyecto)
+              ? [`Al aprobarlo la aprobación baja ${castigoPorSubas(estado, proyecto)} por las subas.`]
+              : []),
+          ]
         : ["Las tasas del año que viene siguen al día con la inflación."];
     }
     return [
@@ -80,6 +93,15 @@ function detalleDe(estado: Estado, ordenanza: Ordenanza): string[] {
     const { cuotas } = config.prestamo;
     const { monto, cuota } = prestamoDe(estado.mes);
     return [`Entran ${plata(monto)} y se devuelven en ${cuotas} cuotas de ${plata(cuota)}.`];
+  }
+  if (ordenanza.tipo === "tramites") {
+    const { costo, mesesHastaQueRinde, aprobacion } = config.tramites;
+    return [
+      "Unificar pedidos, sacar papeles repetidos, poner plazos y permitir el trámite digital.",
+      `Cuesta ${plata(costo)} una vez. +${aprobacion} al aprobarla.`,
+      `Desde los ${mesesHastaQueRinde} meses hay más aperturas y obras, y las bajas de tasas se sienten antes.`,
+      "Regla del juego: se trata como ordenanza. Los efectos son ficticios.",
+    ];
   }
   if (ordenanza.tipo === "concesion") {
     const { canon, mesesDeLicitacion, aprobacion } = config.concesion;
@@ -135,7 +157,7 @@ export function seccionDeConcejo(estado: Estado, elegida: string, acciones: Acci
     cuenta.append(crear("strong", `${aFavor} a favor`), crear("span", nota, faltan ? "baja" : "sube"));
     detalle.append(cuenta);
   }
-  detalle.append(crear("p", textoDeRegla(ordenanza, regla), "suave"));
+  detalle.append(crear("p", textoDeRegla(estado, ordenanza, regla), "suave"));
   detalle.append(...detalleDe(estado, ordenanza).map((l) => crear("p", l)));
 
   // Las bancas se pintan por voto, no por partido: llena, a favor; vacía, en contra.

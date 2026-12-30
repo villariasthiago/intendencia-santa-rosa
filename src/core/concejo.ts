@@ -1,4 +1,4 @@
-import { ajusteDeAreas, hayRebajaEn, proyectoVigente } from "./areas";
+import { ajusteDeAreas, hayRebajaEn, haySubaEn, proyectoVigente } from "./areas";
 import { config } from "./config";
 import { buscarObra } from "./obras";
 import {
@@ -21,10 +21,12 @@ export type Regla = "simple" | "absoluta" | "dosTercios";
 
 /** Ley 1597: arts. 33, 85, 100, 110 y 111. */
 export function reglaDe(ordenanza: Ordenanza, estado?: Estado): Regla {
-  // Rebajar tasas pide la mayoría de los miembros (art. 111).
-  const rebaja =
-    ordenanza.tipo === "presupuesto" && !!estado && hayRebajaEn(estado, proyectoVigente(estado));
-  if (rebaja) return "absoluta";
+  // Rebajar tasas pide la mayoría de los miembros (art. 111) y subirlas, la de los presentes (art. 110).
+  if (ordenanza.tipo === "presupuesto" && estado) {
+    const proyecto = proyectoVigente(estado);
+    if (hayRebajaEn(estado, proyecto) || haySubaEn(estado, proyecto)) return "absoluta";
+  }
+  if (ordenanza.tipo === "tramites") return "simple";
   if (ordenanza.tipo === "prestamo" || ordenanza.tipo === "concesion") return "dosTercios";
   if (ordenanza.tipo === "presupuesto" && !ordenanza.suba) return "simple";
   return "absoluta";
@@ -64,16 +66,18 @@ export function interesesDe(
     const proyecto = estado && proyectoVigente(estado);
     const recorta = !!proyecto && ajusteDeAreas(proyecto.areas) < ajusteDeAreas(estado!.areas) - 1;
     const rebaja = !!proyecto && hayRebajaEn(estado!, proyecto);
-    if (recorta || rebaja) {
+    const suba = !!proyecto && haySubaEn(estado!, proyecto);
+    if (recorta || rebaja || suba) {
       return {
-        favorece: [...(rebaja ? ["comercio"] : []), ...(recorta ? ["cuentas"] : [])],
-        perjudica: recorta ? ["servicios"] : [],
+        favorece: [...(rebaja ? ["comercio"] : []), ...(recorta || suba ? ["cuentas"] : [])],
+        perjudica: [...(recorta ? ["servicios"] : []), ...(suba && !rebaja ? ["comercio"] : [])],
       };
     }
     return ordenanza.suba
       ? { favorece: ["cuentas"], perjudica: ["comercio"] }
       : { favorece: ["servicios"], perjudica: [] };
   }
+  if (ordenanza.tipo === "tramites") return { favorece: ["comercio", "cuentas"], perjudica: [] };
   if (ordenanza.tipo === "prestamo") return { favorece: ["obras"], perjudica: ["cuentas"] };
   if (ordenanza.tipo === "concesion") {
     return { favorece: ["comercio", "cuentas"], perjudica: ["ambiente"] };

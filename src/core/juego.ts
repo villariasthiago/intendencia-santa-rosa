@@ -2,7 +2,7 @@
 import { alcanza, cuotas, dentroDelTopeDeDeuda, gastosFijos, ingresos, prestamoDe } from "./caja";
 import { claveDe, obrasPorVoto, revisarAliados, revisarCompromisos, votar } from "./concejo";
 import { config } from "./config";
-import { aplicarProyecto, efectosDeAreas, proyectoVigente } from "./areas";
+import { aplicarProyecto, castigoPorSubas, efectosDeAreas, proyectoVigente } from "./areas";
 import { eventosDelMes } from "./eventos";
 import { avanzarObras, buscarObra, cuotaDe, ponerEnMarcha } from "./obras";
 import { cambiarDeAnio, tocaPresupuesto } from "./presupuesto";
@@ -205,6 +205,7 @@ export function nombreDeOrdenanza(ordenanza: Ordenanza): string {
   }
   if (ordenanza.tipo === "prestamo") return "Préstamo";
   if (ordenanza.tipo === "concesion") return "Concesión en los parques";
+  if (ordenanza.tipo === "tramites") return "Simplificar trámites";
   return buscarObra(ordenanza.obraId)!.nombre;
 }
 
@@ -223,6 +224,10 @@ export function impedimentoDeOrdenanza(estado: Estado, ordenanza: Ordenanza): st
     }
   }
   if (ordenanza.tipo === "concesion" && estado.concesion) return "La concesión ya está aprobada.";
+  if (ordenanza.tipo === "tramites") {
+    if (estado.tramites !== undefined) return "La simplificación ya está aprobada.";
+    if (!alcanza(estado.caja, config.tramites.costo)) return "No alcanza la caja.";
+  }
   if (estado.votadasEsteMes.includes(claveDe(ordenanza))) return "Ya se votó este mes.";
   if (ordenanza.tipo === "prestamo" && estado.cuotasDePrestamo > 0) {
     return "Ya estás pagando un préstamo.";
@@ -284,6 +289,19 @@ export function proponerOrdenanza(
       ...(estado.proyecto && { proyecto: proyectoVigente(estado) }),
     };
     if (ordenanza.suba) nuevo.aprobacion = acotar(nuevo.aprobacion + config.tasas.aprobacion);
+    nuevo.aprobacion = acotar(nuevo.aprobacion - castigoPorSubas(estado, proyectoVigente(estado)));
+  } else if (aprobada && ordenanza.tipo === "tramites") {
+    nuevo.tramites = estado.mes;
+    nuevo.caja -= config.tramites.costo;
+    nuevo.aprobacion = acotar(nuevo.aprobacion + config.tramites.aprobacion);
+    nuevo.novedades = [
+      ...nuevo.novedades,
+      {
+        tipo: "economia",
+        texto: "Se unifican pedidos y hay plazos y trámite digital: abrir un local o construir lleva menos.",
+        detalle: "trámites",
+      },
+    ];
   } else if (aprobada && ordenanza.tipo === "prestamo") {
     const prestamo = prestamoDe(estado.mes);
     nuevo.caja += prestamo.monto;
@@ -423,6 +441,8 @@ export function cerrarMes(estado: Estado): Resultado {
     const aplicado = aplicarProyecto(estado, proyecto, estado.mes + 1);
     nuevo.areas = aplicado.areas;
     nuevo.rebajas = aplicado.rebajas;
+    nuevo.cambiosDeTasas = aplicado.cambiosDeTasas;
+    nuevo.resumen!.sucesos.push(...aplicado.sucesos);
     nuevo.proyecto = undefined;
     nuevo.aprobacion = acotar(nuevo.aprobacion + aplicado.aprobacion);
   }
