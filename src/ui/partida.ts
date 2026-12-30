@@ -8,9 +8,11 @@ import {
   iniciarObra,
   nuevaPartida,
   proponerOrdenanza,
+  recuento,
   resolverReclamo,
 } from "../core/juego";
 import { cuotaDe } from "../core/obras";
+import { tocaPresupuesto } from "../core/presupuesto";
 import { costoDe, plantillaDe } from "../core/reclamos";
 import { obras, type Estado, type Obra, type Reclamo, type Resultado } from "../core/tipos";
 import { ORDENANZAS, seccionDeConcejo } from "./concejo";
@@ -220,8 +222,7 @@ export function iniciarPartida(contenedor: HTMLElement, mapa: Mapa) {
         votar(o) {
           const r = proponerOrdenanza(e, o);
           if (!r.ok) return aplicar(r);
-          const si = r.votos.filter((v) => v.aFavor).length;
-          const texto = `${r.aprobada ? "Aprobada" : "Rechazada"}: ${si} a ${r.votos.length - si}.`;
+          const texto = `${r.aprobada ? "Aprobada" : "Rechazada"}: ${recuento(r.aprobada, r.votos)}.`;
           cambiar(r.estado);
           mensaje = texto;
           dibujar();
@@ -306,6 +307,22 @@ export function iniciarPartida(contenedor: HTMLElement, mapa: Mapa) {
         `Este mes entran ${plata(ingresos(e))} y salen ${plata(gastosFijos(e) + cuotas(e))}.`,
       ),
     );
+    if (tocaPresupuesto(e)) {
+      const limite = e.mes % 12 === 0 ? "Es el último mes: si no se aprueba, se prorroga." : "Hay tiempo hasta diciembre.";
+      contenedor.append(
+        crear("p", `Toca aprobar el presupuesto del año que viene. ${limite}`, "estado"),
+        boton("Ir al presupuesto", () => {
+          ordenanza = "presupuesto";
+          cambiarPestana("concejo");
+          irA(".concejo");
+        }),
+      );
+    }
+    if (e.prorrogado) {
+      contenedor.append(
+        crear("p", "Presupuesto prorrogado: tasas congeladas y sin obras grandes este año.", "estado"),
+      );
+    }
     if (e.resumen) contenedor.append(boton("Leer el último diario", verDiario, "enlace"));
     contenedor.append(barraDePestanas(e));
     if (mensaje) {

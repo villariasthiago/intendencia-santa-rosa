@@ -35,7 +35,7 @@ describe("fin de la partida", () => {
     expect(cerrarMes(final).ok).toBe(false);
     expect(iniciarObra(final, "garita", "Centro").ok).toBe(false);
     expect(resolverReclamo(final, 1, "parche").ok).toBe(false);
-    expect(proponerOrdenanza(final, { tipo: "tasas" }).ok).toBe(false);
+    expect(proponerOrdenanza(final, { tipo: "prestamo" }).ok).toBe(false);
   });
 
   it("la aprobación queda entre 0 y 100", () => {
@@ -78,6 +78,6 @@ describe("guardado", () => {
     expect(deserializar("hola")).toBeUndefined();
     expect(deserializar("null")).toBeUndefined();
     expect(deserializar('{"version":99,"estado":{}}')).toBeUndefined();
-    expect(deserializar('{"version":4,"estado":{}}')).toBeUndefined();
+    expect(deserializar('{"version":5,"estado":{}}')).toBeUndefined();
   });
 });

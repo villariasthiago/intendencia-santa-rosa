@@ -2,6 +2,7 @@ import { config } from "./config";
 import { buscarObra } from "./obras";
 import {
   concejales,
+  preside,
   type Compromiso,
   type Concejal,
   type Estado,
@@ -10,15 +11,43 @@ import {
   type Voto,
 } from "./tipos";
 
+/** Con 12 bancas: 7 y 8 votos (Ley 1597, art. 163). */
 export const MAYORIA = Math.floor(concejales.length / 2) + 1;
+export const DOS_TERCIOS = Math.ceil((concejales.length * 2) / 3);
+
+export type Regla = "simple" | "absoluta" | "dosTercios";
+
+/** Ley 1597: arts. 33, 85 y 110. */
+export function reglaDe(ordenanza: Ordenanza): Regla {
+  if (ordenanza.tipo === "prestamo") return "dosTercios";
+  if (ordenanza.tipo === "presupuesto" && !ordenanza.suba) return "simple";
+  return "absoluta";
+}
+
+export const votosNecesarios = (regla: Regla) => (regla === "dosTercios" ? DOS_TERCIOS : MAYORIA);
+
+/** En mayoría simple, el empate lo resuelve quien preside (art. 58 inc. 3). */
+export function seAprueba(regla: Regla, votos: Voto[]): boolean {
+  const aFavor = votos.filter((v) => v.aFavor).length;
+  if (regla === "simple" && aFavor * 2 === votos.length) {
+    return votos.some((v) => v.concejalId === preside && v.aFavor);
+  }
+  return aFavor >= votosNecesarios(regla);
+}
 
 export function claveDe(ordenanza: Ordenanza): string {
-  return ordenanza.tipo === "obra" ? `obra:${ordenanza.obraId}` : ordenanza.tipo;
+  if (ordenanza.tipo === "obra") return `obra:${ordenanza.obraId}`;
+  if (ordenanza.tipo === "presupuesto" && ordenanza.suba) return "presupuesto:suba";
+  return ordenanza.tipo;
 }
 
 /** A qué intereses favorece y a cuáles perjudica cada ordenanza. */
 export function interesesDe(ordenanza: Ordenanza): { favorece: string[]; perjudica: string[] } {
-  if (ordenanza.tipo === "tasas") return { favorece: ["cuentas"], perjudica: ["comercio"] };
+  if (ordenanza.tipo === "presupuesto") {
+    return ordenanza.suba
+      ? { favorece: ["cuentas"], perjudica: ["comercio"] }
+      : { favorece: ["servicios"], perjudica: [] };
+  }
   if (ordenanza.tipo === "prestamo") return { favorece: ["obras"], perjudica: ["cuentas"] };
   const ambiental = ordenanza.obraId !== "pavimento";
   return {
@@ -46,7 +75,7 @@ export function votar(estado: Estado, ordenanza: Ordenanza): { aprobada: boolean
     concejalId: c.id,
     aFavor: votoDe(c, estado, ordenanza),
   }));
-  return { aprobada: votos.filter((v) => v.aFavor).length >= MAYORIA, votos };
+  return { aprobada: seAprueba(reglaDe(ordenanza), votos), votos };
 }
 
 /**

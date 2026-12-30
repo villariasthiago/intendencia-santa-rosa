@@ -1,17 +1,24 @@
 /** Pestaña del Concejo: ordenanzas, intención de voto y negociación. */
-import { claveDe, MAYORIA, votar } from "../core/concejo";
+import { claveDe, reglaDe, votar, votosNecesarios, type Regla } from "../core/concejo";
 import { prestamoDe } from "../core/caja";
 import { config } from "../core/config";
 import { impedimentoDeOrdenanza, negociar, nombreDeOrdenanza } from "../core/juego";
 import { buscarObra, cuotaDe } from "../core/obras";
-import { bloques, concejales, obras, type Estado, type Ordenanza, type Resultado } from "../core/tipos";
+import { bloques, concejales, obras, preside, type Estado, type Ordenanza, type Resultado } from "../core/tipos";
 import { boton, crear, plata } from "./dom";
 
 export const ORDENANZAS: Ordenanza[] = [
-  { tipo: "tasas" },
+  { tipo: "presupuesto", suba: false },
+  { tipo: "presupuesto", suba: true },
   { tipo: "prestamo" },
   ...obras.filter((o) => o.grande).map((o) => ({ tipo: "obra", obraId: o.id }) as const),
 ];
+
+const REGLAS: Record<Regla, string> = {
+  simple: "Mayoría simple; si hay empate, desempata quien preside.",
+  absoluta: `Pide mayoría absoluta: ${votosNecesarios("absoluta")} votos.`,
+  dosTercios: `Pide dos tercios del Concejo: ${votosNecesarios("dosTercios")} votos.`,
+};
 
 export interface AccionesDeConcejo {
   elegir(clave: string): void;
@@ -20,10 +27,11 @@ export interface AccionesDeConcejo {
 }
 
 function detalleDe(estado: Estado, ordenanza: Ordenanza): string[] {
-  if (ordenanza.tipo === "tasas") {
+  if (ordenanza.tipo === "presupuesto") {
     const { suba, aprobacion, maximoDeSubas } = config.tasas;
+    if (!ordenanza.suba) return ["Las tasas del año que viene siguen al día con la inflación."];
     return [
-      `Las tasas suben ${suba * 100}% y la aprobación baja ${-aprobacion}.`,
+      `Las tasas suben ${suba * 100}% desde enero y la aprobación baja ${-aprobacion} al aprobarlo.`,
       `Subidas hechas: ${estado.subasDeTasas} de ${maximoDeSubas}.`,
     ];
   }
@@ -48,6 +56,7 @@ export function seccionDeConcejo(estado: Estado, elegida: string, acciones: Acci
   const seccion = crear("section", "", "concejo");
   const ordenanza = ORDENANZAS.find((o) => claveDe(o) === elegida) ?? ORDENANZAS[0];
   const clave = claveDe(ordenanza);
+  const regla = reglaDe(ordenanza);
 
   const lista = crear("div", "", "ordenanzas");
   for (const o of ORDENANZAS) {
@@ -61,17 +70,17 @@ export function seccionDeConcejo(estado: Estado, elegida: string, acciones: Acci
     lista.append(b);
   }
   seccion.append(crear("h2", "Ordenanzas"), lista);
-  seccion.append(...detalleDe(estado, ordenanza).map((l) => crear("p", l)));
+  seccion.append(...[...detalleDe(estado, ordenanza), REGLAS[regla]].map((l) => crear("p", l)));
 
   const impedimento = impedimentoDeOrdenanza(estado, ordenanza);
-  const { votos } = votar(estado, ordenanza);
+  const { votos, aprobada } = votar(estado, ordenanza);
   const aFavor = votos.filter((v) => v.aFavor).length;
-  const faltan = Math.max(0, MAYORIA - aFavor);
+  const faltan = aprobada ? 0 : Math.max(1, votosNecesarios(regla) - aFavor);
   if (impedimento) {
     seccion.append(crear("p", impedimento, "estado"));
   } else {
     const cuenta = faltan
-      ? `${faltan === 1 ? "Falta" : "Faltan"} ${faltan} para la mayoría.`
+      ? `${faltan === 1 ? "Falta" : "Faltan"} ${faltan} para aprobarla.`
       : "Alcanza para aprobarla.";
     seccion.append(crear("p", `A favor: ${aFavor} de ${concejales.length}. ${cuenta}`, "estado"));
     seccion.append(boton("Llevar a votación", () => acciones.votar(ordenanza), "", "votar"));
@@ -104,7 +113,7 @@ export function seccionDeConcejo(estado: Estado, elegida: string, acciones: Acci
       fila.dataset.concejal = c.id;
       const voto = impedimento ? "" : aFavorDe ? "✔ A favor" : "✘ En contra";
       fila.append(
-        crear("strong", c.nombre),
+        crear("strong", c.id === preside ? `${c.nombre} (preside)` : c.nombre),
         crear("p", `Le importa: ${c.interes}. Lealtad: ${estado.lealtades[c.id]}.`),
         crear("p", voto, aFavorDe ? "a-favor" : "en-contra"),
       );

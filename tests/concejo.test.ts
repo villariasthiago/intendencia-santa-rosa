@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MAYORIA, revisarCompromisos, votar } from "../src/core/concejo";
+import { DOS_TERCIOS, MAYORIA, revisarCompromisos, seAprueba, votar } from "../src/core/concejo";
 import { config } from "../src/core/config";
 import { iniciarObra, negociar, proponerOrdenanza } from "../src/core/juego";
 import { concejales, type Estado, type Ordenanza } from "../src/core/tipos";
@@ -20,10 +20,27 @@ function proponer(estado: Estado, ordenanza: Ordenanza) {
 }
 
 describe("concejo", () => {
-  it("necesita mayoría absoluta", () => {
-    expect(MAYORIA).toBe(6);
-    expect(votar(conLealtades(5), prestamo).aprobada).toBe(false);
-    expect(votar(conLealtades(6), prestamo).aprobada).toBe(true);
+  it("son 12 bancas, con las mayorías de la ley", () => {
+    expect(concejales).toHaveLength(12);
+    expect([MAYORIA, DOS_TERCIOS]).toEqual([7, 8]);
+  });
+
+  it("el préstamo pide dos tercios y las obras grandes, mayoría absoluta", () => {
+    const obra: Ordenanza = { tipo: "obra", obraId: "desague" };
+    expect(votar(conLealtades(7), prestamo).aprobada).toBe(false);
+    expect(votar(conLealtades(8), prestamo).aprobada).toBe(true);
+    expect(votar(conLealtades(6), obra).aprobada).toBe(false);
+    expect(votar(conLealtades(7), obra).aprobada).toBe(true);
+  });
+
+  it("el empate solo se desempata en mayoría simple, según quien preside", () => {
+    const votos = (ids: number[]) =>
+      concejales.map((c, i) => ({ concejalId: c.id, aFavor: ids.includes(i) }));
+    const conPresidencia = votos([0, 1, 2, 3, 4, 5]);
+    const sinPresidencia = votos([1, 2, 3, 4, 5, 6]);
+    expect(seAprueba("simple", conPresidencia)).toBe(true);
+    expect(seAprueba("simple", sinPresidencia)).toBe(false);
+    expect(seAprueba("absoluta", conPresidencia)).toBe(false);
   });
 
   it("un préstamo aprobado suma caja y cuotas", () => {
@@ -45,14 +62,6 @@ describe("concejo", () => {
     });
   });
 
-  it("subir tasas cuesta aprobación y tiene un máximo", () => {
-    const { estado } = proponer(conLealtades(11), { tipo: "tasas" });
-    expect(estado.subasDeTasas).toBe(1);
-    expect(estado.aprobacion).toBe(config.aprobacionInicial + config.tasas.aprobacion);
-    const tope = { ...conLealtades(11), subasDeTasas: config.tasas.maximoDeSubas };
-    expect(proponerOrdenanza(tope, { tipo: "tasas" }).ok).toBe(false);
-  });
-
   it("una obra grande aprobada se pone en marcha", () => {
     const { estado } = proponer(conLealtades(11), { tipo: "obra", obraId: "desague" });
     expect(estado.obras.map((o) => o.obraId)).toEqual(["desague"]);
@@ -60,26 +69,26 @@ describe("concejo", () => {
   });
 
   it("negociar asegura el voto que faltaba", () => {
-    const antes = conLealtades(5);
-    const conPromesa = estadoDe(negociar(antes, "c6", "garita", prestamo));
+    const antes = conLealtades(7);
+    const conPromesa = estadoDe(negociar(antes, "c8", "garita", prestamo));
     const { aprobada, estado } = proponer(conPromesa, prestamo);
     expect(aprobada).toBe(true);
     expect(estado.compromisos[0].votado).toBe(true);
   });
 
   it("la promesa sirve solo para esa ordenanza", () => {
-    const estado = estadoDe(negociar(conLealtades(5), "c6", "garita", prestamo));
-    expect(votar(estado, { tipo: "tasas" }).aprobada).toBe(false);
+    const estado = estadoDe(negociar(conLealtades(6), "c8", "garita", prestamo));
+    expect(votar(estado, { tipo: "obra", obraId: "desague" }).aprobada).toBe(false);
   });
 
   it("votar y después cumplir cierra el compromiso", () => {
-    const prometido = estadoDe(negociar(conLealtades(5), "c6", "garita", prestamo));
+    const prometido = estadoDe(negociar(conLealtades(7), "c8", "garita", prestamo));
     const votado = proponer(prometido, prestamo).estado;
     expect(estadoDe(iniciarObra(votado, "garita", "Centro")).compromisos).toHaveLength(0);
   });
 
   it("cumplir antes de votar mantiene el voto prometido", () => {
-    const prometido = estadoDe(negociar(conLealtades(5), "c6", "garita", prestamo));
+    const prometido = estadoDe(negociar(conLealtades(7), "c8", "garita", prestamo));
     const cumplido = estadoDe(iniciarObra(prometido, "garita", "Centro"));
     const { aprobada, estado } = proponer(cumplido, prestamo);
     expect(aprobada).toBe(true);
@@ -87,11 +96,11 @@ describe("concejo", () => {
   });
 
   it("una promesa cumplida no vence ni cuesta lealtad", () => {
-    const prometido = estadoDe(negociar(conLealtades(5), "c6", "garita", prestamo));
+    const prometido = estadoDe(negociar(conLealtades(7), "c8", "garita", prestamo));
     const cumplido = estadoDe(iniciarObra(prometido, "garita", "Centro"));
     const despues = revisarCompromisos({ ...cumplido, mes: 12 });
     expect(despues.sucesos).toHaveLength(0);
-    expect(despues.lealtades.c6).toBe(cumplido.lealtades.c6);
+    expect(despues.lealtades.c8).toBe(cumplido.lealtades.c8);
     expect(votar({ ...cumplido, mes: 12 }, prestamo).aprobada).toBe(true);
   });
 

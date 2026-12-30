@@ -1,8 +1,9 @@
 /** Punto de entrada del motor. Ninguna función modifica el estado que recibe. */
-import { alcanza, cuotas, gastosFijos, ingresos, prestamoDe } from "./caja";
+import { alcanza, cuotas, dentroDelTopeDeDeuda, gastosFijos, ingresos, prestamoDe } from "./caja";
 import { claveDe, revisarCompromisos, votar } from "./concejo";
 import { config } from "./config";
 import { avanzarObras, buscarObra, cuotaDe, ponerEnMarcha } from "./obras";
+import { cambiarDeAnio, tocaPresupuesto } from "./presupuesto";
 import { puntaje } from "./puntaje";
 import {
   avanzarReclamos,
@@ -38,6 +39,7 @@ export function nuevaPartida(barrios: string[], semilla: number): Estado {
     aprobacion: config.aprobacionInicial,
     mesesEnRojo: 0,
     subasDeTasas: 0,
+    prorrogado: false,
     cuotasDePrestamo: 0,
     cuotaDePrestamo: 0,
     reclamos: [],
@@ -99,6 +101,10 @@ function impedimento(estado: Estado, obraId: string, barrio?: string): string | 
   if (obra.grande && hechas.length > 0) return "Esa obra ya se hizo o está en marcha.";
   if (hechas.some((o) => !o.terminada)) return "Ya hay una obra así en marcha.";
   if (hechas.some((o) => o.barrio === barrio)) return "Ese barrio ya tiene esa obra.";
+  // El presupuesto es el límite del gasto (art. 68). Regla de juego: prorrogado, sin obras grandes.
+  if (obra.grande && estado.prorrogado) {
+    return "Con el presupuesto prorrogado no hay partida para obras grandes.";
+  }
   if (!alcanza(estado.caja, cuotaDe(obraId, estado.mes))) return "No alcanza la caja.";
 }
 
@@ -112,19 +118,36 @@ export function iniciarObra(estado: Estado, obraId: string, barrio: string): Res
 }
 
 export function nombreDeOrdenanza(ordenanza: Ordenanza): string {
-  if (ordenanza.tipo === "tasas") return "Suba de tasas";
+  if (ordenanza.tipo === "presupuesto") {
+    return ordenanza.suba ? "Presupuesto con suba de tasas" : "Presupuesto";
+  }
   if (ordenanza.tipo === "prestamo") return "Préstamo";
   return buscarObra(ordenanza.obraId)!.nombre;
 }
 
 /** Motivo por el que una ordenanza no se puede tratar, si lo hay. */
 export function impedimentoDeOrdenanza(estado: Estado, ordenanza: Ordenanza): string | undefined {
-  if (estado.votadasEsteMes.includes(claveDe(ordenanza))) return "Ya se votó este mes.";
-  if (ordenanza.tipo === "tasas" && estado.subasDeTasas >= config.tasas.maximoDeSubas) {
-    return "No se pueden subir más las tasas.";
+  // Las dos versiones del presupuesto son el mismo proyecto: una votación por mes.
+  const yaVotada = estado.votadasEsteMes.some((c) => c.split(":")[0] === ordenanza.tipo);
+  if (ordenanza.tipo === "presupuesto") {
+    if (estado.presupuestoAprobado) return "El presupuesto del año que viene ya está aprobado.";
+    if (!tocaPresupuesto(estado)) {
+      return "El presupuesto se presenta de octubre a diciembre, en los primeros tres años.";
+    }
+    if (yaVotada) return "Ya se votó este mes.";
+    if (ordenanza.suba && estado.subasDeTasas >= config.tasas.maximoDeSubas) {
+      return "No se pueden subir más las tasas.";
+    }
   }
+  if (estado.votadasEsteMes.includes(claveDe(ordenanza))) return "Ya se votó este mes.";
   if (ordenanza.tipo === "prestamo" && estado.cuotasDePrestamo > 0) {
     return "Ya estás pagando un préstamo.";
+  }
+  if (ordenanza.tipo === "prestamo") {
+    const { cuota } = prestamoDe(estado.mes);
+    if (!dentroDelTopeDeDeuda(cuota, config.prestamo.cuotas, ingresos(estado))) {
+      return "La cuota supera el tope de deuda que fija la ley.";
+    }
   }
   if (ordenanza.tipo === "obra") {
     const motivo = impedimento(estado, ordenanza.obraId);
@@ -133,13 +156,19 @@ export function impedimentoDeOrdenanza(estado: Estado, ordenanza: Ordenanza): st
   }
 }
 
-function votacionComoSuceso(ordenanza: Ordenanza, aprobada: boolean, votos: Voto[]): Suceso {
+/** "7 a 5"; en un empate aprobado aclara cómo se definió. */
+export function recuento(aprobada: boolean, votos: Voto[]): string {
   const si = votos.filter((v) => v.aFavor).length;
+  const desempate = aprobada && si * 2 === votos.length ? ", con el desempate de quien preside" : "";
+  return `${si} a ${votos.length - si}${desempate}`;
+}
+
+function votacionComoSuceso(ordenanza: Ordenanza, aprobada: boolean, votos: Voto[]): Suceso {
   const nombre = nombreDeOrdenanza(ordenanza);
   const resultado = aprobada ? "aprobó" : "rechazó";
   return {
     tipo: aprobada ? "aprobada" : "rechazada",
-    texto: `El Concejo ${resultado}: ${nombre} (${si} a ${votos.length - si}).`,
+    texto: `El Concejo ${resultado}: ${nombre} (${recuento(aprobada, votos)}).`,
     detalle: nombre,
   };
 }
@@ -162,9 +191,10 @@ export function proponerOrdenanza(
       .map((c) => (c.ordenanza === clave ? { ...c, votado: true } : c))
       .filter((c) => !(c.votado && c.cumplido)),
   };
-  if (aprobada && ordenanza.tipo === "tasas") {
-    nuevo.subasDeTasas++;
-    nuevo.aprobacion = acotar(nuevo.aprobacion + config.tasas.aprobacion);
+  if (aprobada && ordenanza.tipo === "presupuesto") {
+    // La suba rige desde enero, pero el malestar es inmediato.
+    nuevo.presupuestoAprobado = { suba: ordenanza.suba };
+    if (ordenanza.suba) nuevo.aprobacion = acotar(nuevo.aprobacion + config.tasas.aprobacion);
   } else if (aprobada && ordenanza.tipo === "prestamo") {
     const prestamo = prestamoDe(estado.mes);
     nuevo.caja += prestamo.monto;
@@ -238,8 +268,11 @@ export function cerrarMes(estado: Estado): Resultado {
   );
   const mesesEnRojo = caja < 0 ? estado.mesesEnRojo + 1 : 0;
 
+  const { sucesos: delAnio, ...anio } = cambiarDeAnio(estado);
+
   const nuevo: Estado = {
     ...estado,
+    ...anio,
     caja,
     aprobacion,
     mesesEnRojo,
@@ -260,7 +293,7 @@ export function cerrarMes(estado: Estado): Resultado {
       cambioDeAprobacion: aprobacion - estado.aprobacion,
       caja,
       aprobacion,
-      sucesos: [...estado.novedades, ...obras.sucesos, ...reclamos.sucesos, ...concejo.sucesos],
+      sucesos: [...estado.novedades, ...obras.sucesos, ...reclamos.sucesos, ...concejo.sucesos, ...delAnio],
     },
   };
 

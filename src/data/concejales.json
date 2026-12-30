@@ -1,5 +1,6 @@
 {
   "ficticio": true,
+  "preside": "c1",
   "bloques": [
     {
       "id": "calden",
@@ -103,6 +104,13 @@
       "bloque": "cuentas",
       "lealtad": 22,
       "interes": "cuentas"
+    },
+    {
+      "id": "c12",
+      "nombre": "Ramiro Echagüe",
+      "bloque": "cuentas",
+      "lealtad": 24,
+      "interes": "comercio"
     }
   ]
 }

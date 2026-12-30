@@ -41,6 +41,12 @@
     "castigoAlBloque": 10,
     "castigoEnAprobacion": 4
   },
+  "presupuesto": {
+    "mesDePresentacion": 10
+  },
+  "deuda": {
+    "servicioMaximoSobreRecursos": 0.25
+  },
   "tasas": {
     "suba": 0.1,
     "aprobacion": -5,

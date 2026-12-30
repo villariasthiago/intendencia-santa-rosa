@@ -48,10 +48,10 @@ describe("diario", () => {
   });
 
   it("la votación del mes sale en el diario", () => {
-    const votacion = proponerOrdenanza(partida(), { tipo: "tasas" });
+    const votacion = proponerOrdenanza(partida(), { tipo: "prestamo" });
     if (!votacion.ok) throw new Error(votacion.motivo);
     const cerrado = estadoDe(cerrarMes(votacion.estado));
-    expect(cerrado.resumen!.sucesos[0].texto).toMatch(/El Concejo (aprobó|rechazó): Suba de tasas/);
+    expect(cerrado.resumen!.sucesos[0].texto).toMatch(/El Concejo (aprobó|rechazó): Préstamo/);
     expect(cerrado.novedades.every((s) => s.tipo === "vuelta")).toBe(true);
   });
 });

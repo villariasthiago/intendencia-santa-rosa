@@ -5,7 +5,7 @@ correr `npm test` y `npm run build`, hacer commit y explicar cómo probarla.
 Al terminar, marcar la casilla.
 
 - [x] Mandato de 48 meses
-- [ ] R1. Reglas legales
+- [x] R1. Reglas legales
 - [ ] R2. Partidos reales y elecciones
 - [ ] R3. Problemas reales de Santa Rosa
 - [ ] R4. Eje liberal y reelección

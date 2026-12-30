@@ -1,6 +1,12 @@
 import { alcanza } from "../src/core/caja";
 import { config } from "../src/core/config";
-import { cerrarMes, iniciarObra, nuevaPartida, resolverReclamo } from "../src/core/juego";
+import {
+  cerrarMes,
+  iniciarObra,
+  nuevaPartida,
+  proponerOrdenanza,
+  resolverReclamo,
+} from "../src/core/juego";
 import { costoDe, plantillaDe } from "../src/core/reclamos";
 import { obras, type Estado, type Resultado } from "../src/core/tipos";
 
@@ -14,11 +20,17 @@ export function estadoDe(resultado: Resultado | { ok: false; motivo: string }): 
 
 export type Estrategia = (estado: Estado) => Estado;
 
+/** Presenta el presupuesto sin suba cuando toca; si no sale, reintenta al mes siguiente. */
+export function presentarPresupuesto(e: Estado): Estado {
+  const r = proponerOrdenanza(e, { tipo: "presupuesto", suba: false });
+  return r.ok ? r.estado : e;
+}
+
 export const noHacerNada: Estrategia = (e) => e;
 
 /** Atiende primero lo más urgente, con la opción intermedia o la barata, cuidando la caja. */
 export const prudente: Estrategia = (estado) => {
-  let e = estado;
+  let e = presentarPresupuesto(estado);
   const orden = { protesta: 0, grave: 1, nuevo: 2 };
   for (const r of [...e.reclamos].sort((a, b) => orden[a.gravedad] - orden[b.gravedad])) {
     if (r.arreglo) continue;
@@ -36,7 +48,7 @@ export const prudente: Estrategia = (estado) => {
 
 /** Siempre lo más caro, mientras el descubierto lo permita. */
 export const derrochona: Estrategia = (estado) => {
-  let e = estado;
+  let e = presentarPresupuesto(estado);
   for (const r of e.reclamos) {
     if (r.arreglo) continue;
     const caras = [...plantillaDe(r).opciones].reverse();
@@ -52,7 +64,7 @@ export const derrochona: Estrategia = (estado) => {
 
 function siempre(indice: 0 | -1): Estrategia {
   return (estado) => {
-    let e = estado;
+    let e = presentarPresupuesto(estado);
     for (const r of e.reclamos) {
       if (r.arreglo) continue;
       const opcion = plantillaDe(r).opciones.at(indice)!;
@@ -69,7 +81,7 @@ export const siempreCara = siempre(-1);
 
 /** Primero lo urgente: de fondo si queda plata, parche si no. No hace obras. */
 export const mixta: Estrategia = (estado) => {
-  let e = estado;
+  let e = presentarPresupuesto(estado);
   const orden = { protesta: 0, grave: 1, nuevo: 2 };
   for (const r of [...e.reclamos].sort((a, b) => orden[a.gravedad] - orden[b.gravedad])) {
     if (r.arreglo) continue;

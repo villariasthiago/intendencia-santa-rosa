@@ -32,10 +32,44 @@
 
 ## Reglas municipales
 
-- **Mandato del intendente:** 4 años, con reelección (48 turnos en el juego).
-  Ley provincial 1597, art. 9:
+Consultadas el 2026-12-30.
+
+- **Ley 1597**, Orgánica de Municipalidades y Comisiones de Fomento:
   https://asesorialetradadegobierno.lapampa.gob.ar/images/stories/Archivos/AsesoriaLetrada/Leyes/LEY_N_1597.pdf
-  (consultada el 2026-12-28; puede no incluir las últimas modificaciones).
+  - Texto actualizado, usado para contrastar:
+    https://www.argentina.gob.ar/normativa/provincial/ley-1597-123456789-0abc-defg-746-0000lvorpyel/actualizacion
+- **Constitución de La Pampa**, arts. 115 a 124 (copia de la Universidad de Palermo, no oficial):
+  https://www.palermo.edu/derecho/inejep/documentacion-archivos/legislacion-y-derecho-comparado/ARGENTINA/1-Constitucion-de-la-Provincia-de-La-Pampa.pdf
+
+| Regla | Artículo (Ley 1597) | En el juego |
+|---|---|---|
+| Mandato de 4 años con reelección | 9 | 48 turnos |
+| Santa Rosa tiene 12 concejales | 11 y 166 | 12 bancas |
+| Mayoría absoluta: 7 votos; dos tercios: 8 | 163 | Igual |
+| Ordenanzas: mayoría simple de los presentes | 33 | Presupuesto sin suba de tasas |
+| Ordenanzas especiales que autorizan gastos: mitad más uno del cuerpo | 33 | Obras grandes, 7 votos |
+| Crear o aumentar tasas: mayoría absoluta de los presentes, voto nominal | 110 | Presupuesto con suba, 7 votos |
+| Empréstitos: dos tercios del total | 85 (Constitución, art. 123 inc. 3) | Préstamo, 8 votos |
+| La deuda no puede comprometer más del 25% de las rentas ordinarias | 86 inc. 3 | Se controla al pedir el préstamo |
+| Preside el Concejo y desempata con doble voto | 28 y 58 inc. 3 | Solo en mayoría simple |
+| Presupuesto y tarifaria anuales, a propuesta del Ejecutivo | 37 y 67 inc. 10; Constitución, art. 123 inc. 2 | Se presentan de octubre a diciembre |
+| Si al 31 de diciembre no están aprobados, se prorrogan | 37 | Tasas congeladas en pesos |
+| El presupuesto es el límite del gasto | 68 | Prorrogado, no hay obras grandes (regla de juego) |
+| El ejercicio va del 1 de enero al 31 de diciembre | 38 | El mes 1 es enero |
+| El intendente administra y ejecuta | 65 y 67 | Reclamos y obras barriales sin votación |
+
+### Interpretaciones y simplificaciones
+
+- El presupuesto general no se trata como "ordenanza especial que autoriza gastos": sin suba
+  de tasas sale por mayoría simple.
+- El doble voto no se usa para completar una mayoría absoluta ni los dos tercios.
+- El Concejo sesiona siempre con los 12.
+- El mandato real no empieza en enero; en el juego sí, y se arranca con el presupuesto heredado.
+- En el cuarto año no se presenta presupuesto: corresponde al mandato siguiente.
+- No están en el juego: veto (art. 34, todas las ordenanzas las propone el jugador), informe y
+  comisión previos al empréstito (arts. 86 y 87), tope de las tasas retributivas (art. 109),
+  mayoría para rebajar tasas (art. 111) y consulta popular (art. 138).
+- No se cruzó con apuntes de derecho público.
 
 ## Valores ficticios
 

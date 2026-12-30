@@ -6,11 +6,14 @@ export function factorDePrecios(mes: number): number {
   return (1 + config.inflacionMensual) ** (mes - 1);
 }
 
-export function ingresos({ mes, subasDeTasas }: Estado): number {
+/** Las tasas prorrogadas quedan en los pesos de diciembre del año anterior. */
+export function ingresos({ mes, subasDeTasas, prorrogado }: Estado): number {
   const { coparticipacion, tasas, transferencias } = config.ingresos;
-  const base = coparticipacion + tasas * (1 + config.tasas.suba * subasDeTasas) + transferencias;
-  const factor = (1 + config.inflacionMensual * config.indexacionDeIngresos) ** (mes - 1);
-  return Math.round(base * factor);
+  const indice = (m: number) =>
+    (1 + config.inflacionMensual * config.indexacionDeIngresos) ** (m - 1);
+  const mesDeLasTasas = prorrogado ? Math.floor((mes - 1) / 12) * 12 : mes;
+  const deTasas = tasas * (1 + config.tasas.suba * subasDeTasas) * indice(mesDeLasTasas);
+  return Math.round((coparticipacion + transferencias) * indice(mes) + deTasas);
 }
 
 export function gastosFijos({ mes }: Estado): number {
@@ -22,6 +25,12 @@ export function prestamoDe(mes: number) {
   const { monto, cuota } = config.prestamo;
   const factor = factorDePrecios(mes);
   return { monto: Math.round(monto * factor), cuota: Math.round(cuota * factor) };
+}
+
+/** Tope del servicio anual de la deuda sobre los recursos (Ley 1597, art. 86). */
+export function dentroDelTopeDeDeuda(cuota: number, cuotasPorAnio: number, ingresoMensual: number) {
+  const tope = ingresoMensual * 12 * config.deuda.servicioMaximoSobreRecursos;
+  return cuota * Math.min(12, cuotasPorAnio) <= tope;
 }
 
 /** Cuotas de obras y préstamos que vencen este mes. */

@@ -11,6 +11,8 @@ export const plantillas: PlantillaReclamo[] = reclamosJson;
 export const obras: Obra[] = obrasJson;
 export const concejales: Concejal[] = concejo.concejales;
 export const bloques = concejo.bloques;
+/** Id de quien preside el Concejo: desempata con doble voto. */
+export const preside: string = concejo.preside;
 
 export const GRAVEDADES = ["nuevo", "grave", "protesta"] as const;
 export type Gravedad = (typeof GRAVEDADES)[number];
@@ -43,7 +45,10 @@ export interface ObraEnMarcha {
   terminada: boolean;
 }
 
-export type Ordenanza = { tipo: "tasas" } | { tipo: "prestamo" } | { tipo: "obra"; obraId: string };
+export type Ordenanza =
+  /** Presupuesto y tarifaria del año siguiente, con o sin suba de tasas. */
+  | { tipo: "presupuesto"; suba: boolean }
+  | { tipo: "prestamo" } | { tipo: "obra"; obraId: string };
 
 export interface Compromiso {
   concejalId: string;
@@ -69,7 +74,8 @@ export type TipoDeSuceso =
   | "promesaRota"
   | "aprobada"
   | "rechazada"
-  | "vuelta";
+  | "vuelta"
+  | "prorroga";
 
 export interface Suceso {
   tipo: TipoDeSuceso;
@@ -102,6 +108,10 @@ export interface Estado {
   aprobacion: number;
   mesesEnRojo: number;
   subasDeTasas: number;
+  /** El del año que viene, ya votado y todavía sin regir. */
+  presupuestoAprobado?: { suba: boolean };
+  /** Este año rige el presupuesto anterior porque no se aprobó uno nuevo. */
+  prorrogado: boolean;
   cuotasDePrestamo: number;
   /** Fija desde que se pide el préstamo. */
   cuotaDePrestamo: number;
