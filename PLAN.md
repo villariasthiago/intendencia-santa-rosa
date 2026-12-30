@@ -13,10 +13,15 @@ Al terminar, marcar la casilla.
 - [x] R4a. Decir que no: rechazar, patear y derivar
 - [x] R5a. Economía real
 - [x] R4b. Presupuesto por área y tasas
+- [ ] D1. Pantalla nueva: barras, menú, panel y mapa de fondo
+- [ ] D2. Reclamos y Obras
+- [ ] D3. Concejo y Presupuesto
+- [ ] D4. Campaña, diario, final y celular
+- [ ] R4b2. Tasas libres y economía privada (después de D4)
 - [ ] R4c. Organigrama y planta
 - [ ] R4d. Reelección
 - [ ] R5b. Equilibrio final
-- [ ] M1 a M4. Mapa 3D (va en paralelo; ver la sección M)
+- [ ] M3 y M4. Mapa 3D (M1 y M2 hechas; ver la sección M)
 
 ## R1. Reglas legales
 - Leer la Constitución de La Pampa, la ley de municipios y los apuntes de derecho público.
@@ -173,8 +178,13 @@ Ciudad en 3D con contornos reales y dibujo propio (MapLibre). No copiar el aspec
 
 No empezar M3 ni M4 sin el OK.
 
+## D. Diseño nuevo de la pantalla
+Reglas, medidas y pruebas en DISENO.md. Aprobado por Thiago el 30/12/2026.
+D1 a D4 se hacen seguidas, sin esperar el OK entre una y otra, con un commit por etapa. Al terminar D4, parar.
+R4c se hace después y usa el panel ancho, en el lugar "Municipio" del menú.
+
 ## R4. Eje liberal y reelección
-Se hace en partes, en este orden: R4a, R5a, R4b, R4c, R4d y R5b. Una por vez.
+Se hace en partes, en este orden: R4a, R5a, R4b, R4b2, R4c, R4d y R5b. Una por vez.
 R5a va antes que R4b porque los recortes necesitan la plata a escala real.
 
 **Reglas para todas las partes**
@@ -254,6 +264,68 @@ Hoy un reclamo solo se paga o se deja empeorar. Cada uno suma estas salidas, ade
 **Tasas: pruebas**
 - La baja no se aprueba con 6 votos y sí con 7.
 - Bajar tasas sin compensar empeora la caja; con ahorro o más actividad puede cerrar.
+
+## R4b2. Tasas libres y economía privada
+Plan aprobado por Thiago el 30/12/2026: programarla sin volver a pedir el OK. Frenar solo si hay que cambiar
+una regla de acá o aflojar una prueba. Va después de D4 (usa la pantalla nueva) y antes de R4c.
+Reemplaza de R4b los pasos fijos de 10 %, el botón "Eliminar" y la suba única del 4 %.
+
+**Elegir el número**
+- Cada tasa candidata se lleva al valor que quiera el jugador, con barra y con número escrito. El mínimo es 0.
+- Seguridad e higiene y servicios municipales: mostrar la alícuota real vigente y la elegida. Tienen escalas
+  (0,6 a 0,75 % y 1,2 a 2 %, RECAUDACION.md): todas cambian en la misma proporción.
+- Las que se cobran en módulos se eligen como porcentaje del valor actual (100 % = como hoy).
+- También se pueden subir de a una, con un tope ficticio. Las tasas por servicios tienen además límite
+  legal (Ley 1597, art. 109). No se conoce el costo real: decirlo en pantalla y no inventarlo.
+- Mayorías: como están. Bajar pide 7 votos. Subir, la mayoría que ya usa el juego. Si el proyecto baja unas
+  y sube otras, vale la más exigente.
+- Rige desde enero. Al mover la barra se ve cuánto cambia por mes y cómo queda la caja, antes de votar.
+- La recaudación base de cada tasa sale de RECAUDACION.md dividida 12. Impuestos provinciales: no se tocan.
+
+**Explicar el beneficio**
+- Reemplazar "Beneficia a: comercios" por quién paga, por qué hecho y qué deja de pagar. Ejemplo:
+  "El comercio deja de pagar todos los meses por su cartel."
+- Mostrar el tamaño real: publicidad recauda $1,7 M por mes, así que eliminarla casi no mueve la economía.
+
+**La plata circula**
+- Lo que se deja de cobrar es ahorro de quien pagaba: comercios, constructores o vecinos.
+- Una parte se consume, otra se invierte y otra se guarda. La proporción cambia según quién ahorra.
+- Con demora, el consumo y la inversión suben la actividad: más locales, obras y empleo privado.
+- La actividad sube solo lo que depende de ella: seguridad e higiene, habilitaciones y construcción, según
+  la alícuota vigente. Una tasa en 0 no recauda aunque haya más actividad.
+- Reemplaza la recuperación fija del 30 % a los 12 meses: no sumar las dos. La baja de coparticipación queda.
+- Confianza: baja con caja en rojo, deuda o cambios seguidos de tasas, y frena la inversión. Subir tasas
+  hace el camino inverso: menos ahorro privado, inversión y actividad.
+- El gasto recortado también se deja de gastar en la ciudad. Recortar gasto que no presta servicio cuesta
+  poco; recortar uno necesario trae reclamos, como en R4b.
+- La baja no se paga sola siempre. Decir en pantalla que los efectos económicos son ficticios.
+
+**Trámites**
+- Medida aparte de la tasa: unificar pedidos, sacar papeles repetidos, plazos y trámite digital.
+- Cuesta algo al principio, ahorra tiempo y plata a quien hace el trámite y acelera aperturas y obras.
+- Antes de programar: verificar con fuente qué puede cambiar el intendente por decreto y qué pide ordenanza.
+  Anotarlo en DATOS.md. Si no se encuentra, tratarlo como ordenanza y marcarlo como regla del juego.
+
+**Pantalla "Economía"**
+- Plata que quedó en manos de la gente, inversión, locales, empleo privado, confianza y cuánto volvió al municipio.
+- Son índices que arrancan en 100, salvo la plata. No poner cantidades reales de locales o empleo sin fuente.
+- Una línea de causa y efecto por cambio importante, también en el diario. No citar textos de los libros.
+
+**Ideas de base** (libros de Thiago, fuera del repo; no copiar pasajes)
+- Hazlitt: mirar también al que paga y los efectos de largo plazo. Mises: el capital invertido hace prosperar.
+  Hayek: cada uno conoce su situación mejor que una oficina central.
+
+**Pruebas**
+- Se puede elegir cualquier valor entre 0 y el tope, y la recaudación cambia en proporción.
+- Con las tasas sin tocar, la caja da lo mismo que antes de esta fase.
+- Bajar no sale con 6 votos y sí con 7.
+- La actividad reacciona con demora y nunca recupera plata de una tasa que está en 0.
+- La misma baja rinde más con cuentas en orden que con déficit.
+- Eliminar todas las tasas sin recortar nada pierde la partida.
+- Bajar tasas con ahorro equivalente deja mejor actividad que no tocar nada.
+- Una partida guardada con rebajas viejas se convierte sin romperse: cada paso de 10 % y cada tasa eliminada
+  quedan con el valor equivalente.
+- El equilibrio sigue pasando. El ajuste fino queda para R5b.
 
 ## R4c. Organigrama y planta
 Fuente: ORGANIGRAMA.md. No volver a buscar cargos ni montos.

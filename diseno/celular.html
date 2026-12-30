@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<title>Pantalla de juego en el celular</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#0f5a6b}a:hover{color:#12383f}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #f4b92e;outline-offset:2px}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; overflow: hidden; background: #dfd6b4; font-family: Barlow, sans-serif; color: #14262a; font-size: 16px; line-height: 1.35">
+<img src="mapa-no-incluido.jpg" alt="Santa Rosa en 3D" style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; object-fit: cover">
+
+<sc-for list="{{ pins }}" as="r" hint-placeholder-count="3">
+<button onClick="{{ r.abrir }}" aria-label="{{ r.titulo }}" style="position: absolute; left: {{r.x}}px; top: {{r.y}}px; transform: translate(-50%, -100%); width: 48px; height: 48px; padding: 4px; border: 3px solid {{ r.borde }}; border-radius: 26px; background: {{ r.color }}; color: #fff; box-shadow: 0 3px 10px rgba(18,56,63,.45)"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ r.d }}"></path></svg></button>
+</sc-for>
+
+<header style="position: absolute; left: 0; top: 0; width: 390px; height: 76px; box-sizing: border-box; padding: 0 14px; display: grid; grid-template-columns: 1.25fr 1fr 1fr; align-items: center; gap: 8px; background: #12383f; color: #bcd3d3; font-size: 13px">
+<div><b style="display: block; color: #fff; font: 700 25px/1.1 'Barlow Condensed', sans-serif">$2.700 M</b>en caja, <b style="color: #a9e08c">+$835 M</b></div>
+<div><b style="display: block; color: #fff; font: 700 25px/1.1 'Barlow Condensed', sans-serif">55%</b>aprobación</div>
+<div><b style="display: block; color: #fff; font: 700 25px/1.1 'Barlow Condensed', sans-serif">Ene 2028</b>mes 1 de 48</div>
+</header>
+
+<sc-if value="{{ cerrado }}" hint-placeholder-val="{{ false }}">
+<button style="position: absolute; right: 14px; bottom: 90px; height: 56px; padding: 0 22px; border: 0; border-radius: 12px; background: #f4b92e; color: #14262a; font-size: 18px; font-weight: 700; box-shadow: 0 3px 10px rgba(18,56,63,.4)">Cerrar enero</button>
+</sc-if>
+
+<sc-if value="{{ abierto }}" hint-placeholder-val="{{ true }}">
+<section aria-label="Decisión" style="position: absolute; left: 0; bottom: 74px; width: 390px; height: 420px; box-sizing: border-box; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; border-radius: 18px 18px 0 0; background: #fff; box-shadow: 0 -4px 16px rgba(18,56,63,.3)">
+<div style="display: flex; gap: 10px; align-items: flex-start"><div style="flex: 1"><h1 style="margin: 0; font-size: 21px; line-height: 1.15">{{ rec.titulo }}</h1><div style="margin-top: 3px; font-size: 14px; color: #46595c">{{ rec.lugar }}. Le toca a: <b style="color: #14262a">{{ rec.resp }}</b>.</div></div><button onClick="{{ cerrar }}" aria-label="Volver al mapa" style="width: 44px; height: 44px; border: 0; border-radius: 10px; background: #edf4f3; color: #14262a"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 9l7 7 7-7"></path></svg></button></div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{ rec.ops }}" as="o" hint-placeholder-count="3">
+<button style="min-height: 68px; padding: 9px 12px; display: flex; flex-direction: column; justify-content: center; gap: 4px; text-align: left; border: 0; border-radius: 10px; background: #edf4f3; color: #14262a"><b style="font-size: 17px">{{ o.n }}</b><span style="display: grid; grid-template-columns: 66px 36px 1fr; font-size: 15px"><b>{{ o.costo }}</b><b style="color: #2f6b1c">{{ o.ap }}</b><span style="color: #46595c">{{ o.plazo }}</span></span></button>
+</sc-for>
+</div>
+<div style="margin-top: auto; display: flex; gap: 8px">
+<sc-for list="{{ rec.no }}" as="o" hint-placeholder-count="2"><button style="flex: 1; height: 52px; padding: 0 4px; border: 1.5px solid #9db3b3; border-radius: 10px; background: #fff; color: #14262a; font-size: 13px; line-height: 1.2"><b style="display: block; font-size: 15px">{{ o.n }}</b>{{ o.t }}</button></sc-for>
+</div>
+</section>
+</sc-if>
+
+<nav aria-label="Menú del gobierno" style="position: absolute; left: 0; bottom: 0; width: 390px; height: 74px; box-sizing: border-box; padding: 6px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; background: #12383f">
+<sc-for list="{{ menu }}" as="m" hint-placeholder-count="5">
+<button onClick="{{ m.ir }}" style="padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 0; border-radius: 10px; background: {{ m.fondo }}; color: {{ m.texto }}; font-size: 12px; font-weight: 600"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ m.d }}"></path></svg>{{ m.n }}</button>
+</sc-for>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+const RECLAMOS = [
+  { titulo: 'Cuadras del plan de asfalto', lugar: 'Villa Tomás Mason', resp: 'Municipio', color: '#96490f', d: 'M8 3 4 21M16 3l4 18M12 4v3M12 11v3M12 18v3', x: 285, y: 215,
+    ops: [{ n: 'Pasar la máquina', costo: '$54 M', ap: '+1', plazo: 'Vuelve en 3 meses' }, { n: 'Enripiar', costo: '$162 M', ap: '+3', plazo: 'Tarda 1 mes' }, { n: 'Asfaltar la cuadra', costo: '$432 M', ap: '+7', plazo: 'Tarda 3 meses' }] },
+  { titulo: 'Uso del suelo de las vías', lugar: 'Vías', resp: 'Municipio y concesionaria', color: '#40741f', d: 'M8 3v18M16 3v18M5 6h14M5 12h14M5 18h14', x: 190, y: 340,
+    ops: [{ n: 'Pedir los antecedentes', costo: '$18 M', ap: '+1', plazo: 'Vuelve en 3 meses' }, { n: 'Gestionar el convenio', costo: '$54 M', ap: '+4', plazo: '6 meses, puede fallar' }] }
+];
+class Component extends DCLogic {
+  state = { rec: 0, abierto: true };
+  renderVals() {
+    const e = this.state;
+    const alternar = () => this.setState({ abierto: !e.abierto });
+    return {
+      abierto: e.abierto, cerrado: !e.abierto,
+      cerrar: () => this.setState({ abierto: false }),
+      pins: RECLAMOS.map((r, i) => ({ ...r, borde: e.abierto && i === e.rec ? '#f4b92e' : '#fff', abrir: () => this.setState({ rec: i, abierto: true }) })),
+      rec: { ...RECLAMOS[e.rec], no: [{ n: 'Rechazar', t: 'Gratis, −2 de aprobación' }, { n: 'Patear', t: '4 meses, 20% más caro' }] },
+      menu: [
+        ['Reclamos', 'M4 5h16v11H9l-5 4V5ZM8 9h8M8 12h5'], ['Obras', 'M3 20h18M6 20V8l7-4v16M13 10h5v10M9 10v1M9 14v1'],
+        ['Concejo', 'M4 20h16M5 9h14L12 4 5 9ZM7 9v8M12 9v8M17 9v8'], ['Plata', 'M4 20V10M10 20V4M16 20v-7M21 20H3'], ['Más', 'M5 7h14M5 12h14M5 17h14']
+      ].map(([n, d], i) => ({ n, d, ir: i === 0 ? alternar : () => {}, fondo: i === 0 && e.abierto ? '#fff' : 'transparent', texto: i === 0 && e.abierto ? '#12383f' : '#d5e4e3' }))
+    };
+  }
+}
+</script>
+</body>
+</html>

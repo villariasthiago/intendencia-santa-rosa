@@ -15,6 +15,7 @@ Nombre provisorio: "Intendencia Santa Rosa".
 - Hablame en español argentino, directo.
 - Las fases pendientes y su orden están en PLAN.md.
 - Antes de programar una fase, mostrame el plan y esperá mi OK.
+- Excepción aprobada: D1 a D4 (DISENO.md) van seguidas, sin esperar el OK.
 - Trabajá de a una fase. Al terminar: corré las pruebas, decime cómo probarla y hacé commit.
 - No inventes datos reales (población, barrios, presupuesto, coparticipación).
   Buscalos en fuentes oficiales y anotá fuente y fecha en DATOS.md.
@@ -72,7 +73,9 @@ Reclamos iniciales: baches, calles de tierra, luminarias, agua, cloacas,
 anegamientos tras lluvias, basura y microbasurales, transporte, arbolado, plazas.
 
 ## Diseño
-Primero celular (360 px de ancho), después compu. Mapa arriba, panel abajo.
+El mapa es el fondo de la pantalla. Arriba, los indicadores; el menú, a la izquierda en compu y al pie en
+celular; la decisión, en un panel o una hoja sobre el mapa. Medidas y colores en DISENO.md.
+Tiene que andar en 360 px de ancho y en compu.
 Botones grandes, texto legible, contraste alto. Identidad neutra, sin colores ni
 logos partidarios. Pie visible: "Juego de ficción. No representa a ningún gobierno ni partido."
 

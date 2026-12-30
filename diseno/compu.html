@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<title>Pantalla de juego en la compu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#0f5a6b}a:hover{color:#12383f}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #f4b92e;outline-offset:2px}
+.op:hover{background:#dfeceb!important}
+</style>
+</helmet>
+<div style="position: relative; width: 1440px; height: 900px; overflow: hidden; background: #dfd6b4; font-family: Barlow, sans-serif; color: #14262a; font-size: 16px; line-height: 1.35">
+<img src="mapa-no-incluido.jpg" alt="Santa Rosa en 3D: el centro, la laguna Don Tomás y el Parque Lineal" style="position: absolute; left: 0; top: 0; width: 1440px; height: 900px; object-fit: cover">
+
+<sc-if value="{{ verBarrios }}" hint-placeholder-val="{{ true }}">
+<sc-for list="{{ barrios }}" as="b" hint-placeholder-count="5">
+<span style="position: absolute; left: {{b.x}}px; top: {{b.y}}px; transform: translate(-50%, -50%); padding: 2px 8px; border-radius: 4px; background: rgba(255,255,255,.88); font-size: 14px; font-weight: 600; white-space: nowrap">{{b.n}}</span>
+</sc-for>
+</sc-if>
+
+<sc-if value="{{ verPins }}" hint-placeholder-val="{{ true }}">
+<sc-for list="{{ reclamos }}" as="r" hint-placeholder-count="3">
+<button onClick="{{ r.abrir }}" aria-label="{{ r.titulo }}" style="position: absolute; left: {{r.x}}px; top: {{r.y}}px; transform: translate(-50%, -100%); display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 {{r.pad}}px 0 4px; border: 3px solid #fff; border-radius: 26px; background: {{r.color}}; color: #fff; font-size: 16px; font-weight: 600; box-shadow: 0 3px 10px rgba(18,56,63,.45)">
+<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ r.d }}"></path></svg>
+<sc-if value="{{ r.activo }}" hint-placeholder-val="{{ false }}"><span style="white-space: nowrap">{{ r.lugar }}</span></sc-if>
+</button>
+</sc-for>
+</sc-if>
+
+<div style="position: absolute; right: 16px; top: 88px; display: flex; flex-direction: column; gap: 8px">
+<button onClick="{{ togglePins }}" aria-pressed="{{ verPins }}" style="height: 44px; padding: 0 14px; border: 0; border-radius: 8px; background: {{ fondoPins }}; color: {{ textoPins }}; font-size: 15px; font-weight: 600; box-shadow: 0 2px 6px rgba(18,56,63,.3)">Reclamos</button>
+<button onClick="{{ toggleBarrios }}" aria-pressed="{{ verBarrios }}" style="height: 44px; padding: 0 14px; border: 0; border-radius: 8px; background: {{ fondoBarrios }}; color: {{ textoBarrios }}; font-size: 15px; font-weight: 600; box-shadow: 0 2px 6px rgba(18,56,63,.3)">Barrios</button>
+</div>
+
+<nav aria-label="Menú del gobierno" style="position: absolute; left: 0; top: 0; width: 92px; height: 900px; box-sizing: border-box; padding: 84px 8px 12px; display: flex; flex-direction: column; gap: 6px; background: #12383f">
+<sc-for list="{{ menu }}" as="m" hint-placeholder-count="6">
+<button onClick="{{ m.ir }}" aria-pressed="{{ m.activo }}" style="position: relative; height: 76px; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; border: 0; border-radius: 10px; background: {{ m.fondo }}; color: {{ m.texto }}; font-size: 13px; font-weight: 600">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ m.d }}"></path></svg>
+<span>{{ m.n }}</span>
+<sc-if value="{{ m.cuenta }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: 6px; right: 12px; min-width: 20px; height: 20px; border-radius: 10px; background: #f4b92e; color: #14262a; font-size: 13px; line-height: 20px; font-weight: 700">{{ m.cuenta }}</span></sc-if>
+</button>
+</sc-for>
+</nav>
+
+<header style="position: absolute; left: 0; top: 0; width: 1440px; height: 72px; box-sizing: border-box; padding: 0 20px; display: flex; align-items: center; gap: 36px; background: #12383f; color: #fff">
+<div style="width: 300px"><h1 style="margin: 0; font-size: 20px; font-weight: 700">Intendencia Santa Rosa</h1><div style="font-size: 14px; color: #bcd3d3">Enero de 2028, mes 1 de 48</div></div>
+<div style="display: flex; align-items: center; gap: 12px"><span style="font: 700 34px 'Barlow Condensed', sans-serif">$2.700 M</span><span style="font-size: 14px; color: #bcd3d3">en caja<br><b style="color: #a9e08c">+$835 M</b> este mes</span></div>
+<div style="display: flex; align-items: center; gap: 12px"><span style="font: 700 34px 'Barlow Condensed', sans-serif">55%</span><div style="width: 190px; font-size: 14px; color: #bcd3d3">aprobación<div style="position: relative; height: 8px; margin-top: 5px; border-radius: 4px; background: #2c5961"><div style="width: 55%; height: 8px; border-radius: 4px; background: #a9e08c"></div><div style="position: absolute; left: 20%; top: -3px; width: 3px; height: 14px; background: #ff9d6b"></div></div></div><span style="font-size: 13px; color: #ffbd9c">abajo de 20<br>perdés</span></div>
+<div style="display: flex; align-items: center; gap: 12px"><span style="font: 700 34px 'Barlow Condensed', sans-serif">7 de 12</span><span style="font-size: 14px; color: #bcd3d3">bancas<br>de la alianza</span></div>
+</header>
+
+<section aria-label="Decisiones" style="position: absolute; left: 92px; top: 72px; width: {{ ancho }}px; height: 752px; box-sizing: border-box; padding: 20px 22px; overflow: auto; background: #fff; box-shadow: 4px 0 16px rgba(18,56,63,.28)">
+
+<sc-if value="{{ esReclamos }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{ reclamos }}" as="r" hint-placeholder-count="3">
+<button onClick="{{ r.abrir }}" aria-pressed="{{ r.activo }}" style="height: 74px; padding: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: 2px solid {{ r.color }}; border-radius: 10px; background: {{ r.fondoTab }}; color: {{ r.textoTab }}; font-size: 14px; font-weight: 600"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ r.d }}"></path></svg>{{ r.corto }}</button>
+</sc-for>
+</div>
+<div><h2 style="margin: 0; font-size: 25px; line-height: 1.15">{{ rec.titulo }}</h2><div style="margin-top: 6px; font-size: 15px; color: #46595c">{{ rec.lugar }}. Le toca a: <b style="color: #14262a">{{ rec.resp }}</b>.</div></div>
+<p style="margin: 0">{{ rec.desc }}</p>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{ rec.ops }}" as="o" hint-placeholder-count="3">
+<button class="op" style="padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; text-align: left; border: 0; border-radius: 10px; background: #edf4f3; color: #14262a">
+<span style="font-size: 18px; font-weight: 700">{{ o.n }}</span>
+<span style="display: grid; grid-template-columns: 92px 110px 1fr; font-size: 15px"><b>{{ o.costo }}</b><b style="color: #2f6b1c">{{ o.ap }} aprobación</b><span style="color: #46595c">{{ o.plazo }}</span></span>
+</button>
+</sc-for>
+</div>
+<div><h3 style="margin: 0 0 8px; font-size: 16px">Decir que no</h3>
+<div style="display: flex; gap: 8px">
+<sc-for list="{{ rec.no }}" as="o" hint-placeholder-count="2">
+<button class="op" style="flex: 1; padding: 10px 12px; text-align: left; border: 1.5px solid #9db3b3; border-radius: 10px; background: #fff; color: #14262a; font-size: 14px; line-height: 1.3"><b style="display: block; font-size: 16px">{{ o.n }}</b>{{ o.t }}</button>
+</sc-for>
+</div>
+<p style="margin: 10px 0 0; font-size: 14px; color: #46595c">Si no hacés nada: −1 de aprobación por mes y empeora.</p></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ esObras }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 25px">Obras</h2>
+<p style="margin: 0; color: #46595c">Elegí la obra y después tocá el barrio en el mapa.</p>
+<sc-for list="{{ obras }}" as="o" hint-placeholder-count="6">
+<button class="op" style="padding: 12px 14px; display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; text-align: left; border: 0; border-radius: 10px; background: #edf4f3; color: #14262a"><b style="font-size: 17px">{{ o.n }}</b><b style="text-align: right; color: #2f6b1c">{{ o.ap }} aprobación</b><span style="font-size: 15px; color: #46595c">{{ o.q }}</span><span style="text-align: right; font-size: 15px; font-weight: 600; color: #96490f">{{ o.v }}</span></button>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ esConcejo }}" hint-placeholder-val="{{ false }}">
+<div style="display: grid; grid-template-columns: 270px 1fr; gap: 28px">
+<div style="display: flex; flex-direction: column; gap: 10px"><h2 style="margin: 0; font-size: 25px">Concejo</h2>
+<sc-for list="{{ ordenanzas }}" as="o" hint-placeholder-count="4">
+<button onClick="{{ o.ir }}" aria-pressed="{{ o.activo }}" style="min-height: 56px; padding: 8px 14px; text-align: left; border: 0; border-radius: 10px; background: {{ o.fondo }}; color: {{ o.texto }}; font-size: 16px; font-weight: 600">{{ o.n }}</button>
+</sc-for>
+</div>
+<div style="display: flex; flex-direction: column; gap: 16px">
+<h3 style="margin: 0; font-size: 22px">{{ ord.n }}</h3>
+<div style="display: flex; align-items: baseline; gap: 12px"><span style="font: 700 52px/1 'Barlow Condensed', sans-serif">{{ ord.favor }} a favor</span><span style="font-size: 17px; font-weight: 600; color: {{ ord.color }}">{{ ord.nota }}</span></div>
+<div role="img" aria-label="Las 12 bancas y cómo votaría cada una" style="display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{ ord.bancas }}" as="b" hint-placeholder-count="12"><span style="height: 44px; box-sizing: border-box; border: 2.5px solid {{ b.borde }}; border-radius: 8px 8px 3px 3px; background: {{ b.fondo }}"></span></sc-for>
+</div>
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{ ord.bloques }}" as="b" hint-placeholder-count="4">
+<div style="min-height: 58px; display: grid; grid-template-columns: 1fr 110px 170px; align-items: center; gap: 12px; border-bottom: 1px solid #d3dfde"><span><b>{{ b.n }}</b><br><span style="font-size: 14px; color: #46595c">{{ b.q }}</span></span><b style="color: {{ b.color }}">{{ b.v }}</b><button class="op" style="height: 44px; border: 1.5px solid #9db3b3; border-radius: 8px; background: #fff; color: #14262a; font-size: 15px; font-weight: 600">Ver concejales</button></div>
+</sc-for>
+</div>
+<button style="height: 52px; border: 0; border-radius: 10px; background: #12383f; color: #fff; font-size: 18px; font-weight: 700">Llevar a votación</button>
+<p style="margin: 0; font-size: 14px; color: #46595c">Reparto de bancas y votos de ejemplo: en el juego salen de tu elección 2027.</p>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ esCuentas }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: baseline; justify-content: space-between"><h2 style="margin: 0; font-size: 25px">Presupuesto de cada mes</h2><span style="font-size: 17px">Con estos cambios te quedan <b style="font: 700 30px 'Barlow Condensed', sans-serif; color: {{ colorMargen }}">{{ margen }}</b></span></div>
+<div style="display: flex; flex-direction: column; gap: 6px; font-size: 15px">
+<div style="display: grid; grid-template-columns: 116px 1fr; align-items: center"><b>Entra $11.920 M</b><div style="height: 44px; display: flex; gap: 2px; color: #fff; font-weight: 600"><span style="width: 56.5%; padding: 11px 12px; box-sizing: border-box; border-radius: 6px 0 0 6px; background: #1b667c">Provincia $6.734 M</span><span style="width: 31.1%; padding: 11px 12px; box-sizing: border-box; background: #40741f">Tasas $3.707 M</span><span style="flex: 1; padding: 11px 8px; box-sizing: border-box; border-radius: 0 6px 6px 0; background: #5b6b2a; white-space: nowrap">Otros $1.478</span></div></div>
+<div style="display: grid; grid-template-columns: 116px 1fr; align-items: center"><b>Sale $11.085 M</b><div style="height: 44px; display: flex; gap: 2px; color: #fff; font-weight: 600"><span style="width: 66.3%; padding: 11px 12px; box-sizing: border-box; border-radius: 6px 0 0 6px; background: #96490f">Sueldos $7.908 M</span><span style="width: 22.1%; padding: 11px 12px; box-sizing: border-box; background: #7a5a2b; white-space: nowrap">Servicios $2.634 M</span><span style="width: 4.6%; border-radius: 0 6px 6px 0; background: #6b4a4a"></span></div></div>
+</div>
+<div style="display: flex; flex-direction: column">
+<div style="padding-bottom: 6px; font-size: 14px; color: #46595c">Gasto por área, sin sueldos. Cada toque cambia 10%.</div>
+<sc-for list="{{ areas }}" as="a" hint-placeholder-count="8">
+<div style="height: 52px; display: grid; grid-template-columns: 240px 1fr 96px 60px 100px; align-items: center; gap: 12px; border-top: 1px solid #d3dfde"><b>{{ a.n }}</b><div style="height: 14px; border-radius: 3px; background: #e3ecea"><div style="width: {{ a.w }}%; height: 14px; border-radius: 3px; background: #1b667c"></div></div><b style="text-align: right">{{ a.m }}</b><span style="font-weight: 600; color: {{ a.color }}">{{ a.p }}</span><span style="display: flex; gap: 8px"><button onClick="{{ a.menos }}" aria-label="Recortar 10% en {{ a.n }}" style="width: 44px; height: 44px; border: 1.5px solid #9db3b3; border-radius: 8px; background: #fff; color: #14262a; font-size: 24px; line-height: 1">−</button><button onClick="{{ a.mas }}" aria-label="Sumar 10% en {{ a.n }}" style="width: 44px; height: 44px; border: 1.5px solid #9db3b3; border-radius: 8px; background: #fff; color: #14262a; font-size: 24px; line-height: 1">+</button></span></div>
+</sc-for>
+</div>
+<div style="display: flex; gap: 10px"><button onClick="{{ irConcejo }}" style="flex: 1; height: 50px; border: 0; border-radius: 10px; background: #12383f; color: #fff; font-size: 17px; font-weight: 700">Llevarlo al Concejo</button><button onClick="{{ limpiar }}" style="width: 200px; height: 50px; border: 1.5px solid #9db3b3; border-radius: 10px; background: #fff; color: #14262a; font-size: 16px; font-weight: 600">Deshacer cambios</button></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ esMunicipio }}" hint-placeholder-val="{{ false }}">
+<h2 style="margin: 0 0 10px; font-size: 25px">Municipio</h2><p style="margin: 0">Acá va el organigrama de la fase R4c: secretarías, cargos y planta. Usa el panel ancho, como Presupuesto.</p>
+</sc-if>
+<sc-if value="{{ esDiario }}" hint-placeholder-val="{{ false }}">
+<h2 style="margin: 0 0 10px; font-size: 25px">Diario</h2><p style="margin: 0">Acá quedan las tapas de cada mes. Todavía no cerraste ninguno.</p>
+</sc-if>
+</section>
+
+<footer style="position: absolute; left: 0; top: 824px; width: 1440px; height: 76px; box-sizing: border-box; padding: 0 16px 0 20px; display: flex; align-items: center; gap: 20px; background: #12383f; color: #fff">
+<div style="flex: 1">
+<div role="img" aria-label="Los 48 meses del mandato, con temporada de temporales y votación del presupuesto" style="display: flex; gap: 2px">
+<sc-for list="{{ mesesDelMandato }}" as="m" hint-placeholder-count="48"><span style="flex: 1; height: 20px; border-radius: 3px; background: {{ m.c }}"></span></sc-for>
+</div>
+<div style="display: flex; justify-content: space-between; margin-top: 6px; font-size: 13px; color: #bcd3d3"><span><b style="color: #f4b92e">Hoy</b></span><span><b style="color: #6bbad3">Celeste</b>: temporales, de octubre a abril</span><span><b style="color: #ff9d6b">Naranja</b>: se vota el presupuesto, de octubre a diciembre</span><span>Juego de ficción. No representa a ningún gobierno ni partido.</span><span>Elección</span></div>
+</div>
+<button style="width: 210px; height: 54px; border: 0; border-radius: 10px; background: #f4b92e; color: #14262a; font-size: 19px; font-weight: 700; line-height: 1.1">Cerrar enero<span style="display: block; margin-top: 3px; font-size: 13px; font-weight: 600">3 reclamos sin decidir</span></button>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+const ICONO = {
+  calle: 'M8 3 4 21M16 3l4 18M12 4v3M12 11v3M12 18v3',
+  via: 'M8 3v18M16 3v18M5 6h14M5 12h14M5 18h14',
+  agua: 'M12 3s6 6.6 6 11a6 6 0 0 1-12 0c0-4.4 6-11 6-11Z'
+};
+const RECLAMOS = [
+  { titulo: 'Cuadras del plan de asfalto', corto: 'Asfalto', lugar: 'Villa Tomás Mason', resp: 'Municipio', color: '#96490f', d: ICONO.calle, x: 840, y: 205,
+    desc: 'Este barrio entró en el plan de 79 cuadras de 2026. No consta que se haya completado.',
+    ops: [
+      { n: 'Pasar la máquina', costo: '$54 M', ap: '+1', plazo: 'Vuelve en 3 meses' },
+      { n: 'Enripiar', costo: '$162 M', ap: '+3', plazo: 'Tarda 1 mes' },
+      { n: 'Asfaltar la cuadra', costo: '$432 M', ap: '+7', plazo: 'Tarda 3 meses' }] },
+  { titulo: 'Uso del suelo de las vías', corto: 'Vías', lugar: 'Vías del ferrocarril', resp: 'Municipio y concesionaria', color: '#40741f', d: ICONO.via, x: 850, y: 412,
+    desc: 'Una nota de 2024 cuestionó que se taparan vías con veredas. Falta verificar de quién es hoy el suelo.',
+    ops: [
+      { n: 'Pedir los antecedentes', costo: '$18 M', ap: '+1', plazo: 'Vuelve en 3 meses' },
+      { n: 'Gestionar el convenio', costo: '$54 M', ap: '+4', plazo: '6 meses, puede fallar' }] },
+  { titulo: 'Redes viejas de agua y cloaca', corto: 'Agua y cloaca', lugar: 'Villa Alonso', resp: 'Provincia', color: '#1b667c', d: ICONO.agua, x: 1300, y: 500, ajeno: true,
+    desc: 'Hay un contrato provincial para renovarlas y no se conoce el avance.',
+    ops: [
+      { n: 'Reparar lo urgente', costo: '$90 M', ap: '+1', plazo: 'Vuelve en 3 meses' },
+      { n: 'Gestionar ante la Provincia', costo: '$36 M', ap: '+6', plazo: '8 meses, puede fallar' }] }
+];
+const MENU = [
+  ['reclamos', 'Reclamos', 'M4 5h16v11H9l-5 4V5ZM8 9h8M8 12h5'],
+  ['obras', 'Obras', 'M3 20h18M6 20V8l7-4v16M13 10h5v10M9 10v1M9 14v1'],
+  ['concejo', 'Concejo', 'M4 20h16M5 9h14L12 4 5 9ZM7 9v8M12 9v8M17 9v8'],
+  ['cuentas', 'Presupuesto', 'M4 20V10M10 20V4M16 20v-7M21 20H3'],
+  ['municipio', 'Municipio', 'M9 3h6v5H9V3ZM3 16h6v5H3v-5ZM15 16h6v5h-6v-5ZM12 8v4M6 16v-4h12v4'],
+  ['diario', 'Diario', 'M4 4h13v16H6a2 2 0 0 1-2-2V4ZM17 9h3v9a2 2 0 0 1-2 2M7 8h7M7 12h7M7 16h4']
+];
+const AREAS = [['Servicios urbanos (EMSU)', 1385.9], ['Obras y Servicios Públicos', 684.6], ['Desarrollo Social', 401.2], ['Gobierno', 296.7], ['Hacienda', 247], ['Cultura, Educación y Deporte', 52.2], ['Juzgado de Faltas', 12.1], ['Intendencia', 8.4]];
+const ORD = [
+  { n: 'Plan de pavimento', favor: 7, nota: 'Alcanza para aprobarlo', votos: [4, 2, 1, 0] },
+  { n: 'Bajar tasas', favor: 6, nota: 'Falta 1: pide 7 votos', votos: [4, 1, 1, 0] },
+  { n: 'Desagüe pluvial troncal', favor: 8, nota: 'Alcanza para aprobarlo', votos: [4, 2, 1, 1] }
+];
+const BLOQUES = [['LLA, tu bloque', 4], ['UCR, aliado', 2], ['Comunidad Organizada, aliado', 1], ['PJ, oposición', 5]];
+const plata = (n) => '$' + String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, '.') + ' M';
+
+class Component extends DCLogic {
+  state = { sec: 'reclamos', rec: 0, ord: 1, pins: true, barrios: true, niveles: AREAS.map(() => 0) };
+  mover(i, s) {
+    this.setState((e) => ({ niveles: e.niveles.map((n, j) => (j === i ? Math.max(-3, Math.min(3, n + s)) : n)) }));
+  }
+  renderVals() {
+    const e = this.state;
+    const ir = (sec) => () => this.setState({ sec });
+    const ancho = e.sec === 'concejo' || e.sec === 'cuentas' || e.sec === 'municipio';
+    const reclamos = RECLAMOS.map((r, i) => {
+      const activo = e.sec === 'reclamos' && i === e.rec;
+      return { ...r, activo, pad: activo ? 14 : 4, fondoTab: activo ? r.color : '#fff', textoTab: activo ? '#fff' : r.color, abrir: () => this.setState({ sec: 'reclamos', rec: i }) };
+    });
+    const r = RECLAMOS[e.rec];
+    const no = [{ n: 'Rechazar', t: 'Gratis, −2 de aprobación' }, { n: 'Patear', t: 'Vuelve en 4 meses, 20% más caro' }];
+    if (r.ajeno) no.push({ n: 'Derivar', t: 'Gratis, −1. Sale 4 de 10 veces' });
+    const o = ORD[e.ord];
+    const margen = 835 - AREAS.reduce((s, a, i) => s + (a[1] * e.niveles[i]) / 10, 0);
+    const boton = (v) => (v ? ['#12383f', '#fff'] : ['#fff', '#14262a']);
+    return {
+      ancho: ancho ? 860 : 432,
+      esReclamos: e.sec === 'reclamos', esObras: e.sec === 'obras', esConcejo: e.sec === 'concejo',
+      esCuentas: e.sec === 'cuentas', esMunicipio: e.sec === 'municipio', esDiario: e.sec === 'diario',
+      menu: MENU.map(([id, n, d]) => ({ n, d, ir: ir(id), activo: e.sec === id, fondo: e.sec === id ? '#fff' : 'transparent', texto: e.sec === id ? '#12383f' : '#d5e4e3', cuenta: id === 'reclamos' ? '3' : '' })),
+      reclamos, rec: { ...r, no },
+      verPins: e.pins, verBarrios: e.barrios,
+      togglePins: () => this.setState({ pins: !e.pins }), toggleBarrios: () => this.setState({ barrios: !e.barrios }),
+      fondoPins: boton(e.pins)[0], textoPins: boton(e.pins)[1], fondoBarrios: boton(e.barrios)[0], textoBarrios: boton(e.barrios)[1],
+      barrios: [['Centro', 762, 560], ['Zona Norte', 660, 240], ['Sagrado Corazón', 740, 108], ['Villa Uhalde', 1130, 165], ['Parque Lineal', 1010, 418]].map(([n, x, y]) => ({ n, x, y })),
+      obras: [
+        ['Desagüe pluvial troncal', '+12', '8 cuotas mensuales', 'Va al Concejo'], ['Plan de pavimento', '+14', '10 cuotas mensuales', 'Va al Concejo'],
+        ['Canales y bombas', '+6', '6 cuotas mensuales', 'Toda la ciudad'], ['Parque de la Laguna', '+7', '6 cuotas mensuales', 'Laguna'],
+        ['Cordón cuneta barrial', '+4', '4 cuotas mensuales', 'Elegís barrio'], ['Playón deportivo barrial', '+3', '3 cuotas mensuales', 'Elegís barrio'],
+        ['Refugios para el colectivo', '+2', '2 cuotas mensuales', 'Elegís barrio']
+      ].map(([n, ap, q, v]) => ({ n, ap, q, v })),
+      ordenanzas: ORD.map((x, i) => ({ n: x.n, activo: i === e.ord, fondo: i === e.ord ? '#12383f' : '#edf4f3', texto: i === e.ord ? '#fff' : '#14262a', ir: () => this.setState({ ord: i }) })),
+      ord: {
+        n: o.n, favor: o.favor, nota: o.nota, color: o.favor < 7 ? '#a8400c' : '#2f6b1c',
+        bancas: Array.from({ length: 12 }, (_, i) => (i < o.favor ? { fondo: '#1b667c', borde: '#1b667c' } : { fondo: '#fff', borde: '#c4622a' })),
+        bloques: BLOQUES.map(([n, b], i) => ({ n, q: b === 1 ? '1 banca' : b + ' bancas', v: o.votos[i] === b ? 'A favor' : o.votos[i] === 0 ? 'En contra' : o.votos[i] + ' de ' + b + ' a favor', color: o.votos[i] === b ? '#1b667c' : '#a8400c' }))
+      },
+      areas: AREAS.map(([n, m], i) => {
+        const v = e.niveles[i];
+        const monto = m * (1 + v / 10);
+        return { n, m: plata(monto), w: Math.min(100, monto / 18.1), p: v ? (v > 0 ? '+' : '−') + Math.abs(v * 10) + '%' : '', color: v > 0 ? '#a8400c' : '#2f6b1c', menos: () => this.mover(i, -1), mas: () => this.mover(i, 1) };
+      }),
+      margen: plata(margen), colorMargen: margen < 835 ? '#a8400c' : '#2f6b1c',
+      irConcejo: ir('concejo'), limpiar: () => this.setState({ niveles: AREAS.map(() => 0) }),
+      mesesDelMandato: Array.from({ length: 48 }, (_, i) => { const m = i % 12; return { c: i === 0 ? '#f4b92e' : m >= 9 ? 'linear-gradient(#ff9d6b 50%, #6bbad3 50%)' : m <= 3 ? '#6bbad3' : '#3a656d' }; })
+    };
+  }
+}
+</script>
+</body>
+</html>
