@@ -224,7 +224,7 @@ export interface Resumen {
 export type Fin =
   | { motivo: "caja" }
   | { motivo: "aprobacion" }
-  | { motivo: "mandato"; puntaje: number };
+  | { motivo: "mandato"; puntaje: number; reeleccion?: import("./reeleccion").Reeleccion };
 
 export interface Estado {
   azar: number;

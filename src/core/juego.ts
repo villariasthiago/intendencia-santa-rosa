@@ -2,6 +2,7 @@
 import { alcanza, cuotas, dentroDelTopeDeDeuda, gastosFijos, ingresos, prestamoDe } from "./caja";
 import { claveDe, obrasPorVoto, revisarAliados, revisarCompromisos, votar } from "./concejo";
 import { config } from "./config";
+import { reelegir } from "./reeleccion";
 import { cargos, direccionDe, enPie, indemnizaciones, municipioDe, perdidaPorServicios, remover } from "./municipio";
 import { aplicarProyecto, castigoPorSubas, efectosDeAreas, proyectoVigente } from "./areas";
 import { eventosDelMes } from "./eventos";
@@ -507,7 +508,7 @@ export function cerrarMes(estado: Estado): Resultado {
   if (mesesEnRojo >= config.mesesConCajaNegativaParaPerder) fin = { motivo: "caja" };
   else if (aprobacion < config.aprobacionMinima) fin = { motivo: "aprobacion" };
   else if (estado.mes >= config.mesesDeMandato) {
-    fin = { motivo: "mandato", puntaje: puntaje(nuevo) };
+    fin = { motivo: "mandato", puntaje: puntaje(nuevo), reeleccion: reelegir(nuevo) };
   }
   if (fin) return si({ ...nuevo, fin });
   return si(generarReclamos(eventosDelMes(efectosDeAreas({ ...nuevo, mes: estado.mes + 1 }))));

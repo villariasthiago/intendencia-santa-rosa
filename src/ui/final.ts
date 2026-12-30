@@ -1,7 +1,8 @@
 /** Pantalla final: puntaje desglosado, veredicto y última tapa. */
 import { config } from "../core/config";
 import { desglosar, deuda, obrasTerminadas } from "../core/puntaje";
-import type { Estado, Fin } from "../core/tipos";
+import { antesYDespues, type Reeleccion } from "../core/reeleccion";
+import { partidos, type Estado, type Fin } from "../core/tipos";
 import { tapa } from "./diario";
 import { crear, plata } from "./dom";
 
@@ -17,6 +18,47 @@ const VEREDICTOS: [number, string][] = [
   [45, "Gestión aceptable"],
   [0, "Gestión floja"],
 ];
+
+const nombreDe = (id: string) => partidos.find((p) => p.id === id)?.nombre ?? "Tu lista";
+const porciento = (n: number) => `${n.toLocaleString("es-AR", { maximumFractionDigits: 1 })}%`;
+
+function tablaDe(filas: string[][]) {
+  const tabla = crear("table");
+  for (const celdas of filas) {
+    const fila = tabla.insertRow();
+    for (const texto of celdas) fila.insertCell().textContent = texto;
+  }
+  return tabla;
+}
+
+function reeleccion(r: Reeleccion): HTMLElement[] {
+  const aliados = r.aliados.map(nombreDe).join(", ");
+  return [
+    crear("p", r.gano ? "Ganaste la reelección." : "Perdiste la reelección.", "puntaje"),
+    tablaDe(r.candidaturas.map((c) => [nombreDe(c.id), porciento(c.porcentaje)])),
+    crear("p", aliados ? `Fuiste en alianza con ${aliados}.` : "Fuiste sin aliados."),
+    crear("p", "Lo que sumó o restó tu gestión, en puntos (ficticio):"),
+    tablaDe(r.gestion.map((g) => [g.nombre, `${g.puntos > 0 ? "+" : ""}${g.puntos.toLocaleString("es-AR")}`])),
+  ];
+}
+
+function comparacion(estado: Estado) {
+  const c = antesYDespues(estado);
+  const fila = (nombre: string, [antes, despues]: number[], ver: (n: number) => string) => [
+    nombre,
+    ver(antes),
+    ver(despues),
+  ];
+  const pesos = (n: number) => plata(Math.round(n));
+  return tablaDe([
+    ["", "Recibiste", "Dejás"],
+    fila("Gasto fijo por mes, a precios de 2027", c.gasto, pesos),
+    fila("Tasas, promedio", c.tasas, porciento),
+    fila("Funcionarios", c.cargos, String),
+    fila("Caja", c.caja, pesos),
+    fila("Deuda", c.deuda, pesos),
+  ]);
+}
 
 export function resultado(estado: Estado) {
   const fin = estado.fin!;
@@ -43,6 +85,8 @@ export function resultado(estado: Estado) {
       fila.insertCell().textContent = `${Math.round(puntos)} / ${maximo}`;
     }
     caja.append(tabla);
+    if (fin.reeleccion) caja.firstElementChild!.after(...reeleccion(fin.reeleccion));
+    caja.append(crear("h3", "Cómo lo recibiste y cómo lo dejás"), comparacion(estado));
   }
 
   const datos = crear("ul");

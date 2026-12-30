@@ -19,7 +19,7 @@ Al terminar, marcar la casilla.
 - [x] D4. Campaña, diario, final y celular
 - [x] R4b2. Tasas libres y economía privada (después de D4)
 - [x] R4c. Organigrama y planta
-- [ ] R4d. Reelección
+- [x] R4d. Reelección
 - [ ] R5b. Equilibrio final
 - [ ] M3 y M4. Mapa 3D (M1 y M2 hechas; ver la sección M)
 
@@ -389,3 +389,6 @@ Fuente: ORGANIGRAMA.md. No volver a buscar cargos ni montos.
 - **R4c:** `data/organigrama.json` y `core/municipio.ts`; el estado suma un bloque opcional `municipio` (sin cambiar la
   versión del guardado). Remociones, fusiones, cierres y planta los decide el intendente; la concesión de un servicio
   del EMSU y la unificación de secretarías van al Concejo. Pantalla en el menú "Municipio".
+- **R4d:** `core/reeleccion.ts`: los aliados que siguen suman según su lealtad, los que se fueron van solos, y la
+  gestión (aprobación, caja, deuda, actividad, obras, reclamos) mueve votos entre tu lista y el PJ. La pantalla final
+  muestra el resultado y el antes y después.
