@@ -16,6 +16,21 @@
 | `calles-residenciales.geojson` | Vías residential y unclassified, agrupadas por nombre | 594 |
 | `agua.geojson` | Lagunas y cuencos, sin fuentes ornamentales | 17 |
 | `plazas.geojson` | Plazas y parques (`leisure=park`) | 97 |
+| `zonas.geojson` | Lugares que no son barrios: Laguna Don Tomás, Parque Lineal y vías del ferrocarril | 3 |
+
+### Zonas
+
+- **Descarga:** 2026-12-30, con `npm run mapa:zonas` (consulta en `scripts/descargar-zonas.ts`).
+  Quedaron 3 elementos: la laguna (3 polígonos), el Parque Lineal (1) y las vías (15 tramos).
+- Las vías se recortan al límite de la ciudad: OpenStreetMap las devuelve enteras.
+- En esa descarga el Parque Lineal todavía termina antes de la avenida Belgrano: no incluye la
+  etapa inaugurada el 31/10/2026. No se completó a mano.
+
+### Mapa real de fondo
+
+- **Fuente:** imágenes de https://tile.openstreetmap.org, pedidas por el navegador al mirar el mapa.
+- **Condiciones** (https://operations.osmfoundation.org/policies/tiles/, consultadas el 2026-12-30):
+  atribución visible, sin descargas masivas ni precarga. Es un servicio sin garantía.
 
 ### Cambios sobre los datos originales
 

@@ -319,6 +319,43 @@ Parque Industrial, Plan Vial, Villa Alonso Este, Villa Alonso Norte y Villa Sant
 - **Corresponde a:** Provincia.
 - **Fuente:** [Plan B, 18/10/2026](https://www.planbnoticias.com.ar/index.php/2026/10/18/por-obras-provinciales-habra-cortes-y-restricciones-vehiculares-en-distintos-sectores-de-santa-rosa/)
 
+## Zonas que no son barrios (agregado el 30/12/2026)
+
+Base de la fase R3c. Notas leídas en extracto.
+
+### 49. Parque Lineal
+- **Zona:** Parque Lineal.
+- **Hecho:** la segunda etapa, hacia la avenida Belgrano, se inauguró el 31/10/2026.
+- **Obra anunciada:** un corredor verde desde el parque, por la estación, hasta el ex Molino Werner.
+  También mejoras en el paseo ferial, previstas para fin de año. Final sin confirmar.
+- **Corresponde a:** municipio.
+- **Fuentes (2):** [El Diario, 31/10](https://www.eldiariodelapampa.com.ar/la-pampa/82454/todo-listo-para-la-inauguracion-de-la-segunda-etapa-del-parque-lineal-en-santa-rosa),
+  [La Arena, 2/3](https://www.laarena.com.ar/la-pampa/extension-del-lineal-velodromo-y-parque-para-motorhomes-las-obras-para-santa-rosa-2026322050),
+  [La Arena, 7/8](http://www.laarena.com.ar/la-pampa/mejoraran-el-paseo-ferial-2026870380)
+- **En el juego:** mantenimiento heredado y obra del corredor verde.
+
+### 50. Predio de las vías
+- **Zona:** Vías del ferrocarril.
+- **Hecho:** en octubre se relevaron diez esculturas del predio, entre Almirante Brown y Antártida
+  Argentina, para restaurarlas en tres meses. Final sin confirmar.
+- **Reclamo (2024):** una nota cuestionó que se taparan vías con veredas. Dice que el convenio con
+  Ferroexpreso Pampeano excluía los 5 metros a cada lado del riel.
+- **Corresponde a:** municipio, por convenio con la concesionaria. **Pendiente:** verificar quién es
+  hoy titular del suelo y si el convenio sigue vigente.
+- **Fuentes (2, una por tema):** [El Diario, 16/10](https://www.eldiariodelapampa.com.ar/la-pampa/81803/restauran-diez-esculturas-del-parque-lineal-y-renuevan-su-iluminacion),
+  [Plan B, 26/10/2024](https://www.planbnoticias.com.ar/index.php/2024/10/26/parque-lineal-taparon-las-vias-del-tren-y-las-convirtieron-en-vereda-video/)
+- **En el juego:** gestión por el uso del suelo y cuidado del predio.
+
+### 51. Parque Laguna Don Tomás
+- **Zona:** Laguna Don Tomás.
+- **Obra anunciada:** en marzo, nuevos accesos, pista de patinaje, recuperación del velódromo y un
+  sector para motorhomes. Final sin confirmar.
+- **Hecho:** a mediados de diciembre había tres de las seis bombas colocadas. Completa el tema 2.
+- **Corresponde a:** municipio.
+- **Fuentes (2):** [La Arena, 2/3](https://www.laarena.com.ar/la-pampa/extension-del-lineal-velodromo-y-parque-para-motorhomes-las-obras-para-santa-rosa-2026322050),
+  [DiarioNoticias, diciembre](https://diarionoticias.com.ar/sociedad/29202-avanzan-las-obras-en-santa-rosa-para-multiplicar-la-capacidad-de-desagote-ante-tormentas.html)
+- **En el juego:** obras del parque; el bombeo, con los temas 1 y 2.
+
 ## Sin confirmar: no usar como dato real
 
 - Porcentaje de aumento de tasas de la Tarifaria 2027.

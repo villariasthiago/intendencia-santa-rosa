@@ -9,6 +9,7 @@ Al terminar, marcar la casilla.
 - [x] R2. Partidos reales y elecciones
 - [x] R2b. Elección 2027: alianza, lista y Concejo
 - [ ] R3. Problemas reales de Santa Rosa
+- [ ] R3c. Parque Lineal, vías y laguna
 - [ ] R4. Eje liberal y reelección
 - [ ] R5. Economía real y equilibrio final
 
@@ -136,6 +137,22 @@ relleno sanitario, fondos de la Provincia y asfalto por etapas.
 - En DATOS.md, corregir la frase que dice que los marcadores no señalan ningún problema real:
   el punto es ficticio, pero el problema puede ser real.
 - Incluir PROBLEMAS-2026.md, PLAN.md y DATOS.md en el commit.
+
+## R3c. Parque Lineal, vías y laguna
+Va después de R3b. Fuente: temas 49 a 51 de PROBLEMAS-2026.md.
+
+- El mapa ya tiene las zonas en `public/geo/zonas.geojson` y se pueden tocar. Falta que tengan
+  reclamos y obras. Las zonas no son barrios: no sumarlas a `estado.barrios`.
+- Los lugares de un reclamo pueden ser una zona, con su marcador dentro del contorno o sobre las vías.
+- Parque Lineal: mantenimiento heredado y, como obra, el corredor verde hasta el ex Molino Werner.
+- Vías: el uso del suelo no depende solo del municipio. El jugador gestiona; puede fallar.
+- Laguna: obras del parque. El bombeo ya está en los temas 1 y 2: ampliarlos, sin duplicar.
+- Opciones liberales a proponer en el plan: concesionar gastronomía y servicios, con canon y control.
+- Valen las reglas de R3: heredados de 2026, responsable a la vista, valores ficticios y sin nombres.
+
+**Pruebas**
+- Cada zona citada existe en `zonas.geojson` y su marcador cae en ella.
+- Una partida guardada vieja no rompe el juego y el equilibrio sigue pasando.
 
 ## R4. Eje liberal y reelección
 - Revisar la línea de comunicación y los libros de liberalismo (Milei, Ravier, Valenzuela y los demás).

@@ -9,6 +9,7 @@ const CAPAS = [
   "barrios",
   "agua",
   "plazas",
+  "zonas",
   "calles-residenciales",
   "calles-principales",
 ] as const;
@@ -17,6 +18,9 @@ type Capa = (typeof CAPAS)[number];
 const ZOOM_CALLES_CHICAS = 14;
 const PLAZA_SIN_NOMBRE = "Plaza o parque sin nombre en OSM";
 
+/** Calles, vías y nombres reales. La dirección y la atribución son las que pide OpenStreetMap. */
+const MAPA_REAL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+
 const BARRIO: L.PathOptions = { color: "#777", weight: 1, fillColor: "#fff", fillOpacity: 1 };
 const BARRIO_ELEGIDO: L.PathOptions = {
   color: "#000",
@@ -24,15 +28,40 @@ const BARRIO_ELEGIDO: L.PathOptions = {
   fillColor: "#ffd54a",
   fillOpacity: 1,
 };
-const PLAZA: L.PathOptions = { color: "#2f6b2f", weight: 1, fillColor: "#9fd09f", fillOpacity: 1 };
+const PLAZA: L.PathOptions = {
+  color: "#2f6b2f",
+  weight: 1,
+  opacity: 1,
+  fillColor: "#9fd09f",
+  fillOpacity: 1,
+};
+const ZONA: L.PathOptions = {
+  color: "#2f6b2f",
+  weight: 2,
+  opacity: 1,
+  fillColor: "#2f6b2f",
+  fillOpacity: 0,
+};
+const VIA: L.PathOptions = { color: "#333", weight: 4, opacity: 0.8, dashArray: "8 5" };
+const ZONA_ELEGIDA: L.PathOptions = { color: "#000", weight: 4, opacity: 1 };
+
+// Sobre el mapa real los barrios son solo un borde, para que se lean las calles de abajo.
+const BARRIO_REAL: L.PathOptions = { ...BARRIO, color: "#444", weight: 1.5, fillOpacity: 0 };
+const BARRIO_REAL_ELEGIDO: L.PathOptions = { ...BARRIO_ELEGIDO, fillOpacity: 0.35 };
+// Invisibles, pero se pueden tocar.
+const PLAZA_REAL: L.PathOptions = { opacity: 0, fillOpacity: 0 };
 
 export interface Eleccion {
   barrio?: string;
   plaza?: string;
+  /** Lugar que no es un barrio: la laguna, el Parque Lineal o las vías. */
+  zona?: string;
 }
 
 export interface Mapa {
   barrios: string[];
+  zonas: string[];
+  elegirZona(nombre: string): void;
   /** Resalta el barrio y, salvo que se pida lo contrario, acerca el mapa. */
   elegirBarrio(nombre: string, acercar?: boolean): void;
   mostrarMarcadores(lista: Marcador[], elegido: string | undefined, alTocar: Tocar): void;
@@ -63,24 +92,43 @@ export async function crearMapa(
   const mapa = L.map(contenedor, {
     renderer: L.canvas({ tolerance: 6 }),
     zoomSnap: 0.25,
-    maxZoom: 17,
+    maxZoom: 18,
   });
   mapa.attributionControl.addAttribution(
     '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">colaboradores de OpenStreetMap</a>',
   );
 
-  L.geoJSON(datos.limite, {
+  let real = true;
+  const fondo = L.tileLayer(MAPA_REAL, { maxZoom: 19 });
+
+  const ejido = L.geoJSON(datos.limite, {
     interactive: false,
     style: { color: "#444", weight: 2, fillColor: "#f2f2f2", fillOpacity: 1 },
   }).addTo(mapa);
 
   const barrios = new Map<string, L.Polygon>();
-  let elegido: L.Polygon | undefined;
+  const zonas = new Map<string, L.Polyline>();
+  let barrioElegido: string | undefined;
+  let zonaElegida: string | undefined;
 
-  function marcar(nombre: string | undefined) {
-    elegido?.setStyle(BARRIO);
-    elegido = nombre ? barrios.get(nombre) : undefined;
-    elegido?.setStyle(BARRIO_ELEGIDO);
+  const estiloDeBarrio = (elegido: boolean) =>
+    real
+      ? elegido
+        ? BARRIO_REAL_ELEGIDO
+        : BARRIO_REAL
+      : elegido
+        ? BARRIO_ELEGIDO
+        : BARRIO;
+  const estiloDeZona = (nombre: string) =>
+    zonas.get(nombre) instanceof L.Polygon ? ZONA : VIA;
+
+  function marcar(barrio: string | undefined, zona?: string) {
+    if (barrioElegido) barrios.get(barrioElegido)?.setStyle(estiloDeBarrio(false));
+    if (zonaElegida) zonas.get(zonaElegida)?.setStyle(estiloDeZona(zonaElegida));
+    barrioElegido = barrio;
+    zonaElegida = zona;
+    if (barrio) barrios.get(barrio)?.setStyle(estiloDeBarrio(true));
+    if (zona) zonas.get(zona)?.setStyle(ZONA_ELEGIDA);
   }
 
   function poligonosDe(f: (typeof datos.barrios.features)[number]): Poligono[] {
@@ -96,27 +144,47 @@ export async function crearMapa(
     return [...geometrias].find(([, p]) => puntoEnPoligonos([lng, lat], p))?.[0];
   }
 
-  function tocar(e: L.LeafletMouseEvent, plaza?: string) {
+  // Las islas de la laguna cuentan como parte de la zona: se mira solo el borde de afuera.
+  const bordesDeZonas = datos.zonas.features.map(
+    (f) => [f.properties!.nombre as string, poligonosDe(f).map(([borde]) => [borde])] as const,
+  );
+
+  function zonaEn({ lng, lat }: L.LatLng): string | undefined {
+    return bordesDeZonas.find(([, p]) => puntoEnPoligonos([lng, lat], p))?.[0];
+  }
+
+  function tocar(e: L.LeafletMouseEvent, plaza?: string, tocada?: string) {
     const barrio = barrioEn(e.latlng);
-    marcar(barrio);
-    alElegir({ barrio, plaza });
+    const zona = tocada ?? zonaEn(e.latlng);
+    marcar(barrio, zona);
+    alElegir({ barrio, plaza, zona });
     L.DomEvent.stopPropagation(e);
   }
 
   L.geoJSON(datos.barrios, {
-    style: BARRIO,
+    style: () => estiloDeBarrio(false),
     onEachFeature: (f, capa) => {
       barrios.set(f.properties.nombre, capa as L.Polygon);
       capa.on("click", (e) => tocar(e));
     },
   }).addTo(mapa);
 
-  L.geoJSON(datos.agua, {
+  const agua = L.geoJSON(datos.agua, {
     interactive: false,
     style: { color: "#2b6f9e", weight: 1, fillColor: "#a5cfe8", fillOpacity: 1 },
   }).addTo(mapa);
 
-  L.geoJSON(datos.plazas, {
+  const capaDeZonas = L.geoJSON(datos.zonas, {
+    onEachFeature: (f, capa) => {
+      const nombre: string = f.properties.nombre;
+      const linea = capa as L.Polyline;
+      zonas.set(nombre, linea);
+      linea.setStyle(estiloDeZona(nombre));
+      linea.on("click", (e) => tocar(e, undefined, nombre));
+    },
+  }).addTo(mapa);
+
+  const plazas = L.geoJSON(datos.plazas, {
     style: PLAZA,
     pointToLayer: (_f, latlng) => L.circleMarker(latlng, { ...PLAZA, radius: 4 }),
     onEachFeature: (f, capa) => {
@@ -131,17 +199,53 @@ export async function crearMapa(
   const callesPrincipales = L.geoJSON(datos["calles-principales"], {
     interactive: false,
     style: { color: "#555", weight: 1.5 },
-  }).addTo(mapa);
+  });
 
   // Las calles chicas solo se ven de cerca, siempre debajo de las principales.
   function actualizarCalles() {
-    if (mapa.getZoom() < ZOOM_CALLES_CHICAS) {
+    if (real || mapa.getZoom() < ZOOM_CALLES_CHICAS) {
       callesChicas.remove();
     } else if (!mapa.hasLayer(callesChicas)) {
       callesChicas.addTo(mapa);
       callesPrincipales.eachLayer((c) => (c as L.Polyline).bringToFront());
     }
   }
+
+  const botonDeFondo = L.DomUtil.create("button", "cambiar-fondo");
+  botonDeFondo.type = "button";
+  L.DomEvent.disableClickPropagation(botonDeFondo);
+
+  /** El mapa simple se dibuja con los archivos del repo: anda aunque falle OpenStreetMap. */
+  function usarMapaReal(si: boolean) {
+    real = si;
+    for (const capa of [ejido, agua, callesPrincipales]) {
+      if (real) capa.remove();
+      else capa.addTo(mapa);
+    }
+    if (real) fondo.addTo(mapa);
+    else fondo.remove();
+    for (const [nombre, capa] of barrios) capa.setStyle(estiloDeBarrio(nombre === barrioElegido));
+    plazas.setStyle(real ? PLAZA_REAL : PLAZA);
+    // Las capas que se vuelven a agregar quedan arriba: se restituye el orden.
+    if (!real) {
+      ejido.bringToBack();
+      callesPrincipales.bringToFront();
+    }
+    capaDeZonas.bringToFront();
+    plazas.bringToFront();
+    botonDeFondo.textContent = real ? "Mapa simple" : "Mapa real";
+    actualizarCalles();
+  }
+
+  let cargoAlguna = false;
+  fondo.on("tileload", () => (cargoAlguna = true));
+  fondo.on("tileerror", () => {
+    if (real && !cargoAlguna) usarMapaReal(false);
+  });
+  botonDeFondo.addEventListener("click", () => usarMapaReal(!real));
+  const control = new L.Control({ position: "topright" });
+  control.onAdd = () => botonDeFondo;
+  control.addTo(mapa);
 
   const ciudad = L.geoJSON(datos.limite).getBounds();
   // Encuadre inicial: la mancha urbana, sin los bordes rurales del ejido.
@@ -150,7 +254,7 @@ export async function crearMapa(
   mapa.setMaxBounds(ciudad.pad(0.2));
   mapa.setMinZoom(mapa.getBoundsZoom(ciudad));
   mapa.on("zoomend", actualizarCalles);
-  actualizarCalles();
+  usarMapaReal(true);
   new ResizeObserver(() => mapa.invalidateSize()).observe(contenedor);
 
   const puestos = new Map<string, { pin: L.Marker; firma: string }>();
@@ -205,6 +309,14 @@ export async function crearMapa(
 
   return {
     barrios: [...barrios.keys()],
+    zonas: [...zonas.keys()],
+    elegirZona(nombre) {
+      const capa = zonas.get(nombre);
+      if (!capa) return;
+      marcar(undefined, nombre);
+      mapa.fitBounds(capa.getBounds(), { maxZoom: 16, padding: [24, 24] });
+      alElegir({ zona: nombre });
+    },
     mostrarMarcadores,
     encuadrarMarcadores() {
       if (puestos.size === 0) return;
