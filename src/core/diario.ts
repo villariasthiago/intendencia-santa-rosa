@@ -27,6 +27,7 @@ function elegirTema(resumen: Resumen, fin?: Fin): { categoria: Categoria; detall
   const general = (categoria: Categoria) => ({ categoria, detalle: "" });
   return (
     buscar("protesta") ??
+    (resumen.sucesos.some((s) => s.tipo === "temporal" && s.detalle) ? buscar("temporal") : undefined) ??
     buscar("promesaRota") ??
     buscar("seFue") ??
     buscar("gestionFallida") ??

@@ -50,7 +50,7 @@ function detalleDe(estado: Estado, ordenanza: Ordenanza): string[] {
   }
   const obra = buscarObra(ordenanza.obraId)!;
   const lineas = [
-    `${obra.cuotas} cuotas de ${plata(cuotaDe(obra.id, estado.mes))}. +${obra.aprobacion} al terminar.`,
+    `${obra.cuotas} cuotas de ${plata(cuotaDe(obra.id, estado.mes, estado.fondosProvinciales))}. +${obra.aprobacion} al terminar.`,
     `Al terminar no aparecen más reclamos de: ${obra.resuelve.join(" y ")}.`,
   ];
   const yaEsta = estado.obras.some((o) => o.obraId === obra.id);
@@ -120,6 +120,7 @@ export function seccionDeConcejo(estado: Estado, elegida: string, acciones: Acci
   const disponibles = obras.filter(
     (o) =>
       !o.grande &&
+      !o.ciudad &&
       !estado.obras.some((x) => x.obraId === o.id && !x.terminada) &&
       !estado.compromisos.some((c) => c.obraId === o.id),
   );

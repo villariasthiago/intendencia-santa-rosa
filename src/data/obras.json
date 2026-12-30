@@ -41,32 +41,88 @@
   },
   {
     "id": "desague",
-    "resuelve": ["anegamientos"],
+    "resuelve": [
+      "anegamientos"
+    ],
     "icono": "🌊",
     "nombre": "Desagüe pluvial troncal",
     "costoTotal": 1200,
     "cuotas": 8,
     "aprobacion": 12,
-    "grande": true
+    "grande": true,
+    "cofinanciada": true
   },
   {
     "id": "pavimento",
-    "resuelve": ["baches", "calles de tierra"],
+    "resuelve": [
+      "baches",
+      "calles de tierra"
+    ],
     "icono": "🛣️",
     "nombre": "Plan de pavimento",
     "costoTotal": 1500,
     "cuotas": 10,
     "aprobacion": 14,
-    "grande": true
+    "grande": true,
+    "etapas": [
+      {
+        "cuota": 4,
+        "aprobacion": 4,
+        "plantillas": [
+          "baches",
+          "servicios"
+        ]
+      },
+      {
+        "cuota": 7,
+        "aprobacion": 5,
+        "plantillas": [
+          "asfalto",
+          "prometido"
+        ]
+      }
+    ]
   },
   {
     "id": "cloacal",
-    "resuelve": ["cloacas"],
+    "resuelve": [
+      "cloacas"
+    ],
     "icono": "🔧",
     "nombre": "Ampliación de la red cloacal",
     "costoTotal": 1000,
     "cuotas": 8,
     "aprobacion": 10,
     "grande": true
+  },
+  {
+    "id": "canales",
+    "resuelve": [],
+    "plantillas": [
+      "canal",
+      "cuencos"
+    ],
+    "icono": "💧",
+    "nombre": "Canales y bombas",
+    "costoTotal": 360,
+    "cuotas": 6,
+    "aprobacion": 6,
+    "grande": false,
+    "ciudad": true,
+    "cofinanciada": true
+  },
+  {
+    "id": "relleno",
+    "resuelve": [],
+    "plantillas": [
+      "relleno"
+    ],
+    "icono": "♻️",
+    "nombre": "Cava del relleno sanitario",
+    "costoTotal": 480,
+    "cuotas": 6,
+    "aprobacion": 6,
+    "grande": false,
+    "ciudad": true
   }
 ]

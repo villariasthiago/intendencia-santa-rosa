@@ -8,7 +8,7 @@ Al terminar, marcar la casilla.
 - [x] R1. Reglas legales
 - [x] R2. Partidos reales y elecciones
 - [x] R2b. Elección 2027: alianza, lista y Concejo
-- [ ] R3. Problemas reales de Santa Rosa
+- [x] R3. Problemas reales de Santa Rosa
 - [ ] R3c. Parque Lineal, vías y laguna
 - [ ] R4. Eje liberal y reelección
 - [ ] R5. Economía real y equilibrio final
@@ -96,8 +96,8 @@ Fuente: PROBLEMAS-2026.md. El 30/12/2026 se amplió con una búsqueda barrio por
 **R3a (hecha):** un reclamo por cada problema y barrio publicado, sin reclamos genéricos; responsable
 a la vista, gestión ante la Provincia que puede fallar y "Lo que heredás".
 
-**R3b (pendiente):** temporales en su época, mantenimiento de canales y bombas, obras de canales y del
-relleno sanitario, fondos de la Provincia y asfalto por etapas.
+**R3b (hecha):** temporales de octubre a abril, mantenimiento de canales y bombas, obras de canales y
+del relleno sanitario, fondos de la Provincia y asfalto por etapas.
 
 **Plan a mostrar antes de programar**
 - Tabla con los 15 prioritarios: qué reclamo u obra se amplía o se crea, barrio, a quién le

@@ -24,7 +24,9 @@ describe("reclamos", () => {
   });
 
   it("no repite el mismo problema en el mismo barrio", () => {
-    const total = plantillas.reduce((n, p) => n + p.lugares.length, 0);
+    const total = plantillas
+      .filter((p) => !p.porTemporal && !p.porCalendario)
+      .reduce((n, p) => n + p.lugares.length, 0);
     let estado = partida();
     for (let mes = 2; mes <= 120; mes++) estado = generarReclamos({ ...estado, mes });
     expect(estado.agenda).toHaveLength(0);

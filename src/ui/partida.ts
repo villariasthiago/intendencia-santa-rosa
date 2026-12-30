@@ -9,8 +9,10 @@ import {
   nuevaPartida,
   proponerOrdenanza,
   recuento,
+  cambiarMantenimiento,
   resolverReclamo,
 } from "../core/juego";
+import { factorDePrecios } from "../core/caja";
 import { cuotaDe } from "../core/obras";
 import { tocaPresupuesto } from "../core/presupuesto";
 import { costoDe, plantillaDe } from "../core/reclamos";
@@ -225,11 +227,18 @@ export function iniciarPartida(contenedor: HTMLElement, mapa: Mapa) {
       t.append(crear("p", avance, "estado"));
       return t;
     }
-    if (obra.grande && terminadas.length > 0) return t;
-    const cuota = cuotaDe(obra.id, e.mes);
+    if ((obra.grande || obra.ciudad) && terminadas.length > 0) return t;
+    const cuota = cuotaDe(obra.id, e.mes, e.fondosProvinciales);
     t.append(
       crear("p", `${obra.cuotas} cuotas de ${plata(cuota)}. +${obra.aprobacion} al terminar.`),
     );
+    if (obra.cofinanciada && e.fondosProvinciales) {
+      t.append(crear("p", "Con fondos provinciales: cuesta menos.", "estado"));
+    }
+    if (obra.etapas) {
+      const tramos = [...obra.etapas.map((x) => x.cuota), obra.cuotas];
+      t.append(crear("p", `Rinde por etapas: en las cuotas ${tramos.join(", ")}.`));
+    }
     const promesa = e.compromisos.find((c) => c.obraId === obra.id && !c.cumplido);
     if (promesa) t.append(crear("p", "Prometida en el Concejo.", "estado"));
     if (obra.grande) {
@@ -243,6 +252,12 @@ export function iniciarPartida(contenedor: HTMLElement, mapa: Mapa) {
       );
       return t;
     }
+    if (obra.ciudad) {
+      const empezar = boton("Empezar la obra", () => aplicar(iniciarObra(e, obra.id)));
+      empezar.dataset.foco = `obra:${obra.id}`;
+      t.append(crear("p", "Es de toda la ciudad."), empezar);
+      return t;
+    }
     const empezarObra = boton(
       barrioElegido ? `Empezar en ${barrioElegido}` : "Elegí un barrio en el mapa",
       () => aplicar(iniciarObra(e, obra.id, barrioElegido!)),
@@ -253,8 +268,30 @@ export function iniciarPartida(contenedor: HTMLElement, mapa: Mapa) {
     return t;
   }
 
+  function tarjetaDeMantenimiento(e: Estado) {
+    const { costo, mesesParaProteger } = config.mantenimiento;
+    const t = crear("article", "", "obra");
+    const texto = e.mantenimiento ? "Cortar el mantenimiento" : "Activar el mantenimiento";
+    const b = boton(texto, () => aplicar(cambiarMantenimiento(e)));
+    b.dataset.foco = "mantenimiento";
+    const protege = e.mesesDeMantenimiento >= mesesParaProteger;
+    const estadoActual = !e.mantenimiento
+      ? "Sin mantenimiento."
+      : protege
+        ? "Activo: ya protege de los temporales."
+        : `Activo: protege desde el mes ${mesesParaProteger} seguido (van ${e.mesesDeMantenimiento}).`;
+    t.append(
+      crear("h3", "🧹 Canales y bombas al día"),
+      crear("p", `${plata(Math.round(costo * factorDePrecios(e.mes)))} por mes.`),
+      crear("p", estadoActual, "estado"),
+      b,
+    );
+    return t;
+  }
+
   function seccionDeObras(e: Estado) {
     const seccion = crear("section", "", "obras");
+    seccion.append(tarjetaDeMantenimiento(e));
     seccion.append(...obras.map((o) => tarjetaDeObra(e, o)));
     return seccion;
   }

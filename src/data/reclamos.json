@@ -39,7 +39,8 @@
         "aprobacion": 8,
         "meses": 3
       }
-    ]
+    ],
+    "porTemporal": true
   },
   {
     "id": "cloacas-germinal",
@@ -1449,6 +1450,75 @@
         "texto": "Acordar plazos con la Provincia",
         "costo": 20,
         "aprobacion": 4,
+        "meses": 8,
+        "gestion": true
+      }
+    ]
+  },
+  {
+    "id": "relleno",
+    "ref": 10,
+    "tipo": "basura",
+    "icono": "🗑️",
+    "titulo": "Humo y olores del relleno",
+    "descripcion": "En 2026 se empezó una cava nueva para evitar filtraciones e incendios. No consta que se haya terminado.",
+    "lugares": [
+      "Toda la ciudad"
+    ],
+    "responsable": "Municipio",
+    "base": "hecho",
+    "anio": 2026,
+    "porCalendario": {
+      "desde": 6,
+      "cada": 12
+    },
+    "opciones": [
+      {
+        "id": "tapar",
+        "texto": "Tapar y apagar focos",
+        "costo": 40,
+        "aprobacion": 1,
+        "meses": 0,
+        "vuelveEn": 3
+      },
+      {
+        "id": "guardia",
+        "texto": "Sumar guardia y maquinaria",
+        "costo": 130,
+        "aprobacion": 3,
+        "meses": 2
+      }
+    ]
+  },
+  {
+    "id": "fondos",
+    "ref": 16,
+    "tipo": "anegamientos",
+    "icono": "🌊",
+    "titulo": "Fondos para canales y bombeo",
+    "descripcion": "La Provincia anunció fondos para obras pluviales y cloacales en la ciudad. Con ellos, los canales y el desagüe salen más baratos.",
+    "lugares": [
+      "Toda la ciudad"
+    ],
+    "responsable": "Provincia",
+    "base": "hecho",
+    "anio": 2026,
+    "ajeno": true,
+    "heredado": true,
+    "opciones": [
+      {
+        "id": "reunion",
+        "texto": "Pedir una reunión",
+        "costo": 0,
+        "aprobacion": 0,
+        "meses": 0,
+        "vuelveEn": 3
+      },
+      {
+        "id": "gestionar",
+        "texto": "Gestionar los fondos",
+        "costo": 20,
+        "aprobacion": 2,
         "meses": 8,
         "gestion": true
       }

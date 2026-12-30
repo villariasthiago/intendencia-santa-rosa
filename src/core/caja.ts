@@ -16,8 +16,10 @@ export function ingresos({ mes, subasDeTasas, prorrogado }: Estado): number {
   return Math.round((coparticipacion + transferencias) * indice(mes) + deTasas);
 }
 
-export function gastosFijos({ mes }: Estado): number {
-  return Math.round((config.gastos.sueldos + config.gastos.servicios) * factorDePrecios(mes));
+export function gastosFijos({ mes, mantenimiento }: Estado): number {
+  const { sueldos, servicios } = config.gastos;
+  const canales = mantenimiento ? config.mantenimiento.costo : 0;
+  return Math.round((sueldos + servicios + canales) * factorDePrecios(mes));
 }
 
 /** Monto y cuota de un préstamo pedido este mes, a precios de ese mes. */

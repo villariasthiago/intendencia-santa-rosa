@@ -1,7 +1,7 @@
 import { config } from "./config";
 import { obras, partidos, plantillas, type Estado } from "./tipos";
 
-const VERSION = 9;
+const VERSION = 10;
 
 export function serializar(estado: Estado): string {
   return JSON.stringify({ version: VERSION, estado });
@@ -24,11 +24,13 @@ export function deserializar(texto: string): Estado | undefined {
       "proximoReclamo",
       "reclamosResueltos",
       "vueltas",
+      "mesesDeMantenimiento",
     ];
     if (!numeros.every((n) => Number.isFinite(estado[n]))) return;
     const listas = ["aliados", "pasados", "barrios", "reclamos", "agenda", "pendientes", "obras", "compromisos", "votadasEsteMes", "novedades"];
     if (!listas.every((n) => Array.isArray(estado[n])) || estado.barrios.length === 0) return;
-    if (typeof estado.prorrogado !== "boolean") return;
+    const banderas = [estado.prorrogado, estado.mantenimiento, estado.fondosProvinciales];
+    if (!banderas.every((b) => typeof b === "boolean")) return;
     const concejalValido = (c: any) =>
       typeof c.id === "string" &&
       typeof c.nombre === "string" &&
@@ -41,7 +43,7 @@ export function deserializar(texto: string): Estado | undefined {
     if (!conocidos.every((r: any) => plantillas.some((p) => p.id === r.plantillaId))) return;
     const obraValida = (o: any) => {
       const obra = obras.find((x) => x.id === o.obraId);
-      return !!obra && (obra.grande || estado.barrios.includes(o.barrio));
+      return !!obra && (obra.grande || obra.ciudad || estado.barrios.includes(o.barrio));
     };
     if (!estado.obras.every(obraValida)) return;
     if (!estado.concejo.every((c: any) => Number.isFinite(estado.lealtades[c.id]))) return;

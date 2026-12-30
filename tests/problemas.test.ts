@@ -16,7 +16,8 @@ const temas = new Set(
   [...leer("PROBLEMAS-2026.md").matchAll(/^(?:### |\| )(\d+)\./gm)].map((m) => +m[1]),
 );
 const clave = (r: { plantillaId: string; barrio: string }) => `${r.plantillaId}|${r.barrio}`;
-const total = plantillas.reduce((n, p) => n + p.lugares.length, 0);
+const deAgenda = plantillas.filter((p) => !p.porTemporal && !p.porCalendario);
+const total = deAgenda.reduce((n, p) => n + p.lugares.length, 0);
 
 describe("problemas reales", () => {
   it("cada lugar está en el mapa o se sabe que no tiene ubicación", () => {
@@ -37,7 +38,7 @@ describe("problemas reales", () => {
   it("lo que no es del municipio solo se emparcha o se gestiona, y las obras no lo borran", () => {
     for (const p of plantillas.filter((x) => x.ajeno)) {
       for (const o of p.opciones) expect(!!o.vuelveEn || !!o.gestion, `${p.id}: ${o.id}`).toBe(true);
-      expect(loResuelveLaObra(p.id, [p.tipo])).toBe(false);
+      expect(loResuelveLaObra(p.id, [{ obraId: "desague", cuota: 1, cuotasPagadas: 8, terminada: true }])).toBe(false);
     }
   });
 
@@ -49,7 +50,9 @@ describe("problemas reales", () => {
     );
     while (e.mes <= config.reclamos.ultimoMesDeHeredados) {
       e = estadoDe(cerrarMes(siempreBarata({ ...e, caja: 5000, aprobacion: 60 })));
-      for (const r of e.reclamos) if (!r.volvio) vistas.set(r.id, clave(r));
+      for (const r of e.reclamos) {
+        if (!r.volvio && deAgenda.includes(plantillaDe(r))) vistas.set(r.id, clave(r));
+      }
     }
     expect(e.agenda.filter((t) => t.mes !== undefined)).toHaveLength(0);
     expect(new Set(vistas.values()).size).toBe(vistas.size);

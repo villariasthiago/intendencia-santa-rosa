@@ -30,6 +30,10 @@ export interface PlantillaReclamo {
   ajeno?: boolean;
   /** Sale en los primeros meses. */
   heredado?: boolean;
+  /** No entra en la agenda: llega con los temporales. */
+  porTemporal?: boolean;
+  /** No entra en la agenda: se repite cada tanto mientras falte la obra. */
+  porCalendario?: { desde: number; cada: number };
   opciones: Opcion[];
 }
 /** Una tarjeta que todavía no salió. Las heredadas tienen mes fijo. */
@@ -38,7 +42,26 @@ export interface EnAgenda {
   barrio: string;
   mes?: number;
 }
-export type Obra = (typeof obrasJson)[number];
+export interface Obra {
+  id: string;
+  icono: string;
+  nombre: string;
+  costoTotal: number;
+  cuotas: number;
+  aprobacion: number;
+  /** La aprueba el Concejo. */
+  grande: boolean;
+  /** Es de toda la ciudad y no lleva barrio, aunque no sea grande. */
+  ciudad?: boolean;
+  /** Sale más barata con fondos provinciales. */
+  cofinanciada?: boolean;
+  /** Tipos de reclamo que se lleva al terminar. */
+  resuelve: string[];
+  /** Reclamos puntuales que se lleva al terminar. */
+  plantillas?: string[];
+  /** Tramos intermedios que ya rinden antes de terminarla. */
+  etapas?: { cuota: number; aprobacion: number; plantillas: string[] }[];
+}
 export type PartidoId = "lla" | "ucr" | "pro" | "co" | "pj";
 
 export interface Concejal {
@@ -60,7 +83,7 @@ export interface Gobierno {
 }
 
 export const plantillas = reclamosJson as PlantillaReclamo[];
-export const obras: Obra[] = obrasJson;
+export const obras = obrasJson as Obra[];
 export const partidos = partidosJson as { id: PartidoId; nombre: string }[];
 
 export const GRAVEDADES = ["nuevo", "grave", "protesta"] as const;
@@ -126,7 +149,8 @@ export type TipoDeSuceso =
   | "vuelta"
   | "prorroga"
   | "seFue"
-  | "gestionFallida";
+  | "gestionFallida"
+  | "temporal";
 
 export interface Suceso {
   tipo: TipoDeSuceso;
@@ -175,6 +199,10 @@ export interface Estado {
   reclamos: Reclamo[];
   /** Lo que falta salir, ya en orden sorteado. */
   agenda: EnAgenda[];
+  mantenimiento: boolean;
+  /** Meses seguidos pagados. */
+  mesesDeMantenimiento: number;
+  fondosProvinciales: boolean;
   proximoReclamo: number;
   reclamosResueltos: number;
   pendientes: Pendiente[];

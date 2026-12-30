@@ -15,7 +15,7 @@
     "transferencias": 200
   },
   "gastos": {
-    "sueldos": 1280,
+    "sueldos": 1210,
     "servicios": 600
   },
   "inflacionMensual": 0.005,
@@ -36,6 +36,18 @@
       "grave": 1.3,
       "protesta": 1.6
     }
+  },
+  "temporales": {
+    "meses": [10, 11, 12, 1, 2, 3, 4],
+    "probabilidad": 0.25,
+    "barriosInundados": 3
+  },
+  "mantenimiento": {
+    "costo": 10,
+    "mesesParaProteger": 3
+  },
+  "fondosProvinciales": {
+    "descuento": 0.25
   },
   "concejo": {
     "puntosParaVotarAFavor": 50,

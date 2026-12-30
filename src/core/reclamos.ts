@@ -28,14 +28,7 @@ export function empeorar(gravedad: Gravedad): Gravedad {
   return GRAVEDADES[Math.min(GRAVEDADES.indexOf(gravedad) + 1, GRAVEDADES.length - 1)];
 }
 
-/** Tipos de reclamo que ya no aparecen porque la obra troncal está terminada. */
-export function tiposResueltos(enMarcha: ObraEnMarcha[]): string[] {
-  return enMarcha
-    .filter((o) => o.terminada)
-    .flatMap((o) => obras.find((x) => x.id === o.obraId)!.resuelve);
-}
-
-function sortearCon(semilla: number) {
+export function sortearCon(semilla: number) {
   let actual = semilla;
   const sortear = (n: number) => {
     const [valor, siguiente] = azar(actual);
@@ -61,7 +54,7 @@ export function armarAgenda(semilla: number): { agenda: EnAgenda[]; azar: number
   const tarjetas = (heredado: boolean) =>
     mezclar(
       plantillas
-        .filter((p) => !!p.heredado === heredado)
+        .filter((p) => !p.porTemporal && !p.porCalendario && !!p.heredado === heredado)
         .flatMap((p) => p.lugares.map((barrio) => ({ plantillaId: p.id, barrio }))),
       sortear,
     );
@@ -111,10 +104,19 @@ export function generarReclamos(estado: Estado): Estado {
   };
 }
 
-/** Si una obra troncal terminada se lleva este reclamo. Nunca los que no son del municipio. */
-export function loResuelveLaObra(plantillaId: string, solucionados: string[]): boolean {
+/** Si las obras hechas se llevan este reclamo. Nunca los que no son del municipio. */
+export function loResuelveLaObra(plantillaId: string, enMarcha: ObraEnMarcha[]): boolean {
   const p = plantillas.find((x) => x.id === plantillaId)!;
-  return !p.ajeno && solucionados.includes(p.tipo);
+  if (p.ajeno) return false;
+  return enMarcha.some((o) => {
+    const obra = obras.find((x) => x.id === o.obraId)!;
+    const alTerminar =
+      o.terminada && (obra.resuelve.includes(p.tipo) || obra.plantillas?.includes(p.id));
+    const porEtapa = obra.etapas?.some(
+      (e) => o.cuotasPagadas >= e.cuota && e.plantillas.includes(p.id),
+    );
+    return !!alTerminar || !!porEtapa;
+  });
 }
 
 /** Cierre de mes: avanzan los arreglos y empeora lo que nadie atendió. */

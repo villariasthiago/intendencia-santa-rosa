@@ -159,7 +159,11 @@ Consultadas el 2026-12-30. El detalle, con fecha y link de cada nota, está en `
   Boletín Oficial. Algunos temas tienen una sola fuente y está aclarado.
 - Los costos, plazos y efectos que tengan en el juego son ficticios, igual que el reparto de los
   problemas en los meses y la probabilidad de que una gestión salga bien (60%).
-- Los sueldos municipales del juego pasaron de 1250 a 1280 (ficticio) para mantener la dificultad.
+- Temporales: de octubre a abril, 1 posibilidad en 4 por mes, hasta 3 barrios inundados. El
+  mantenimiento (10 por mes, protege desde el tercero) y la obra de canales restan uno cada uno; el
+  desagüe troncal los evita. La temporada y las probabilidades son reglas de juego, no datos de clima.
+- Obras de canales y de la cava, descuento provincial del 25% y asfalto por etapas: valores ficticios.
+- Los sueldos municipales del juego son 1210 (ficticio), ajustados para mantener la dificultad.
 
 ## Recaudación y presupuesto
 

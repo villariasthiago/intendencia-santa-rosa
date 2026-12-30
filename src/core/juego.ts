@@ -2,6 +2,7 @@
 import { alcanza, cuotas, dentroDelTopeDeDeuda, gastosFijos, ingresos, prestamoDe } from "./caja";
 import { claveDe, obrasPorVoto, revisarAliados, revisarCompromisos, votar } from "./concejo";
 import { config } from "./config";
+import { eventosDelMes } from "./eventos";
 import { avanzarObras, buscarObra, cuotaDe, ponerEnMarcha } from "./obras";
 import { cambiarDeAnio, tocaPresupuesto } from "./presupuesto";
 import { puntaje } from "./puntaje";
@@ -13,7 +14,6 @@ import {
   empeorar,
   generarReclamos,
   plantillaDe,
-  tiposResueltos,
 } from "./reclamos";
 import {
   type Estado,
@@ -48,6 +48,9 @@ export function nuevaPartida(barrios: string[], semilla: number, gobierno: Gobie
     cuotasDePrestamo: 0,
     cuotaDePrestamo: 0,
     reclamos: [],
+    mantenimiento: false,
+    mesesDeMantenimiento: 0,
+    fondosProvinciales: false,
     proximoReclamo: 1,
     reclamosResueltos: 0,
     pendientes: [],
@@ -101,24 +104,30 @@ export function resolverReclamo(estado: Estado, reclamoId: number, opcionId: str
   });
 }
 
+export function cambiarMantenimiento(estado: Estado): Resultado {
+  if (estado.fin) return no(TERMINADA);
+  return si({ ...estado, mantenimiento: !estado.mantenimiento });
+}
+
 /** Motivo por el que una obra no se puede empezar, si lo hay. */
 function impedimento(estado: Estado, obraId: string, barrio?: string): string | undefined {
   const obra = buscarObra(obraId);
   if (!obra) return "Esa obra no existe.";
   const hechas = estado.obras.filter((o) => o.obraId === obraId);
-  // Las grandes se hacen una vez; las barriales, de a una y una sola vez por barrio.
-  if (obra.grande && hechas.length > 0) return "Esa obra ya se hizo o está en marcha.";
+  // Las grandes y las de ciudad se hacen una vez; las barriales, de a una y una sola vez por barrio.
+  if ((obra.grande || obra.ciudad) && hechas.length > 0) return "Esa obra ya se hizo o está en marcha.";
   if (hechas.some((o) => !o.terminada)) return "Ya hay una obra así en marcha.";
   if (hechas.some((o) => o.barrio === barrio)) return "Ese barrio ya tiene esa obra.";
-  if (!alcanza(estado.caja, cuotaDe(obraId, estado.mes))) return "No alcanza la caja.";
+  if (!alcanza(estado.caja, cuotaDe(obraId, estado.mes, estado.fondosProvinciales))) return "No alcanza la caja.";
 }
 
-export function iniciarObra(estado: Estado, obraId: string, barrio: string): Resultado {
+export function iniciarObra(estado: Estado, obraId: string, barrio?: string): Resultado {
   if (estado.fin) return no(TERMINADA);
   const motivo = impedimento(estado, obraId, barrio);
   if (motivo) return no(motivo);
   if (buscarObra(obraId)!.grande) return no("Una obra grande la tiene que aprobar el Concejo.");
-  if (!estado.barrios.includes(barrio)) return no("Elegí un barrio para la obra.");
+  if (buscarObra(obraId)!.ciudad) return si(ponerEnMarcha(estado, obraId));
+  if (!barrio || !estado.barrios.includes(barrio)) return no("Elegí un barrio para la obra.");
   return si(ponerEnMarcha(estado, obraId, barrio));
 }
 
@@ -235,7 +244,7 @@ export function negociar(
   }
   for (const obraId of obraIds) {
     const obra = buscarObra(obraId);
-    if (!obra || obra.grande) return no("Solo se puede prometer una obra barrial.");
+    if (!obra || obra.grande || obra.ciudad) return no("Solo se puede prometer una obra barrial.");
     if (estado.obras.some((o) => o.obraId === obraId && !o.terminada)) {
       return no("Esa obra ya está en marcha.");
     }
@@ -270,9 +279,15 @@ export function cerrarMes(estado: Estado): Resultado {
   const reclamos = avanzarReclamos(estado.reclamos, estado.azar);
   const concejo = revisarCompromisos(estado, estado.mes >= config.mesesDeMandato);
 
-  // Una obra troncal terminada se lleva los reclamos de su tipo, incluidos los parches.
-  const solucionados = tiposResueltos(obras.obras);
-  const solucionado = (r: { plantillaId: string }) => loResuelveLaObra(r.plantillaId, solucionados);
+  // Las obras hechas se llevan sus reclamos, incluidos los parches.
+  const solucionado = (r: { plantillaId: string }) => loResuelveLaObra(r.plantillaId, obras.obras);
+  // Una gestión que desaparece al cerrar el mes es una gestión que salió bien.
+  const fondosConseguidos = estado.reclamos.some(
+    (r) =>
+      r.plantillaId === "fondos" &&
+      r.arreglo?.gestion &&
+      !reclamos.reclamos.some((q) => q.id === r.id),
+  );
   const quedan = reclamos.reclamos.filter((r) => !solucionado(r));
   const pendientes = estado.pendientes.filter((r) => !solucionado(r));
   const porObra =
@@ -297,6 +312,8 @@ export function cerrarMes(estado: Estado): Resultado {
     aprobacion,
     mesesEnRojo,
     obras: obras.obras,
+    mesesDeMantenimiento: estado.mantenimiento ? estado.mesesDeMantenimiento + 1 : 0,
+    fondosProvinciales: estado.fondosProvinciales || fondosConseguidos,
     azar: reclamos.azar,
     reclamos: quedan,
     agenda: estado.agenda.filter((r) => !solucionado(r)),
@@ -328,5 +345,5 @@ export function cerrarMes(estado: Estado): Resultado {
     fin = { motivo: "mandato", puntaje: puntaje(nuevo) };
   }
   if (fin) return si({ ...nuevo, fin });
-  return si(generarReclamos({ ...nuevo, mes: estado.mes + 1 }));
+  return si(generarReclamos(eventosDelMes({ ...nuevo, mes: estado.mes + 1 })));
 }
