@@ -19,15 +19,15 @@
   },
   "ucr": {
     "mujeres": [
-      {"nombre": "Yamila Sosa Luna", "interes": "servicios", "ajuste": 0},
-      {"nombre": "Cecilia Aranda", "interes": "cuentas", "ajuste": -2},
+      {"nombre": "Rita Paz", "interes": "servicios", "ajuste": 0},
+      {"nombre": "Marta Lucía Mazza", "interes": "cuentas", "ajuste": -2},
       {"nombre": "Beatriz Moyano", "interes": "ambiente", "ajuste": -1},
       {"nombre": "Romina Ugarte", "interes": "servicios", "ajuste": -3},
       {"nombre": "Elena Villalba", "interes": "obras", "ajuste": -4},
       {"nombre": "Noelia Cabral", "interes": "cuentas", "ajuste": -2}
     ],
     "varones": [
-      {"nombre": "Hernán Maldonado", "interes": "servicios", "ajuste": -3},
+      {"nombre": "Darío Cargo", "interes": "servicios", "ajuste": -3},
       {"nombre": "Teodoro Vallejos", "interes": "obras", "ajuste": -4},
       {"nombre": "Germán Ibarra", "interes": "cuentas", "ajuste": -2},
       {"nombre": "Alberto Funes", "interes": "servicios", "ajuste": 0},
@@ -37,7 +37,7 @@
   },
   "pro": {
     "mujeres": [
-      {"nombre": "Graciela Ibáñez", "interes": "cuentas", "ajuste": 0},
+      {"nombre": "Mónica Fabiana Odi", "interes": "cuentas", "ajuste": 0},
       {"nombre": "Valeria Duarte", "interes": "comercio", "ajuste": -2},
       {"nombre": "Agustina Prieto", "interes": "servicios", "ajuste": -1},
       {"nombre": "Lorena Zabala", "interes": "comercio", "ajuste": -3},
@@ -45,7 +45,7 @@
       {"nombre": "Micaela Andrada", "interes": "obras", "ajuste": -2}
     ],
     "varones": [
-      {"nombre": "Lautaro Peñalba", "interes": "comercio", "ajuste": -3},
+      {"nombre": "Mauro Guerra", "interes": "comercio", "ajuste": -3},
       {"nombre": "Nicolás Arancibia", "interes": "cuentas", "ajuste": -4},
       {"nombre": "Federico Salvatierra", "interes": "obras", "ajuste": -2},
       {"nombre": "Joaquín Ledo", "interes": "cuentas", "ajuste": 0},
@@ -55,7 +55,7 @@
   },
   "co": {
     "mujeres": [
-      {"nombre": "Celina Arrieta", "interes": "comercio", "ajuste": 0},
+      {"nombre": "Norma Fernanda Castaño", "interes": "comercio", "ajuste": 0},
       {"nombre": "Mirta Benítez", "interes": "obras", "ajuste": -2},
       {"nombre": "Soledad Ayala", "interes": "servicios", "ajuste": -1},
       {"nombre": "Patricia Nievas", "interes": "ambiente", "ajuste": -3},
@@ -73,17 +73,17 @@
   },
   "pj": {
     "mujeres": [
-      {"nombre": "Marta Quiroga Sáez", "interes": "obras", "ajuste": 0},
-      {"nombre": "Nadia Ferreyra", "interes": "servicios", "ajuste": -2},
-      {"nombre": "Sandra Coria", "interes": "ambiente", "ajuste": -1},
+      {"nombre": "Rosana Méndez Ocampo", "interes": "obras", "ajuste": 0},
+      {"nombre": "Laura Guaiquil", "interes": "servicios", "ajuste": -2},
+      {"nombre": "Raquel Olmos", "interes": "ambiente", "ajuste": -1},
       {"nombre": "Liliana Paredes", "interes": "obras", "ajuste": -3},
       {"nombre": "Karina Bazán", "interes": "servicios", "ajuste": -4},
       {"nombre": "Mónica Escudero", "interes": "cuentas", "ajuste": -2}
     ],
     "varones": [
-      {"nombre": "Rubén Ledesma Ortiz", "interes": "obras", "ajuste": -3},
-      {"nombre": "Ariel Carrizo", "interes": "servicios", "ajuste": -4},
-      {"nombre": "Pablo Giménez Roa", "interes": "cuentas", "ajuste": -2},
+      {"nombre": "Fabián Bompar", "interes": "obras", "ajuste": -3},
+      {"nombre": "Leandro Ovelar", "interes": "servicios", "ajuste": -4},
+      {"nombre": "Martín Alfaro", "interes": "cuentas", "ajuste": -2},
       {"nombre": "Oscar Villegas", "interes": "obras", "ajuste": 0},
       {"nombre": "Julio Tapia", "interes": "servicios", "ajuste": -2},
       {"nombre": "Eduardo Nieto", "interes": "ambiente", "ajuste": -1}

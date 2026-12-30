@@ -12,6 +12,8 @@ import {
 /** Con 12 bancas: 7 y 8 votos (Ley 1597, art. 163). */
 export const MAYORIA = Math.floor(config.bancas / 2) + 1;
 export const DOS_TERCIOS = Math.ceil((config.bancas * 2) / 3);
+/** Para sesionar hace falta la mayoría absoluta (art. 163; reglamento, art. 14). */
+export const QUORUM = MAYORIA;
 
 export type Regla = "simple" | "absoluta" | "dosTercios";
 
@@ -74,12 +76,23 @@ export function votoDe(concejal: Concejal, estado: Estado, ordenanza: Ordenanza)
   return puntos >= puntosParaVotarAFavor;
 }
 
-export function votar(estado: Estado, ordenanza: Ordenanza): { aprobada: boolean; votos: Voto[] } {
+/**
+ * `sinQuorum` indica que, si el PJ no baja al recinto, no se llega a sesionar. Que falte es una
+ * conducta del juego; se puede compeler su asistencia (Ley 1597, art. 51).
+ */
+export function votar(
+  estado: Estado,
+  ordenanza: Ordenanza,
+): { aprobada: boolean; votos: Voto[]; sinQuorum: boolean } {
   const votos = estado.concejo.map((c) => ({
     concejalId: c.id,
     aFavor: votoDe(c, estado, ordenanza),
   }));
-  return { aprobada: seAprueba(reglaDe(ordenanza), votos, estado.preside), votos };
+  const aprobada = seAprueba(reglaDe(ordenanza), votos, estado.preside);
+  const ausentes = estado.concejo.filter((c, i) => c.partido === "pj" && !votos[i].aFavor);
+  // Solo les conviene faltar cuando con todos sentados perderían.
+  const sinQuorum = aprobada && estado.concejo.length - ausentes.length < QUORUM;
+  return { aprobada, votos, sinQuorum };
 }
 
 /**

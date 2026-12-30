@@ -137,6 +137,29 @@ describe("concejo", () => {
     expect(votar(estado, prestamo).aprobada).toBe(true);
   });
 
+  /** Lista con 6 bancas: los otros 6 son del PJ y votan en contra. */
+  const seisASeis = (): Estado => {
+    const estado = partida(1, gobiernoCon(6));
+    const lealtades = Object.fromEntries(
+      estado.concejo.map((c) => [c.id, c.partido === "pj" ? 0 : 100]),
+    );
+    return { ...estado, mes: 10, lealtades };
+  };
+  const presupuesto: Ordenanza = { tipo: "presupuesto", suba: false };
+
+  it("con 6 no hay quórum: el PJ falta y hay que compeler su asistencia", () => {
+    const estado = seisASeis();
+    expect(votar(estado, presupuesto).sinQuorum).toBe(true);
+    expect(proponerOrdenanza(estado, presupuesto).ok).toBe(false);
+    const compelido = proponerOrdenanza(estado, presupuesto, true);
+    expect(compelido).toMatchObject({ ok: true, aprobada: true });
+  });
+
+  it("si la oposición gana, o con 7 sentados, hay quórum", () => {
+    expect(votar(seisASeis(), prestamo).sinQuorum).toBe(false);
+    expect(votar(conLealtades(7), presupuesto).sinQuorum).toBe(false);
+  });
+
   it("al PRO la aprobación le pesa más", () => {
     const estado = base();
     const gemelos = estado.concejo.map((c, i) => ({ ...c, interes: "nada", partido: i === 0 ? ("pro" as const) : ("ucr" as const) }));

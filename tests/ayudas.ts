@@ -33,7 +33,8 @@ export type Estrategia = (estado: Estado) => Estado;
 
 /** Presenta el presupuesto sin suba cuando toca; si no sale, reintenta al mes siguiente. */
 export function presentarPresupuesto(e: Estado): Estado {
-  const r = proponerOrdenanza(e, { tipo: "presupuesto", suba: false });
+  // Si el PJ no da quórum, se compele la asistencia.
+  const r = proponerOrdenanza(e, { tipo: "presupuesto", suba: false }, true);
   return r.ok ? r.estado : e;
 }
 

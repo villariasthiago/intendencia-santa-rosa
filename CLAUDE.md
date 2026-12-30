@@ -20,7 +20,11 @@ Nombre provisorio: "Intendencia Santa Rosa".
   Buscalos en fuentes oficiales y anotá fuente y fecha en DATOS.md.
   Si no hay dato, usá un valor de juego y marcalo como ficticio.
 - Partidos reales: PJ, UCR, PRO, LLA y Comunidad Organizada (solo nombres, sin logos ni colores).
-- Personas, concejales y medios: ficticios. No inventar dichos ni hechos de personas reales.
+- Concejales y candidatos: nombres inventados. Doce aluden a concejales actuales con el nombre
+  deformado; su conducta en el juego es inventada y se aclara en pantalla. Medios ficticios.
+  No inventar dichos ni hechos de personas reales.
+- Las reglas del Concejo (quórum, mayorías, empates, asistencia) son solo las oficiales: Ley 1597
+  y reglamento interno. No inventar ninguna.
 - Las fuentes de estudio (apuntes, libros, línea de comunicación) están fuera del repo.
   Nunca copiarlas ni subirlas: al juego entran solo ideas, escritas con palabras propias.
 - Lo legal sale de la Constitución de La Pampa y la ley de municipios. Citar artículo en DATOS.md.

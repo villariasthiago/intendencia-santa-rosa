@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { dentroDelTopeDeDeuda, ingresos } from "../src/core/caja";
 import { config } from "../src/core/config";
-import { cerrarMes, impedimentoDeOrdenanza, proponerOrdenanza } from "../src/core/juego";
+import { cerrarMes, proponerOrdenanza } from "../src/core/juego";
 import { tocaPresupuesto } from "../src/core/presupuesto";
 import type { Estado, Ordenanza } from "../src/core/tipos";
 import { estadoDe, partida } from "./ayudas";
@@ -60,12 +60,11 @@ describe("presupuesto anual", () => {
     expect(proponerOrdenanza(tope, sinSuba).ok).toBe(true);
   });
 
-  it("sin aprobarlo se prorroga: tasas congeladas y sin obras grandes", () => {
+  it("sin aprobarlo se prorroga, con las tasas congeladas", () => {
     const enero = estadoDe(cerrarMes(enElMes(12)));
     expect(enero.prorrogado).toBe(true);
     expect(enero.resumen!.sucesos.some((s) => s.tipo === "prorroga")).toBe(true);
     expect(ingresos(enero)).toBeLessThan(ingresos({ ...enero, prorrogado: false }));
-    expect(impedimentoDeOrdenanza(enero, { tipo: "obra", obraId: "desague" })).toContain("prorrogado");
   });
 
   it("aprobar el siguiente termina la prórroga", () => {

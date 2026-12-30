@@ -37,11 +37,13 @@ describe("alianza y estimación", () => {
     expect(estimar(armadoInicial()).map((c) => c.id)).toEqual(["alianza", "pj", "pro"]);
   });
 
-  it("el PRO entra solo con 2 de los primeros 6 lugares", () => {
+  it("el PRO entra con el vice o con 2 de los primeros 6 lugares", () => {
     const poco = { ...amplia, lista: lista("co lla pro ucr lla lla pro lla co lla ucr lla") };
     expect(enAlianza(poco)).not.toContain("pro");
     expect(impedimentoDeLista(poco)).toContain("PRO");
     expect(enAlianza(amplia)).toContain("pro");
+    const conVice = { ...poco, lista: lista("pro lla co ucr lla lla lla lla co lla ucr lla") };
+    expect(enAlianza(conVice)).toContain("pro");
     expect(impedimentoDeLista(amplia)).toBeUndefined();
   });
 

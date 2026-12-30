@@ -103,10 +103,6 @@ function impedimento(estado: Estado, obraId: string, barrio?: string): string | 
   if (obra.grande && hechas.length > 0) return "Esa obra ya se hizo o está en marcha.";
   if (hechas.some((o) => !o.terminada)) return "Ya hay una obra así en marcha.";
   if (hechas.some((o) => o.barrio === barrio)) return "Ese barrio ya tiene esa obra.";
-  // El presupuesto es el límite del gasto (art. 68). Regla de juego: prorrogado, sin obras grandes.
-  if (obra.grande && estado.prorrogado) {
-    return "Con el presupuesto prorrogado no hay partida para obras grandes.";
-  }
   if (!alcanza(estado.caja, cuotaDe(obraId, estado.mes))) return "No alcanza la caja.";
 }
 
@@ -178,13 +174,15 @@ function votacionComoSuceso(ordenanza: Ordenanza, aprobada: boolean, votos: Voto
 export function proponerOrdenanza(
   estado: Estado,
   ordenanza: Ordenanza,
+  compeler = false,
 ): { ok: true; estado: Estado; aprobada: boolean; votos: Voto[] } | { ok: false; motivo: string } {
   if (estado.fin) return no(TERMINADA);
   const motivo = impedimentoDeOrdenanza(estado, ordenanza);
   if (motivo) return no(motivo);
 
   const clave = claveDe(ordenanza);
-  const { aprobada, votos } = votar(estado, ordenanza);
+  const { aprobada, votos, sinQuorum } = votar(estado, ordenanza);
+  if (sinQuorum && !compeler) return no("Sin quórum: el PJ no baja al recinto.");
   let nuevo: Estado = {
     ...estado,
     votadasEsteMes: [...estado.votadasEsteMes, clave],

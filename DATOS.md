@@ -54,16 +54,26 @@ Consultadas el 2026-12-30.
 | Preside el Concejo y desempata con doble voto | 28 y 58 inc. 3 | Solo en mayoría simple |
 | Presupuesto y tarifaria anuales, a propuesta del Ejecutivo | 37 y 67 inc. 10; Constitución, art. 123 inc. 2 | Se presentan de octubre a diciembre |
 | Si al 31 de diciembre no están aprobados, se prorrogan | 37 | Tasas congeladas en pesos |
-| El presupuesto es el límite del gasto | 68 | Prorrogado, no hay obras grandes (regla de juego) |
+| Quórum: mayoría absoluta de los miembros (7) | 163; reglamento, art. 14 | Con menos no se vota |
+| La asistencia es obligatoria; un tercio puede compeler a quien falte sin justificar | 51; reglamento, arts. 8, 10 y 88 | Botón para compeler, sin costo |
+| Empate: se reabre el debate y, si vuelve a empatar, decide quien preside | 58 inc. 3; reglamento, art. 110 | Desempate en mayoría simple |
 | El ejercicio va del 1 de enero al 31 de diciembre | 38 | El mes 1 es enero |
 | El intendente administra y ejecuta | 65 y 67 | Reclamos y obras barriales sin votación |
+
+**Reglamento interno del Concejo Deliberante de Santa Rosa**, Disposición 2/2000, última reforma
+Disposición 17/2004: https://concejosantarosa.gob.ar/reglamento-interno/ (consultado el 2026-12-30).
 
 ### Interpretaciones y simplificaciones
 
 - El presupuesto general no se trata como "ordenanza especial que autoriza gastos": sin suba
   de tasas sale por mayoría simple.
 - El doble voto no se usa para completar una mayoría absoluta ni los dos tercios.
-- El Concejo sesiona siempre con los 12.
+- Sesiones ordinarias: 1 de marzo a 30 de noviembre (art. 14). El juego deja votar todos los
+  meses, como si el Ejecutivo convocara a extraordinarias (art. 67 inc. 7).
+- Que el PJ no baje al recinto cuando perdería por el desempate es **conducta del juego**, no una
+  regla. Lo mismo vale para votar cada proyecto una sola vez por mes y para negociar votos.
+- En la elección de autoridades, el reglamento (art. 4) resuelve el empate dentro de una misma
+  lista por edad y la Ley 1597 (art. 28, reforma de 2005) por orden de lista: prevalece la ley.
 - El mandato real no empieza en enero; en el juego sí, y se arranca con el presupuesto heredado.
 - En el cuarto año no se presenta presupuesto: corresponde al mandato siguiente.
 - No están en el juego: veto (art. 34, todas las ordenanzas las propone el jugador), informe y
@@ -105,8 +115,10 @@ Consultadas el 2026-12-30.
 
 - Padrón, participación, caudales por partido, rendimiento en alianza, margen de error y lealtades
   (`src/data/elecciones.json`).
-- Los 60 candidatos (`src/data/candidatos.json`), revisados contra los nombres del Atlas. La lista
-  alterna mujer y varón.
+- Los 60 candidatos (`src/data/candidatos.json`). La lista alterna mujer y varón. Doce nombres son
+  versiones deformadas de los concejales en funciones (PlanB Noticias, 4/12/2023, y la integración
+  de 2026 publicada por el Concejo); los demás son inventados. La conducta, los intereses y las
+  lealtades de todos son ficticios.
 - Las reglas sobre los partidos: cercanías, condición del PRO para sumarse, lugares con chance,
   peso de la aprobación en el PRO y el precio del voto del PJ.
 

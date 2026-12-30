@@ -187,6 +187,10 @@ export function crearCampania(alAsumir: (g: Gobierno) => void, redibujar: () => 
       const seccion = crear("div", "", "campania");
       seccion.append(
         crear("p", "2027: sos candidato a intendente por LLA y enfrente está el PJ. Los votos son ficticios."),
+        crear(
+          "p",
+          "Algunos nombres aluden a concejales actuales. Su conducta, sus intereses y sus lealtades son inventados.",
+        ),
         seccionDeAlianza(),
         seccionDeLista(),
         seccionDeEstimacion(),

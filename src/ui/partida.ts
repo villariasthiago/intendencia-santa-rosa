@@ -234,8 +234,8 @@ export function iniciarPartida(contenedor: HTMLElement, mapa: Mapa) {
           mensaje = "";
           dibujar();
         },
-        votar(o) {
-          const r = proponerOrdenanza(e, o);
+        votar(o, compeler) {
+          const r = proponerOrdenanza(e, o, compeler);
           if (!r.ok) return aplicar(r);
           const texto = `${r.aprobada ? "Aprobada" : "Rechazada"}: ${recuento(r.aprobada, r.votos)}.`;
           cambiar(r.estado);
@@ -332,7 +332,7 @@ export function iniciarPartida(contenedor: HTMLElement, mapa: Mapa) {
     }
     if (e.prorrogado) {
       contenedor.append(
-        crear("p", "Presupuesto prorrogado: tasas congeladas y sin obras grandes este año.", "estado"),
+        crear("p", "Presupuesto prorrogado: las tasas quedan congeladas este año.", "estado"),
       );
     }
     if (e.resumen) contenedor.append(boton("Leer el último diario", verDiario, "enlace"));

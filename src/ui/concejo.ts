@@ -4,6 +4,7 @@ import {
   obrasPorVoto,
   reglaDe,
   votar,
+  QUORUM,
   votosNecesarios,
   type Regla,
 } from "../core/concejo";
@@ -22,14 +23,14 @@ export const ORDENANZAS: Ordenanza[] = [
 ];
 
 const REGLAS: Record<Regla, string> = {
-  simple: "Mayoría simple; si hay empate, desempata quien preside.",
+  simple: "Mayoría simple. Si hay empate dos veces, decide quien preside.",
   absoluta: `Pide mayoría absoluta: ${votosNecesarios("absoluta")} votos.`,
   dosTercios: `Pide dos tercios del Concejo: ${votosNecesarios("dosTercios")} votos.`,
 };
 
 export interface AccionesDeConcejo {
   elegir(clave: string): void;
-  votar(ordenanza: Ordenanza): void;
+  votar(ordenanza: Ordenanza, compeler: boolean): void;
   aplicar(resultado: Resultado): void;
 }
 
@@ -80,7 +81,7 @@ export function seccionDeConcejo(estado: Estado, elegida: string, acciones: Acci
   seccion.append(...[...detalleDe(estado, ordenanza), REGLAS[regla]].map((l) => crear("p", l)));
 
   const impedimento = impedimentoDeOrdenanza(estado, ordenanza);
-  const { votos, aprobada } = votar(estado, ordenanza);
+  const { votos, aprobada, sinQuorum } = votar(estado, ordenanza);
   const aFavor = votos.filter((v) => v.aFavor).length;
   const faltan = aprobada ? 0 : Math.max(1, votosNecesarios(regla) - aFavor);
   if (impedimento) {
@@ -90,7 +91,18 @@ export function seccionDeConcejo(estado: Estado, elegida: string, acciones: Acci
       ? `${faltan === 1 ? "Falta" : "Faltan"} ${faltan} para aprobarla.`
       : "Alcanza para aprobarla.";
     seccion.append(crear("p", `A favor: ${aFavor} de ${estado.concejo.length}. ${cuenta}`, "estado"));
-    seccion.append(boton("Llevar a votación", () => acciones.votar(ordenanza), "", "votar"));
+    if (sinQuorum) {
+      seccion.append(
+        crear(
+          "p",
+          `Sin quórum: el PJ no baja al recinto y hacen falta ${QUORUM} para sesionar. ` +
+            "Podés compeler su asistencia (Ley 1597, art. 51) o sumar un voto del PJ.",
+          "aviso",
+        ),
+      );
+    }
+    const texto = sinQuorum ? "Compeler la asistencia y votar" : "Llevar a votación";
+    seccion.append(boton(texto, () => acciones.votar(ordenanza, sinQuorum), "", "votar"));
   }
 
   if (estado.compromisos.length > 0) {

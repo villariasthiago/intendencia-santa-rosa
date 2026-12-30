@@ -82,6 +82,11 @@ El jugador es siempre el candidato a intendente de LLA y el rival es siempre el 
 - 27/11/2026: acta del frente LLA, UCR, CO, MID y MoFePa. Revisar si el PRO ya se sumó.
 - En el juego, los candidatos y concejales siguen siendo ficticios.
 
+### Ajustes a R2b (hechos)
+- El PRO entra con la vicepresidencia, o con 2 de los primeros 6 lugares.
+- Quórum, asistencia y empate según la Ley 1597 y el reglamento interno. Ninguna regla del Concejo inventada.
+- Doce candidatos con nombre parecido al de los concejales actuales.
+
 ## R3. Problemas reales de Santa Rosa
 - Búsqueda amplia de noticias de Santa Rosa de los últimos años, en varios medios y fuentes oficiales.
 - Armar una lista de problemas concretos (qué, dónde, desde cuándo, fuente) y mostrarla antes de programar.

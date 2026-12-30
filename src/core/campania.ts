@@ -29,9 +29,9 @@ export const armadoInicial = (): Armado => ({
 const lugares = (lista: PartidoId[], partido: PartidoId, hasta = lista.length) =>
   lista.slice(0, hasta).filter((p) => p === partido).length;
 
-/** El PRO no firmó: entra solo si se le dan lugares con chance. */
+/** El PRO no firmó: entra con la vicepresidencia, o con lugares con chance. */
 export const proAcepta = ({ lista }: Armado) =>
-  lugares(lista, "pro", datos.lugaresConChance) >= datos.lugaresQuePideElPro;
+  lista[0] === "pro" || lugares(lista, "pro", datos.lugaresConChance) >= datos.lugaresQuePideElPro;
 
 /** Los que de verdad van con LLA. */
 export const enAlianza = (armado: Armado) =>
@@ -40,7 +40,7 @@ export const enAlianza = (armado: Armado) =>
 /** Motivo por el que la lista no se puede presentar, si lo hay. */
 export function impedimentoDeLista(armado: Armado): string | undefined {
   if (armado.aliados.includes("pro") && !proAcepta(armado)) {
-    return `El PRO todavía no acepta: dale al menos ${datos.lugaresQuePideElPro} de los primeros ${datos.lugaresConChance} lugares, o dejalo afuera.`;
+    return `El PRO todavía no acepta: dale la vicepresidencia (lugar 1) o ${datos.lugaresQuePideElPro} de los primeros ${datos.lugaresConChance} lugares, o dejalo afuera.`;
   }
   const van = [PROPIO, ...enAlianza(armado)];
   if (armado.lista.length !== config.bancas || !armado.lista.every((p) => van.includes(p))) {
