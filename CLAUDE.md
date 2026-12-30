@@ -2,18 +2,29 @@
 
 ## Qué es
 Juego web de gestión municipal. El jugador es intendente de Santa Rosa durante un mandato de 4 años
-(48 turnos, uno por mes) y tiene que terminar con las cuentas en orden y buena aprobación.
+(48 turnos, uno por mes) y tiene que terminar con las cuentas en orden, buena aprobación y ganar la reelección.
+
+## Eje del juego
+Gestionar con ideas liberales lleva a gobernar mejor y a ganar el municipio: equilibrio fiscal,
+menos carga de tasas, desregulación, competencia en los servicios y transparencia.
+Cada medida tiene costos y plazos, pero bien sostenida rinde más que gastar y endeudarse.
 Es un proyecto propio: no copiar código, textos, diseño ni nombre de otros simuladores.
 Nombre provisorio: "Intendencia Santa Rosa".
 
 ## Reglas de trabajo
 - Hablame en español argentino, directo.
+- Las fases pendientes y su orden están en PLAN.md.
 - Antes de programar una fase, mostrame el plan y esperá mi OK.
 - Trabajá de a una fase. Al terminar: corré las pruebas, decime cómo probarla y hacé commit.
 - No inventes datos reales (población, barrios, presupuesto, coparticipación).
   Buscalos en fuentes oficiales y anotá fuente y fecha en DATOS.md.
   Si no hay dato, usá un valor de juego y marcalo como ficticio.
-- Personas, concejales, bloques, partidos y medios: todos ficticios.
+- Partidos reales: PJ, UCR, PRO, LLA y Comunidad Organizada (solo nombres, sin logos ni colores).
+- Personas, concejales y medios: ficticios. No inventar dichos ni hechos de personas reales.
+- Las fuentes de estudio (apuntes, libros, línea de comunicación) están fuera del repo.
+  Nunca copiarlas ni subirlas: al juego entran solo ideas, escritas con palabras propias.
+- Lo legal sale de la Constitución de La Pampa y la ley de municipios. Citar artículo en DATOS.md.
+  Si los apuntes y la ley no coinciden, avisame antes de programar.
 - Nunca subas claves ni contraseñas al repositorio.
 
 ## Tecnología
@@ -55,15 +66,11 @@ anegamientos tras lluvias, basura y microbasurales, transporte, arbolado, plazas
 ## Diseño
 Primero celular (360 px de ancho), después compu. Mapa arriba, panel abajo.
 Botones grandes, texto legible, contraste alto. Identidad neutra, sin colores ni
-logos partidarios. Pie visible: "Juego de ficción. No representa a ningún gobierno."
+logos partidarios. Pie visible: "Juego de ficción. No representa a ningún gobierno ni partido."
 
 ## Fases
-1. Base del proyecto y publicación en GitHub Pages.
-2. Mapa real de Santa Rosa.
-3. Motor del juego con pruebas.
-4. Reclamos y obras sobre el mapa.
-5. Concejo, diario y pantalla final.
-6. Guardado en la nube y ranking (opcional).
+1 a 5 hechas (base, mapa, motor, reclamos y obras, Concejo y diario). Mandato de 48 meses hecho.
+Lo que sigue está en PLAN.md. La fase 6 (nube y ranking) es opcional y queda para el final.
 
 ## Cuándo una fase está terminada
 Compila sin errores, pasan las pruebas, se probó en ancho de celular y está publicada.
