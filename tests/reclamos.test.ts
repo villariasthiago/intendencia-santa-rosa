@@ -59,7 +59,9 @@ describe("reclamos", () => {
     const despues = estadoDe(resolverReclamo(antes, 1, "parche"));
     expect(despues.reclamos).toHaveLength(0);
     expect(despues.reclamosResueltos).toBe(0); // es un parche: ver vueltas.test.ts
-    expect(despues.caja).toBe(antes.caja - 40);
+    const reclamoInicial = antes.reclamos[0];
+    const parche = plantillaDe(reclamoInicial).opciones.find((o) => o.id === "parche")!;
+    expect(despues.caja).toBe(antes.caja - costoDe(parche, reclamoInicial, antes.mes));
     expect(despues.aprobacion).toBe(antes.aprobacion + 1);
     expect(antes.reclamos).toEqual([reclamo]);
   });
@@ -81,7 +83,7 @@ describe("reclamos", () => {
     expect(resolverReclamo(decidido, 1, "parche").ok).toBe(false);
     expect(resolverReclamo(conReclamo(), 99, "parche").ok).toBe(false);
     expect(resolverReclamo(conReclamo(), 1, "nada").ok).toBe(false);
-    expect(resolverReclamo({ ...conReclamo(), caja: -480 }, 1, "parche")).toEqual({
+    expect(resolverReclamo({ ...conReclamo(), caja: -config.descubiertoMaximo }, 1, "parche")).toEqual({
       ok: false,
       motivo: "No alcanza la caja.",
     });

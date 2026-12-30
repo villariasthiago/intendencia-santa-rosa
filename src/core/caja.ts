@@ -6,21 +6,44 @@ export function factorDePrecios(mes: number): number {
   return (1 + config.inflacionMensual) ** (mes - 1);
 }
 
-/** Las tasas prorrogadas quedan en los pesos de diciembre del año anterior. */
-export function ingresos({ mes, subasDeTasas, prorrogado, concesion }: Estado): number {
-  const { coparticipacion, tasas, transferencias } = config.ingresos;
+/**
+ * Lo que entra en el mes, por origen y sin redondear. La base es el Presupuesto 2027 dividido por 12.
+ * Las tasas prorrogadas quedan en los pesos de diciembre del año anterior.
+ */
+export function detalleDeIngresos({ mes, subasDeTasas, prorrogado, concesion }: Estado) {
+  const base = config.ingresos;
   const indice = (m: number) =>
     (1 + config.inflacionMensual * config.indexacionDeIngresos) ** (m - 1);
+  const hoy = indice(mes);
   const mesDeLasTasas = prorrogado ? Math.floor((mes - 1) / 12) * 12 : mes;
-  const deTasas = tasas * (1 + config.tasas.suba * subasDeTasas) * indice(mesDeLasTasas);
   const canon = concesion && mes >= concesion.desdeMes ? config.concesion.canon : 0;
-  return Math.round((coparticipacion + transferencias + canon) * indice(mes) + deTasas);
+  return {
+    tasas: base.tasas * (1 + config.tasas.suba * subasDeTasas) * indice(mesDeLasTasas),
+    otrosPropios: (base.otrosPropios + canon) * hoy,
+    provinciales: (base.provinciales + base.aportesProvinciales + base.recursosDeCapital) * hoy,
+    // Plata de años anteriores: no se repite.
+    superavit: mes <= config.mesesConSuperavitAnterior ? base.superavitAnterior * hoy : 0,
+  };
 }
 
-export function gastosFijos({ mes, mantenimiento }: Estado): number {
-  const { sueldos, servicios } = config.gastos;
-  const canales = mantenimiento ? config.mantenimiento.costo : 0;
-  return Math.round((sueldos + servicios + canales) * factorDePrecios(mes));
+export function ingresos(estado: Estado): number {
+  return Math.round(Object.values(detalleDeIngresos(estado)).reduce((a, b) => a + b, 0));
+}
+
+/** Lo que sale solo cada mes. Obras y reclamos se pagan con lo que queda. */
+export function detalleDeGastos({ mes, mantenimiento }: Estado) {
+  const { personal, bienesYServicios, transferencias, deuda } = config.gastos;
+  const hoy = factorDePrecios(mes);
+  return {
+    personal: personal * hoy,
+    bienesYServicios: bienesYServicios * hoy,
+    transferencias: (transferencias + deuda) * hoy,
+    mantenimiento: mantenimiento ? config.mantenimiento.costo * hoy : 0,
+  };
+}
+
+export function gastosFijos(estado: Estado): number {
+  return Math.round(Object.values(detalleDeGastos(estado)).reduce((a, b) => a + b, 0));
 }
 
 /** Monto y cuota de un préstamo pedido este mes, a precios de ese mes. */

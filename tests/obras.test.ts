@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { config } from "../src/core/config";
 import { deserializar, serializar } from "../src/core/guardado";
 import { cerrarMes, iniciarObra } from "../src/core/juego";
 import { avanzarObras, cuotaDe } from "../src/core/obras";
@@ -7,7 +8,7 @@ import { estadoDe, partida } from "./ayudas";
 describe("obras", () => {
   it("se pagan en cuotas y suman aprobación al inaugurarse", () => {
     let estado = estadoDe(iniciarObra(partida(), "garita", "Centro"));
-    expect(estado.obras[0]).toMatchObject({ cuota: 36, cuotasPagadas: 0, terminada: false });
+    expect(estado.obras[0]).toMatchObject({ cuota: cuotaDe("garita", 1), cuotasPagadas: 0, terminada: false });
     const uno = avanzarObras(estado.obras);
     expect(uno.aprobacion).toBe(0);
     const dos = avanzarObras(uno.obras);
@@ -25,7 +26,7 @@ describe("obras", () => {
     const estado = estadoDe(iniciarObra(partida(), "garita", "Centro"));
     expect(iniciarObra(estado, "garita", "Centro").ok).toBe(false);
     expect(iniciarObra(partida(), "nada", "Centro").ok).toBe(false);
-    expect(iniciarObra({ ...partida(), caja: -480 }, "garita", "Centro").ok).toBe(false);
+    expect(iniciarObra({ ...partida(), caja: -config.descubiertoMaximo }, "garita", "Centro").ok).toBe(false);
     expect(iniciarObra(partida(), "pavimento", "Centro").ok).toBe(false);
   });
 

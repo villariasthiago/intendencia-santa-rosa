@@ -1,7 +1,7 @@
 import { config } from "./config";
 import { obras, partidos, plantillas, type Estado } from "./tipos";
 
-const VERSION = 10;
+const VERSION = 11;
 
 export function serializar(estado: Estado): string {
   return JSON.stringify({ version: VERSION, estado });

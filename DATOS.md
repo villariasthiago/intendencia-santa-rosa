@@ -171,7 +171,12 @@ Consultadas el 2026-12-30. El detalle, con fecha y link de cada nota, está en `
   del juego.
 - Rechazar (−2, −4 o −6 de aprobación), patear (4 meses y 20% más caro) y derivar (6 meses, sale 4 de
   cada 10 veces, −1): valores ficticios.
-- Los sueldos municipales del juego son 1200 (ficticio), ajustados para mantener la dificultad.
+- Desde R5a los ingresos y gastos fijos salen del Presupuesto 2027 (ver `RECAUDACION.md`, tabla "Escala
+  mensual 2027"). Lo que queda después de los gastos fijos son los trabajos públicos y bienes de capital
+  (835 por mes), que en el juego pagan reclamos y obras. Que los aportes provinciales se repitan cada año
+  es un supuesto del juego (en 2026 fueron cero). El superávit anterior entra solo en 2028.
+- Costos de reclamos, obras, préstamo, mantenimiento, canon y caja inicial: ficticios, multiplicados por
+  1,8 para la escala real. La suba de tasas del juego es del 4% (ficticio).
 
 ## Recaudación y presupuesto
 

@@ -439,3 +439,17 @@ footer {
   font-weight: 700;
   cursor: pointer;
 }
+
+.cuentas dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 12px;
+}
+.cuentas dd {
+  margin: 0;
+  text-align: right;
+}
+.cuentas dt:last-of-type,
+.cuentas dd:last-of-type {
+  font-weight: 700;
+}

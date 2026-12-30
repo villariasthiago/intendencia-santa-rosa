@@ -20,7 +20,7 @@
       {
         "id": "bombear",
         "texto": "Bombear el agua",
-        "costo": 55,
+        "costo": 99,
         "aprobacion": 2,
         "meses": 0,
         "vuelveEn": 3
@@ -28,14 +28,14 @@
       {
         "id": "desagues",
         "texto": "Limpiar los desagües",
-        "costo": 100,
+        "costo": 180,
         "aprobacion": 4,
         "meses": 1
       },
       {
         "id": "drenaje",
         "texto": "Obra de drenaje",
-        "costo": 280,
+        "costo": 504,
         "aprobacion": 8,
         "meses": 3
       }
@@ -68,7 +68,7 @@
       {
         "id": "obra",
         "texto": "Hacer la obra",
-        "costo": 260,
+        "costo": 468,
         "aprobacion": 8,
         "meses": 6
       }
@@ -98,7 +98,7 @@
       {
         "id": "asistir",
         "texto": "Asistir con camiones",
-        "costo": 40,
+        "costo": 72,
         "aprobacion": 1,
         "meses": 0,
         "vuelveEn": 3
@@ -106,7 +106,7 @@
       {
         "id": "gestionar",
         "texto": "Gestionar ante la Provincia",
-        "costo": 20,
+        "costo": 36,
         "aprobacion": 6,
         "meses": 8,
         "gestion": true
@@ -131,7 +131,7 @@
       {
         "id": "reparar",
         "texto": "Reparar la rotura",
-        "costo": 60,
+        "costo": 108,
         "aprobacion": 1,
         "meses": 0,
         "vuelveEn": 3
@@ -139,7 +139,7 @@
       {
         "id": "renovar",
         "texto": "Renovar el tramo",
-        "costo": 320,
+        "costo": 576,
         "aprobacion": 7,
         "meses": 4
       }
@@ -164,7 +164,7 @@
       {
         "id": "puntos",
         "texto": "Abrir puntos de agua",
-        "costo": 50,
+        "costo": 90,
         "aprobacion": 2,
         "meses": 0,
         "vuelveEn": 3
@@ -197,7 +197,7 @@
       {
         "id": "desobstruir",
         "texto": "Desobstruir",
-        "costo": 50,
+        "costo": 90,
         "aprobacion": 1,
         "meses": 0,
         "vuelveEn": 3
@@ -205,14 +205,14 @@
       {
         "id": "cuadrilla",
         "texto": "Sumar una cuadrilla",
-        "costo": 90,
+        "costo": 162,
         "aprobacion": 3,
         "meses": 1
       },
       {
         "id": "cambiar",
         "texto": "Cambiar el tramo de red",
-        "costo": 200,
+        "costo": 360,
         "aprobacion": 6,
         "meses": 2
       }
@@ -243,7 +243,7 @@
       {
         "id": "perfilar",
         "texto": "Pasar la máquina",
-        "costo": 30,
+        "costo": 54,
         "aprobacion": 1,
         "meses": 0,
         "vuelveEn": 3
@@ -251,14 +251,14 @@
       {
         "id": "enripiar",
         "texto": "Enripiar",
-        "costo": 90,
+        "costo": 162,
         "aprobacion": 3,
         "meses": 1
       },
       {
         "id": "asfaltar",
         "texto": "Asfaltar la cuadra",
-        "costo": 240,
+        "costo": 432,
         "aprobacion": 7,
         "meses": 3
       }
@@ -282,7 +282,7 @@
       {
         "id": "subsidiar",
         "texto": "Subir el subsidio municipal",
-        "costo": 80,
+        "costo": 144,
         "aprobacion": 3,
         "meses": 0,
         "vuelveEn": 3
@@ -290,7 +290,7 @@
       {
         "id": "recorridos",
         "texto": "Rediseñar los recorridos",
-        "costo": 150,
+        "costo": 270,
         "aprobacion": 5,
         "meses": 2
       }
@@ -349,7 +349,7 @@
       {
         "id": "calles",
         "texto": "Arreglar calles y luz",
-        "costo": 120,
+        "costo": 216,
         "aprobacion": 3,
         "meses": 0,
         "vuelveEn": 3
@@ -357,7 +357,7 @@
       {
         "id": "gestionar",
         "texto": "Gestionar ante la Provincia",
-        "costo": 20,
+        "costo": 36,
         "aprobacion": 6,
         "meses": 8,
         "gestion": true
@@ -382,7 +382,7 @@
       {
         "id": "inspecciones",
         "texto": "Hacer inspecciones",
-        "costo": 20,
+        "costo": 36,
         "aprobacion": 1,
         "meses": 0,
         "vuelveEn": 3
@@ -390,7 +390,7 @@
       {
         "id": "habilitaciones",
         "texto": "Publicar las habilitaciones",
-        "costo": 60,
+        "costo": 108,
         "aprobacion": 3,
         "meses": 1
       }
@@ -415,7 +415,7 @@
       {
         "id": "bocas",
         "texto": "Limpiar las bocas de tormenta",
-        "costo": 40,
+        "costo": 72,
         "aprobacion": 1,
         "meses": 0,
         "vuelveEn": 3
@@ -423,7 +423,7 @@
       {
         "id": "gestionar",
         "texto": "Gestionar ante la Provincia",
-        "costo": 20,
+        "costo": 36,
         "aprobacion": 5,
         "meses": 8,
         "gestion": true
@@ -449,7 +449,7 @@
       {
         "id": "reparar",
         "texto": "Reparar lo urgente",
-        "costo": 50,
+        "costo": 90,
         "aprobacion": 1,
         "meses": 0,
         "vuelveEn": 3
@@ -457,7 +457,7 @@
       {
         "id": "gestionar",
         "texto": "Gestionar ante la Provincia",
-        "costo": 20,
+        "costo": 36,
         "aprobacion": 6,
         "meses": 8,
         "gestion": true
@@ -483,7 +483,7 @@
       {
         "id": "cisterna",
         "texto": "Mandar un camión cisterna",
-        "costo": 45,
+        "costo": 81,
         "aprobacion": 1,
         "meses": 0,
         "vuelveEn": 3
@@ -491,7 +491,7 @@
       {
         "id": "completar",
         "texto": "Completar la red",
-        "costo": 220,
+        "costo": 396,
         "aprobacion": 6,
         "meses": 3
       }
@@ -515,7 +515,7 @@
       {
         "id": "caso",
         "texto": "Atender el caso",
-        "costo": 60,
+        "costo": 108,
         "aprobacion": 0,
         "meses": 0,
         "vuelveEn": 3
@@ -523,7 +523,7 @@
       {
         "id": "revisar",
         "texto": "Revisar la red",
-        "costo": 180,
+        "costo": 324,
         "aprobacion": 4,
         "meses": 3
       }
@@ -547,7 +547,7 @@
       {
         "id": "mantener",
         "texto": "Mantener el servicio",
-        "costo": 25,
+        "costo": 45,
         "aprobacion": 1,
         "meses": 0,
         "vuelveEn": 3
@@ -555,7 +555,7 @@
       {
         "id": "ampliar",
         "texto": "Ampliar la separación",
-        "costo": 100,
+        "costo": 180,
         "aprobacion": 4,
         "meses": 2
       }
@@ -579,7 +579,7 @@
       {
         "id": "lamparas",
         "texto": "Cambiar lámparas quemadas",
-        "costo": 35,
+        "costo": 63,
         "aprobacion": 1,
         "meses": 0,
         "vuelveEn": 3
@@ -587,7 +587,7 @@
       {
         "id": "completar",
         "texto": "Completar el recambio",
-        "costo": 110,
+        "costo": 198,
         "aprobacion": 4,
         "meses": 1
       }
@@ -611,7 +611,7 @@
       {
         "id": "cortar",
         "texto": "Cortar el pasto",
-        "costo": 20,
+        "costo": 36,
         "aprobacion": 1,
         "meses": 0,
         "vuelveEn": 3
@@ -619,7 +619,7 @@
       {
         "id": "juegos",
         "texto": "Arreglar juegos y bancos",
-        "costo": 100,
+        "costo": 180,
         "aprobacion": 4,
         "meses": 1
       }
@@ -652,7 +652,7 @@
       {
         "id": "perfilar",
         "texto": "Pasar la máquina",
-        "costo": 30,
+        "costo": 54,
         "aprobacion": 1,
         "meses": 0,
         "vuelveEn": 3
@@ -660,14 +660,14 @@
       {
         "id": "enripiar",
         "texto": "Enripiar",
-        "costo": 90,
+        "costo": 162,
         "aprobacion": 3,
         "meses": 1
       },
       {
         "id": "asfaltar",
         "texto": "Asfaltar la cuadra",
-        "costo": 240,
+        "costo": 432,
         "aprobacion": 7,
         "meses": 3
       }
@@ -695,7 +695,7 @@
       {
         "id": "perfilar",
         "texto": "Pasar la máquina",
-        "costo": 30,
+        "costo": 54,
         "aprobacion": 1,
         "meses": 0,
         "vuelveEn": 3
@@ -703,14 +703,14 @@
       {
         "id": "enripiar",
         "texto": "Enripiar",
-        "costo": 90,
+        "costo": 162,
         "aprobacion": 3,
         "meses": 1
       },
       {
         "id": "asfaltar",
         "texto": "Asfaltar la cuadra",
-        "costo": 240,
+        "costo": 432,
         "aprobacion": 7,
         "meses": 3
       }
@@ -735,7 +735,7 @@
       {
         "id": "parche",
         "texto": "Bacheo rápido",
-        "costo": 40,
+        "costo": 72,
         "aprobacion": 1,
         "meses": 0,
         "vuelveEn": 3
@@ -743,7 +743,7 @@
       {
         "id": "repavimentar",
         "texto": "Repavimentar el tramo",
-        "costo": 160,
+        "costo": 288,
         "aprobacion": 5,
         "meses": 2
       }
@@ -773,7 +773,7 @@
       {
         "id": "perfilar",
         "texto": "Pasar la máquina",
-        "costo": 30,
+        "costo": 54,
         "aprobacion": 1,
         "meses": 0,
         "vuelveEn": 3
@@ -781,14 +781,14 @@
       {
         "id": "enripiar",
         "texto": "Enripiar",
-        "costo": 90,
+        "costo": 162,
         "aprobacion": 3,
         "meses": 1
       },
       {
         "id": "asfaltar",
         "texto": "Asfaltar la cuadra",
-        "costo": 240,
+        "costo": 432,
         "aprobacion": 7,
         "meses": 3
       }
@@ -817,7 +817,7 @@
       {
         "id": "cisterna",
         "texto": "Asistir con camiones de agua",
-        "costo": 45,
+        "costo": 81,
         "aprobacion": 1,
         "meses": 0,
         "vuelveEn": 3
@@ -825,7 +825,7 @@
       {
         "id": "gestionar",
         "texto": "Gestionar ante la Provincia",
-        "costo": 20,
+        "costo": 36,
         "aprobacion": 6,
         "meses": 8,
         "gestion": true
@@ -854,7 +854,7 @@
       {
         "id": "reparar",
         "texto": "Reparar la rotura",
-        "costo": 60,
+        "costo": 108,
         "aprobacion": 1,
         "meses": 0,
         "vuelveEn": 3
@@ -862,7 +862,7 @@
       {
         "id": "renovar",
         "texto": "Renovar el tramo",
-        "costo": 320,
+        "costo": 576,
         "aprobacion": 7,
         "meses": 4
       }
@@ -885,7 +885,7 @@
       {
         "id": "desobstruir",
         "texto": "Desobstruir",
-        "costo": 50,
+        "costo": 90,
         "aprobacion": 1,
         "meses": 0,
         "vuelveEn": 3
@@ -893,7 +893,7 @@
       {
         "id": "cambiar",
         "texto": "Cambiar el tramo de red",
-        "costo": 200,
+        "costo": 360,
         "aprobacion": 6,
         "meses": 2
       }
@@ -916,7 +916,7 @@
       {
         "id": "perfilar",
         "texto": "Pasar la máquina",
-        "costo": 30,
+        "costo": 54,
         "aprobacion": 1,
         "meses": 0,
         "vuelveEn": 3
@@ -924,14 +924,14 @@
       {
         "id": "enripiar",
         "texto": "Enripiar",
-        "costo": 90,
+        "costo": 162,
         "aprobacion": 3,
         "meses": 1
       },
       {
         "id": "asfaltar",
         "texto": "Asfaltar la cuadra",
-        "costo": 240,
+        "costo": 432,
         "aprobacion": 7,
         "meses": 3
       }
@@ -954,7 +954,7 @@
       {
         "id": "desobstruir",
         "texto": "Desobstruir",
-        "costo": 50,
+        "costo": 90,
         "aprobacion": 1,
         "meses": 0,
         "vuelveEn": 3
@@ -962,7 +962,7 @@
       {
         "id": "cambiar",
         "texto": "Cambiar el tramo de red",
-        "costo": 200,
+        "costo": 360,
         "aprobacion": 6,
         "meses": 2
       }
@@ -985,7 +985,7 @@
       {
         "id": "desobstruir",
         "texto": "Desobstruir",
-        "costo": 50,
+        "costo": 90,
         "aprobacion": 1,
         "meses": 0,
         "vuelveEn": 3
@@ -993,7 +993,7 @@
       {
         "id": "cambiar",
         "texto": "Cambiar el tramo de red",
-        "costo": 200,
+        "costo": 360,
         "aprobacion": 6,
         "meses": 2
       }
@@ -1016,7 +1016,7 @@
       {
         "id": "desobstruir",
         "texto": "Desobstruir",
-        "costo": 50,
+        "costo": 90,
         "aprobacion": 1,
         "meses": 0,
         "vuelveEn": 3
@@ -1024,7 +1024,7 @@
       {
         "id": "cambiar",
         "texto": "Cambiar el tramo de red",
-        "costo": 200,
+        "costo": 360,
         "aprobacion": 6,
         "meses": 2
       }
@@ -1047,7 +1047,7 @@
       {
         "id": "reparar",
         "texto": "Reparar la pérdida",
-        "costo": 50,
+        "costo": 90,
         "aprobacion": 1,
         "meses": 0,
         "vuelveEn": 3
@@ -1055,7 +1055,7 @@
       {
         "id": "caneria",
         "texto": "Cambiar la cañería",
-        "costo": 220,
+        "costo": 396,
         "aprobacion": 6,
         "meses": 2
       }
@@ -1079,7 +1079,7 @@
       {
         "id": "levantar",
         "texto": "Levantar la basura",
-        "costo": 30,
+        "costo": 54,
         "aprobacion": 1,
         "meses": 0,
         "vuelveEn": 3
@@ -1087,7 +1087,7 @@
       {
         "id": "contenedores",
         "texto": "Limpiar y poner contenedores",
-        "costo": 95,
+        "costo": 171,
         "aprobacion": 4,
         "meses": 1
       }
@@ -1118,7 +1118,7 @@
       {
         "id": "codigo",
         "texto": "Hacer cumplir el Código Urbano",
-        "costo": 30,
+        "costo": 54,
         "aprobacion": 3,
         "meses": 1
       }
@@ -1143,7 +1143,7 @@
       {
         "id": "limpiar",
         "texto": "Limpiar el canal",
-        "costo": 55,
+        "costo": 99,
         "aprobacion": 1,
         "meses": 0,
         "vuelveEn": 3
@@ -1151,7 +1151,7 @@
       {
         "id": "alcantarilla",
         "texto": "Mejorar la alcantarilla",
-        "costo": 150,
+        "costo": 270,
         "aprobacion": 4,
         "meses": 2
       }
@@ -1174,7 +1174,7 @@
       {
         "id": "valvulas",
         "texto": "Cambiar válvulas",
-        "costo": 45,
+        "costo": 81,
         "aprobacion": 1,
         "meses": 0,
         "vuelveEn": 3
@@ -1182,7 +1182,7 @@
       {
         "id": "completar",
         "texto": "Completar la renovación",
-        "costo": 220,
+        "costo": 396,
         "aprobacion": 6,
         "meses": 2
       }
@@ -1206,7 +1206,7 @@
       {
         "id": "parche",
         "texto": "Bacheo rápido",
-        "costo": 40,
+        "costo": 72,
         "aprobacion": 1,
         "meses": 0,
         "vuelveEn": 3
@@ -1214,7 +1214,7 @@
       {
         "id": "repavimentar",
         "texto": "Repavimentar el tramo",
-        "costo": 160,
+        "costo": 288,
         "aprobacion": 5,
         "meses": 2
       }
@@ -1238,7 +1238,7 @@
       {
         "id": "limpiar",
         "texto": "Limpiar el cuenco",
-        "costo": 45,
+        "costo": 81,
         "aprobacion": 1,
         "meses": 0,
         "vuelveEn": 3
@@ -1246,7 +1246,7 @@
       {
         "id": "plan",
         "texto": "Plan de mantenimiento",
-        "costo": 120,
+        "costo": 216,
         "aprobacion": 4,
         "meses": 1
       }
@@ -1270,7 +1270,7 @@
       {
         "id": "luces",
         "texto": "Mejorar la iluminación",
-        "costo": 40,
+        "costo": 72,
         "aprobacion": 1,
         "meses": 0,
         "vuelveEn": 3
@@ -1278,7 +1278,7 @@
       {
         "id": "gestionar",
         "texto": "Gestionar ante la Provincia",
-        "costo": 20,
+        "costo": 36,
         "aprobacion": 5,
         "meses": 8,
         "gestion": true
@@ -1302,7 +1302,7 @@
       {
         "id": "limpiar",
         "texto": "Limpiar el terreno quemado",
-        "costo": 30,
+        "costo": 54,
         "aprobacion": 1,
         "meses": 0,
         "vuelveEn": 3
@@ -1310,7 +1310,7 @@
       {
         "id": "desmalezar",
         "texto": "Plan de desmalezado",
-        "costo": 90,
+        "costo": 162,
         "aprobacion": 3,
         "meses": 1
       }
@@ -1341,7 +1341,7 @@
       {
         "id": "excepcion",
         "texto": "Crear una excepción",
-        "costo": 60,
+        "costo": 108,
         "aprobacion": 4,
         "meses": 1
       }
@@ -1365,7 +1365,7 @@
       {
         "id": "desmalezar",
         "texto": "Desmalezar la zona",
-        "costo": 35,
+        "costo": 63,
         "aprobacion": 1,
         "meses": 0,
         "vuelveEn": 3
@@ -1373,7 +1373,7 @@
       {
         "id": "gestionar",
         "texto": "Gestionar ante la Provincia",
-        "costo": 20,
+        "costo": 36,
         "aprobacion": 5,
         "meses": 8,
         "gestion": true
@@ -1400,7 +1400,7 @@
       {
         "id": "cortar",
         "texto": "Cortar el pasto",
-        "costo": 20,
+        "costo": 36,
         "aprobacion": 1,
         "meses": 0,
         "vuelveEn": 3
@@ -1408,14 +1408,14 @@
       {
         "id": "juegos",
         "texto": "Arreglar juegos y bancos",
-        "costo": 100,
+        "costo": 180,
         "aprobacion": 4,
         "meses": 1
       },
       {
         "id": "renovar",
         "texto": "Renovar la plaza",
-        "costo": 210,
+        "costo": 378,
         "aprobacion": 7,
         "meses": 3
       }
@@ -1440,7 +1440,7 @@
       {
         "id": "desvios",
         "texto": "Ordenar los desvíos",
-        "costo": 25,
+        "costo": 45,
         "aprobacion": 1,
         "meses": 0,
         "vuelveEn": 3
@@ -1448,7 +1448,7 @@
       {
         "id": "gestionar",
         "texto": "Acordar plazos con la Provincia",
-        "costo": 20,
+        "costo": 36,
         "aprobacion": 4,
         "meses": 8,
         "gestion": true
@@ -1476,7 +1476,7 @@
       {
         "id": "tapar",
         "texto": "Tapar y apagar focos",
-        "costo": 40,
+        "costo": 72,
         "aprobacion": 1,
         "meses": 0,
         "vuelveEn": 3
@@ -1484,7 +1484,7 @@
       {
         "id": "guardia",
         "texto": "Sumar guardia y maquinaria",
-        "costo": 130,
+        "costo": 234,
         "aprobacion": 3,
         "meses": 2
       }
@@ -1518,7 +1518,7 @@
       {
         "id": "gestionar",
         "texto": "Gestionar los fondos",
-        "costo": 20,
+        "costo": 36,
         "aprobacion": 2,
         "meses": 8,
         "gestion": true
@@ -1543,7 +1543,7 @@
       {
         "id": "limpiar",
         "texto": "Hacer una limpieza",
-        "costo": 45,
+        "costo": 81,
         "aprobacion": 1,
         "meses": 0,
         "vuelveEn": 3
@@ -1551,7 +1551,7 @@
       {
         "id": "cuadrilla",
         "texto": "Asignar una cuadrilla fija",
-        "costo": 140,
+        "costo": 252,
         "aprobacion": 4,
         "meses": 1
       }
@@ -1575,7 +1575,7 @@
       {
         "id": "retocar",
         "texto": "Retocar las más dañadas",
-        "costo": 30,
+        "costo": 54,
         "aprobacion": 1,
         "meses": 0,
         "vuelveEn": 3
@@ -1583,7 +1583,7 @@
       {
         "id": "restaurar",
         "texto": "Restaurar las diez",
-        "costo": 110,
+        "costo": 198,
         "aprobacion": 4,
         "meses": 3
       }
@@ -1607,7 +1607,7 @@
       {
         "id": "retoques",
         "texto": "Hacer retoques",
-        "costo": 40,
+        "costo": 72,
         "aprobacion": 1,
         "meses": 0,
         "vuelveEn": 3
@@ -1615,7 +1615,7 @@
       {
         "id": "mejorar",
         "texto": "Hacer las mejoras",
-        "costo": 170,
+        "costo": 306,
         "aprobacion": 5,
         "meses": 3
       }
@@ -1640,7 +1640,7 @@
       {
         "id": "antecedentes",
         "texto": "Pedir los antecedentes",
-        "costo": 10,
+        "costo": 18,
         "aprobacion": 1,
         "meses": 0,
         "vuelveEn": 3
@@ -1648,7 +1648,7 @@
       {
         "id": "convenio",
         "texto": "Gestionar el convenio",
-        "costo": 30,
+        "costo": 54,
         "aprobacion": 4,
         "meses": 6,
         "gestion": true

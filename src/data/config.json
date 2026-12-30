@@ -5,19 +5,25 @@
   "bancas": 12,
   "aprobacionMinima": 20,
   "mesesConCajaNegativaParaPerder": 2,
-  "cajaInicial": 1500,
-  "descubiertoMaximo": 500,
+  "cajaInicial": 2700,
+  "descubiertoMaximo": 900,
   "aprobacionInicial": 55,
   "desgasteMensual": 1,
   "ingresos": {
-    "coparticipacion": 1360,
-    "tasas": 600,
-    "transferencias": 200
+    "tasas": 3707.3,
+    "otrosPropios": 1269.6,
+    "provinciales": 6525.5,
+    "aportesProvinciales": 205.7,
+    "recursosDeCapital": 3.1,
+    "superavitAnterior": 208.3
   },
   "gastos": {
-    "sueldos": 1200,
-    "servicios": 600
+    "personal": 7907.7,
+    "bienesYServicios": 2634.3,
+    "transferencias": 539.6,
+    "deuda": 2.9
   },
+  "mesesConSuperavitAnterior": 12,
   "inflacionMensual": 0.005,
   "indexacionDeIngresos": 1,
   "reclamos": {
@@ -43,14 +49,14 @@
     "barriosInundados": 3
   },
   "mantenimiento": {
-    "costo": 10,
+    "costo": 18,
     "mesesParaProteger": 3
   },
   "fondosProvinciales": {
     "descuento": 0.25
   },
   "concesion": {
-    "canon": 10,
+    "canon": 18,
     "mesesDeLicitacion": 6,
     "aprobacion": 2
   },
@@ -96,14 +102,14 @@
     "servicioMaximoSobreRecursos": 0.25
   },
   "tasas": {
-    "suba": 0.1,
+    "suba": 0.04,
     "aprobacion": -5,
     "maximoDeSubas": 2
   },
   "prestamo": {
-    "monto": 900,
+    "monto": 1620,
     "cuotas": 10,
-    "cuota": 115
+    "cuota": 207
   },
   "puntaje": {
     "pesos": {
@@ -112,7 +118,7 @@
       "obras": 30,
       "reclamos": 20
     },
-    "cajaDeReferencia": 1500,
+    "cajaDeReferencia": 2700,
     "obrasDeReferencia": 16,
     "obrasPorObraGrande": 3
   }

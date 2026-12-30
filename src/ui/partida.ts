@@ -1,5 +1,5 @@
 /** Panel de juego. Las reglas están en src/core. */
-import { cuotas, gastosFijos, ingresos } from "../core/caja";
+import { cuotas, detalleDeGastos, detalleDeIngresos, gastosFijos, ingresos } from "../core/caja";
 import { claveDe } from "../core/concejo";
 import { config } from "../core/config";
 import { deserializar, serializar } from "../core/guardado";
@@ -37,7 +37,7 @@ import { claveDeReclamo, marcadoresDe, type Marcador } from "./marcadores";
 
 const CLAVE = "intendencia-santa-rosa";
 const GRAVEDAD = { nuevo: "Nuevo", grave: "Grave", protesta: "Protesta" };
-const PESTANAS = { reclamos: "Reclamos", obras: "Obras", concejo: "Concejo" };
+const PESTANAS = { reclamos: "Reclamos", obras: "Obras", concejo: "Concejo", cuentas: "Cuentas" };
 type Pestana = keyof typeof PESTANAS;
 
 // El navegador puede tener bloqueado el almacenamiento: se juega igual, sin guardar.
@@ -354,7 +354,49 @@ export function iniciarPartida(contenedor: HTMLElement, mapa: Mapa) {
     return seccion;
   }
 
+  /** De dónde viene la plata y en qué se va. */
+  function seccionDeCuentas(e: Estado) {
+    const seccion = crear("section", "", "cuentas");
+    const lista = (titulo: string, filas: [string, number][]) => {
+      const dl = crear("dl");
+      for (const [nombre, monto] of filas) {
+        if (monto === 0) continue;
+        dl.append(crear("dt", nombre), crear("dd", plata(Math.round(monto))));
+      }
+      seccion.append(crear("h3", titulo), dl);
+    };
+    const entra = detalleDeIngresos(e);
+    const sale = detalleDeGastos(e);
+    lista("Entra por mes", [
+      ["Tasas municipales", entra.tasas],
+      ["Otros ingresos propios", entra.otrosPropios],
+      ["Coparticipación y fondos provinciales", entra.provinciales],
+      ["Superávit de años anteriores (solo 2028)", entra.superavit],
+      ["Total", ingresos(e)],
+    ]);
+    lista("Sale solo cada mes", [
+      ["Personal", sale.personal],
+      ["Bienes y servicios", sale.bienesYServicios],
+      ["Transferencias y deuda", sale.transferencias],
+      ["Canales y bombas", sale.mantenimiento],
+      ["Cuotas de obras y préstamos", cuotas(e)],
+      ["Total", gastosFijos(e) + cuotas(e)],
+    ]);
+    const margen = ingresos(e) - gastosFijos(e) - cuotas(e);
+    seccion.append(
+      crear("p", `Te queda para reclamos y obras: ${plata(margen)} por mes.`, "estado"),
+      crear(
+        "p",
+        "Base: Presupuesto 2027 de Santa Rosa (Ordenanza 7283/2026), dividido por 12. Son montos " +
+          "presupuestados, no recaudados, en pesos de 2027. La inflación del juego es ficticia.",
+        "origen",
+      ),
+    );
+    return seccion;
+  }
+
   function contenidoDePestana(e: Estado) {
+    if (pestana === "cuentas") return seccionDeCuentas(e);
     if (pestana === "obras") return seccionDeObras(e);
     if (pestana === "concejo") {
       return seccionDeConcejo(e, ordenanza, {
