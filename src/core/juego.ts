@@ -2,6 +2,7 @@
 import { alcanza, cuotas, dentroDelTopeDeDeuda, gastosFijos, ingresos, prestamoDe } from "./caja";
 import { claveDe, obrasPorVoto, revisarAliados, revisarCompromisos, votar } from "./concejo";
 import { config } from "./config";
+import { aplicarProyecto, efectosDeAreas, proyectoVigente } from "./areas";
 import { eventosDelMes } from "./eventos";
 import { avanzarObras, buscarObra, cuotaDe, ponerEnMarcha } from "./obras";
 import { cambiarDeAnio, tocaPresupuesto } from "./presupuesto";
@@ -162,6 +163,12 @@ export function derivarReclamo(estado: Estado, reclamoId: number): Resultado {
   });
 }
 
+/** Actualizar o no el módulo tributario lo decide el intendente (Ord. 6985/2023, art. 63 bis). */
+export function cambiarMtm(estado: Estado): Resultado {
+  if (estado.fin) return no(TERMINADA);
+  return si({ ...estado, mtmDesde: estado.mtmDesde === undefined ? estado.mes : undefined });
+}
+
 export function cambiarMantenimiento(estado: Estado): Resultado {
   if (estado.fin) return no(TERMINADA);
   return si({ ...estado, mantenimiento: !estado.mantenimiento });
@@ -272,7 +279,10 @@ export function proponerOrdenanza(
   };
   if (aprobada && ordenanza.tipo === "presupuesto") {
     // La suba rige desde enero, pero el malestar es inmediato.
-    nuevo.presupuestoAprobado = { suba: ordenanza.suba };
+    nuevo.presupuestoAprobado = {
+      suba: ordenanza.suba,
+      ...(estado.proyecto && { proyecto: proyectoVigente(estado) }),
+    };
     if (ordenanza.suba) nuevo.aprobacion = acotar(nuevo.aprobacion + config.tasas.aprobacion);
   } else if (aprobada && ordenanza.tipo === "prestamo") {
     const prestamo = prestamoDe(estado.mes);
@@ -407,6 +417,16 @@ export function cerrarMes(estado: Estado): Resultado {
     },
   };
 
+  // Si el presupuesto aprobado entra a regir, se aplican sus áreas y rebajas.
+  const proyecto = !anio.presupuestoAprobado && estado.presupuestoAprobado?.proyecto;
+  if (proyecto) {
+    const aplicado = aplicarProyecto(estado, proyecto, estado.mes + 1);
+    nuevo.areas = aplicado.areas;
+    nuevo.rebajas = aplicado.rebajas;
+    nuevo.proyecto = undefined;
+    nuevo.aprobacion = acotar(nuevo.aprobacion + aplicado.aprobacion);
+  }
+
   let fin: Fin | undefined;
   if (mesesEnRojo >= config.mesesConCajaNegativaParaPerder) fin = { motivo: "caja" };
   else if (aprobacion < config.aprobacionMinima) fin = { motivo: "aprobacion" };
@@ -414,5 +434,5 @@ export function cerrarMes(estado: Estado): Resultado {
     fin = { motivo: "mandato", puntaje: puntaje(nuevo) };
   }
   if (fin) return si({ ...nuevo, fin });
-  return si(generarReclamos(eventosDelMes({ ...nuevo, mes: estado.mes + 1 })));
+  return si(generarReclamos(eventosDelMes(efectosDeAreas({ ...nuevo, mes: estado.mes + 1 }))));
 }

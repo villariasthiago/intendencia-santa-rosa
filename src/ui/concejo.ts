@@ -8,6 +8,7 @@ import {
   votosNecesarios,
   type Regla,
 } from "../core/concejo";
+import { ajusteDeAreas, areas, proyectoVigente, tasas, pasosDe, nivelDe } from "../core/areas";
 import { prestamoDe } from "../core/caja";
 import { config } from "../core/config";
 import { impedimentoDeOrdenanza, negociar, nombreDeOrdenanza } from "../core/juego";
@@ -38,8 +39,30 @@ export interface AccionesDeConcejo {
 function detalleDe(estado: Estado, ordenanza: Ordenanza): string[] {
   if (ordenanza.tipo === "presupuesto") {
     const { suba, aprobacion, maximoDeSubas } = config.tasas;
-    if (!ordenanza.suba) return ["Las tasas del año que viene siguen al día con la inflación."];
+    const proyecto = proyectoVigente(estado);
+    const cambios = [
+      ...areas
+        .filter((a) => !a.fija && Math.abs(proyecto.areas[a.id] - nivelDe(estado, a.id)) > 0.001)
+        .map((a) => `${a.nombre}: ${Math.round(proyecto.areas[a.id] * 100)}% sobre 2027.`),
+      ...tasas
+        .filter((t) => proyecto.tasas[t.id] !== pasosDe(estado, t.id))
+        .map((t) =>
+          t.pasos === 1
+            ? `${t.nombre}: ${proyecto.tasas[t.id] ? "se elimina" : "vuelve a cobrarse"}.`
+            : `${t.nombre}: ${proyecto.tasas[t.id] * 10}% menos.`,
+        ),
+    ];
+    const gasto = ajusteDeAreas(proyecto.areas) - ajusteDeAreas(estado.areas);
+    if (cambios.length && Math.abs(gasto) >= 1) {
+      cambios.push(`El gasto por mes ${gasto < 0 ? "baja" : "sube"} ${plata(Math.round(Math.abs(gasto)))}.`);
+    }
+    if (!ordenanza.suba) {
+      return cambios.length
+        ? ["Proyecto armado en la pestaña Presupuesto:", ...cambios]
+        : ["Las tasas del año que viene siguen al día con la inflación."];
+    }
     return [
+      ...cambios,
       `Las tasas suben ${suba * 100}% desde enero y la aprobación baja ${-aprobacion} al aprobarlo.`,
       `Subidas hechas: ${estado.subasDeTasas} de ${maximoDeSubas}.`,
     ];
@@ -73,7 +96,7 @@ export function seccionDeConcejo(estado: Estado, elegida: string, acciones: Acci
   const seccion = crear("section", "", "concejo");
   const ordenanza = ORDENANZAS.find((o) => claveDe(o) === elegida) ?? ORDENANZAS[0];
   const clave = claveDe(ordenanza);
-  const regla = reglaDe(ordenanza);
+  const regla = reglaDe(ordenanza, estado);
 
   const lista = crear("div", "", "ordenanzas");
   for (const o of ORDENANZAS) {

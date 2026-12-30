@@ -1,3 +1,4 @@
+import { ajusteDeAreas, hayRebajaEn, proyectoVigente } from "./areas";
 import { config } from "./config";
 import { buscarObra } from "./obras";
 import {
@@ -18,8 +19,12 @@ export const QUORUM = MAYORIA;
 
 export type Regla = "simple" | "absoluta" | "dosTercios";
 
-/** Ley 1597: arts. 33, 85, 100 y 110. */
-export function reglaDe(ordenanza: Ordenanza): Regla {
+/** Ley 1597: arts. 33, 85, 100, 110 y 111. */
+export function reglaDe(ordenanza: Ordenanza, estado?: Estado): Regla {
+  // Rebajar tasas pide la mayoría de los miembros (art. 111).
+  const rebaja =
+    ordenanza.tipo === "presupuesto" && !!estado && hayRebajaEn(estado, proyectoVigente(estado));
+  if (rebaja) return "absoluta";
   if (ordenanza.tipo === "prestamo" || ordenanza.tipo === "concesion") return "dosTercios";
   if (ordenanza.tipo === "presupuesto" && !ordenanza.suba) return "simple";
   return "absoluta";
@@ -51,8 +56,20 @@ export function claveDe(ordenanza: Ordenanza): string {
 }
 
 /** A qué intereses favorece y a cuáles perjudica cada ordenanza. */
-export function interesesDe(ordenanza: Ordenanza): { favorece: string[]; perjudica: string[] } {
+export function interesesDe(
+  ordenanza: Ordenanza,
+  estado?: Estado,
+): { favorece: string[]; perjudica: string[] } {
   if (ordenanza.tipo === "presupuesto") {
+    const proyecto = estado && proyectoVigente(estado);
+    const recorta = !!proyecto && ajusteDeAreas(proyecto.areas) < ajusteDeAreas(estado!.areas) - 1;
+    const rebaja = !!proyecto && hayRebajaEn(estado!, proyecto);
+    if (recorta || rebaja) {
+      return {
+        favorece: [...(rebaja ? ["comercio"] : []), ...(recorta ? ["cuentas"] : [])],
+        perjudica: recorta ? ["servicios"] : [],
+      };
+    }
     return ordenanza.suba
       ? { favorece: ["cuentas"], perjudica: ["comercio"] }
       : { favorece: ["servicios"], perjudica: [] };
@@ -74,7 +91,7 @@ export function votoDe(concejal: Concejal, estado: Estado, ordenanza: Ordenanza)
   );
   if (comprometido) return true;
   const { pesoAprobacion, pesoInteres, puntosParaVotarAFavor } = config.concejo;
-  const { favorece, perjudica } = interesesDe(ordenanza);
+  const { favorece, perjudica } = interesesDe(ordenanza, estado);
   // El PRO sigue a la aprobación más que el resto.
   const peso = concejal.partido === "pro" ? config.concejo.pesoAprobacionDelPro : pesoAprobacion;
   let puntos = estado.lealtades[concejal.id];
@@ -96,7 +113,7 @@ export function votar(
     concejalId: c.id,
     aFavor: votoDe(c, estado, ordenanza),
   }));
-  const aprobada = seAprueba(reglaDe(ordenanza), votos, estado.preside);
+  const aprobada = seAprueba(reglaDe(ordenanza, estado), votos, estado.preside);
   const ausentes = estado.concejo.filter((c, i) => esOpositor(c, estado) && !votos[i].aFavor);
   // Solo les conviene faltar cuando con todos sentados perderían.
   const sinQuorum = aprobada && estado.concejo.length - ausentes.length < QUORUM;

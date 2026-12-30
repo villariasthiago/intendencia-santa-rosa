@@ -116,7 +116,7 @@ Disposición 17/2004: https://concejosantarosa.gob.ar/reglamento-interno/ (consu
 - En el cuarto año no se presenta presupuesto: corresponde al mandato siguiente.
 - No están en el juego: veto (art. 34, todas las ordenanzas las propone el jugador), informe y
   comisión previos al empréstito (arts. 86 y 87), tope de las tasas retributivas (art. 109),
-  mayoría para rebajar tasas (art. 111) y consulta popular (art. 138).
+  consulta popular (art. 138).
 - No se cruzó con apuntes de derecho público.
 
 ## Elección 2027
@@ -230,6 +230,21 @@ Consultadas el 2026-12-30. El detalle está en `ORGANIGRAMA.md`. El juego todav�
   https://www.argentina.gob.ar/normativa/provincial/ley-643-123456789-0abc-defg-697-0000lvorpyel/actualizacion
 - **Interpretación propia:** qué cargos son políticos. El presupuesto no lo aclara.
 - **Falta verificar:** la ordenanza que aplica la Ley 643 al municipio.
+
+## Presupuesto por área y tasas (R4b)
+
+- **Montos por área:** estimación propia. Se toma lo que no es personal de cada área (ORGANIGRAMA.md) y se
+  reduce en proporción para que sume bienes y servicios, transferencias y deuda (3.176,8 por mes); el
+  resto son obras y bienes de capital, que ya son el margen del juego.
+- **Tasas:** lo que deja de entrar sale de RECAUDACION.md (por año, dividido 12).
+- **Ficticio:** todos los efectos (reclamos, aprobación, menor cobro, actividad que vuelve a los 12
+  meses, coparticipación a los 36) y los topes de −20% y +10%.
+- No está en el juego la ampliación del 15% por emergencia (Presupuesto 2027, art. 14).
+- **Tres de Febrero** (consultado el 2026-12-30), solo como referencia de ideas. Fuentes del municipio o
+  de medios, con cantidades que no coinciden y sin evaluación independiente encontrada:
+  https://www.minutouno.com/politica/tres-febrero/las-habilitaciones-comerciales-seran-gratuitas-n5487729,
+  https://eleconomista.com.ar/politica/valenzuela-baja-presion-tributaria-remueve-50-tasas-municipales-elimina-15000-tramites-n48346,
+  https://www.infobae.com/opinion/2026/03/15/competencia-fiscal-entre-municipios-el-caso-de-tres-de-febrero/
 
 ## Valores ficticios
 

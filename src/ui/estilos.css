@@ -453,3 +453,14 @@ footer {
 .cuentas dd:last-of-type {
   font-weight: 700;
 }
+
+.areas label,
+.areas select {
+  display: block;
+  width: 100%;
+}
+.areas select {
+  min-height: 48px;
+  margin-bottom: 8px;
+  font-size: 1rem;
+}

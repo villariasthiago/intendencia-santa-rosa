@@ -12,7 +12,7 @@ Al terminar, marcar la casilla.
 - [x] R3c. Parque Lineal, vías y laguna
 - [x] R4a. Decir que no: rechazar, patear y derivar
 - [x] R5a. Economía real
-- [ ] R4b. Presupuesto por área y tasas
+- [x] R4b. Presupuesto por área y tasas
 - [ ] R4c. Organigrama y planta
 - [ ] R4d. Reelección
 - [ ] R5b. Equilibrio final

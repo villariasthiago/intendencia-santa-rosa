@@ -1,3 +1,4 @@
+import { ajusteDeAreas, efectoDeRebajas, faltaDeCobro } from "./areas";
 import { config } from "./config";
 import type { Estado } from "./tipos";
 
@@ -10,17 +11,24 @@ export function factorDePrecios(mes: number): number {
  * Lo que entra en el mes, por origen y sin redondear. La base es el Presupuesto 2027 dividido por 12.
  * Las tasas prorrogadas quedan en los pesos de diciembre del año anterior.
  */
-export function detalleDeIngresos({ mes, subasDeTasas, prorrogado, concesion }: Estado) {
+export function detalleDeIngresos(estado: Estado) {
+  const { mes, subasDeTasas, prorrogado, concesion, mtmDesde } = estado;
   const base = config.ingresos;
   const indice = (m: number) =>
     (1 + config.inflacionMensual * config.indexacionDeIngresos) ** (m - 1);
   const hoy = indice(mes);
-  const mesDeLasTasas = prorrogado ? Math.floor((mes - 1) / 12) * 12 : mes;
+  const prorroga = prorrogado ? Math.floor((mes - 1) / 12) * 12 : mes;
+  const mesDeLasTasas = Math.min(prorroga, mtmDesde ?? mes);
+  const rebajas = efectoDeRebajas(estado);
   const canon = concesion && mes >= concesion.desdeMes ? config.concesion.canon : 0;
   return {
-    tasas: base.tasas * (1 + config.tasas.suba * subasDeTasas) * indice(mesDeLasTasas),
+    tasas:
+      (base.tasas * (1 + config.tasas.suba * subasDeTasas) * (1 - faltaDeCobro(estado)) - rebajas.tasas) *
+      indice(mesDeLasTasas),
     otrosPropios: (base.otrosPropios + canon) * hoy,
-    provinciales: (base.provinciales + base.aportesProvinciales + base.recursosDeCapital) * hoy,
+    provinciales:
+      (base.provinciales + base.aportesProvinciales + base.recursosDeCapital - rebajas.coparticipacion) *
+      hoy,
     // Plata de años anteriores: no se repite.
     superavit: mes <= config.mesesConSuperavitAnterior ? base.superavitAnterior * hoy : 0,
   };
@@ -31,7 +39,7 @@ export function ingresos(estado: Estado): number {
 }
 
 /** Lo que sale solo cada mes. Obras y reclamos se pagan con lo que queda. */
-export function detalleDeGastos({ mes, mantenimiento }: Estado) {
+export function detalleDeGastos({ mes, mantenimiento, areas }: Estado) {
   const { personal, bienesYServicios, transferencias, deuda } = config.gastos;
   const hoy = factorDePrecios(mes);
   return {
@@ -39,6 +47,7 @@ export function detalleDeGastos({ mes, mantenimiento }: Estado) {
     bienesYServicios: bienesYServicios * hoy,
     transferencias: (transferencias + deuda) * hoy,
     mantenimiento: mantenimiento ? config.mantenimiento.costo * hoy : 0,
+    ajusteDeAreas: ajusteDeAreas(areas) * hoy,
   };
 }
 

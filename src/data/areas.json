@@ -1,0 +1,102 @@
+[
+  {
+    "id": "emsu",
+    "nombre": "Ente de servicios urbanos (EMSU)",
+    "tipos": [
+      "basura",
+      "transporte"
+    ],
+    "aprobacion": 0,
+    "cobro": 0,
+    "fija": false,
+    "monto": 1385.9
+  },
+  {
+    "id": "obras",
+    "nombre": "Obras y Servicios Públicos",
+    "tipos": [
+      "calles de tierra",
+      "baches",
+      "agua",
+      "cloacas"
+    ],
+    "aprobacion": 0,
+    "cobro": 0,
+    "fija": false,
+    "monto": 684.6
+  },
+  {
+    "id": "desarrollo",
+    "nombre": "Desarrollo Social",
+    "tipos": [],
+    "aprobacion": 10,
+    "cobro": 0,
+    "fija": false,
+    "monto": 401.2
+  },
+  {
+    "id": "gobierno",
+    "nombre": "Gobierno",
+    "tipos": [
+      "tránsito"
+    ],
+    "aprobacion": 0,
+    "cobro": 0,
+    "fija": false,
+    "monto": 296.7
+  },
+  {
+    "id": "hacienda",
+    "nombre": "Hacienda (sin Tesorería)",
+    "tipos": [],
+    "aprobacion": 0,
+    "cobro": 0.05,
+    "fija": false,
+    "monto": 247.0
+  },
+  {
+    "id": "cultura",
+    "nombre": "Cultura, Educación y Deporte",
+    "tipos": [],
+    "aprobacion": 5,
+    "cobro": 0,
+    "fija": false,
+    "monto": 52.2
+  },
+  {
+    "id": "intendencia",
+    "nombre": "Intendencia",
+    "tipos": [],
+    "aprobacion": 0,
+    "cobro": 0,
+    "fija": false,
+    "monto": 8.4
+  },
+  {
+    "id": "juzgado",
+    "nombre": "Juzgado de Faltas",
+    "tipos": [],
+    "aprobacion": 0,
+    "cobro": 0,
+    "fija": false,
+    "monto": 12.1
+  },
+  {
+    "id": "tesoreria",
+    "nombre": "Tesorería (sin recortes)",
+    "tipos": [],
+    "aprobacion": 0,
+    "cobro": 0,
+    "fija": true,
+    "monto": 81.9
+  },
+  {
+    "id": "concejo",
+    "nombre": "Concejo Deliberante (no depende de vos)",
+    "tipos": [],
+    "aprobacion": 0,
+    "cobro": 0,
+    "fija": true,
+    "monto": 6.8
+  }
+]

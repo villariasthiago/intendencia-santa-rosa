@@ -76,6 +76,21 @@
       "aprobacion": 1
     }
   },
+  "areas": {
+    "paso": 0.1,
+    "recorteMaximo": 0.2,
+    "aumentoMaximo": 0.1,
+    "reclamoCadaDesgaste": 0.15,
+    "alivioCadaRefuerzo": 0.3
+  },
+  "rebajas": {
+    "mesesHastaLaActividad": 12,
+    "recupera": 0.3,
+    "mesesHastaLaCoparticipacion": 36,
+    "pierdeDeCoparticipacion": 0.1,
+    "pesosPorPuntoDeAprobacion": 60,
+    "aprobacionMaxima": 8
+  },
   "concejo": {
     "puntosParaVotarAFavor": 50,
     "pesoAprobacion": 0.5,

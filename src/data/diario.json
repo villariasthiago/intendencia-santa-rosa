@@ -13,6 +13,7 @@
     "seFue": ["Se rompe la alianza: un voto menos de {detalle}"],
     "gestionFallida": ["Sin respuesta para {detalle}"],
     "rechazo": ["El municipio le dijo que no a {detalle}"],
+    "recorte": ["Se siente el recorte en {detalle}"],
     "temporal": ["El temporal dejó agua en {detalle}"],
     "prorroga": ["Sin presupuesto nuevo: se prorroga el anterior"],
     "cajaEnRojo": ["Las cuentas municipales, en rojo"],

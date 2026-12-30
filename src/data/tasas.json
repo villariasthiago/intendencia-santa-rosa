@@ -1,0 +1,51 @@
+[
+  {
+    "id": "publicidad",
+    "nombre": "Publicidad y propaganda",
+    "porMes": 1.7,
+    "pasos": 1,
+    "beneficia": "Comercios"
+  },
+  {
+    "id": "habilitaciones",
+    "nombre": "Habilitaciones",
+    "porMes": 33.3,
+    "pasos": 1,
+    "beneficia": "Quien abre un local"
+  },
+  {
+    "id": "construccion",
+    "nombre": "Derechos de construcción",
+    "porMes": 106.6,
+    "pasos": 1,
+    "beneficia": "Quien construye"
+  },
+  {
+    "id": "oficina",
+    "nombre": "Derechos de oficina y licencias",
+    "porMes": 108.0,
+    "pasos": 1,
+    "beneficia": "Quien hace trámites"
+  },
+  {
+    "id": "seguridad",
+    "nombre": "Seguridad e higiene",
+    "porMes": 36.8,
+    "pasos": 2,
+    "beneficia": "Comercios e industrias"
+  },
+  {
+    "id": "servicios",
+    "nombre": "Servicios municipales",
+    "porMes": 140.0,
+    "pasos": 2,
+    "beneficia": "Dueños de inmuebles"
+  },
+  {
+    "id": "agua",
+    "nombre": "Agua y cloacas",
+    "porMes": 107.8,
+    "pasos": 2,
+    "beneficia": "Usuarios"
+  }
+]

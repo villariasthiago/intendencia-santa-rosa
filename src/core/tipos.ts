@@ -137,6 +137,12 @@ export type Ordenanza =
   /** Gastronomía y servicios en la Laguna y el Parque Lineal. */
   | { tipo: "concesion" };
 
+/** Lo que se quiere que rija: niveles por área y pasos de rebaja por tasa. */
+export interface Proyecto {
+  areas: Record<string, number>;
+  tasas: Record<string, number>;
+}
+
 export interface Compromiso {
   concejalId: string;
   obraId: string;
@@ -166,7 +172,8 @@ export type TipoDeSuceso =
   | "seFue"
   | "gestionFallida"
   | "temporal"
-  | "rechazo";
+  | "rechazo"
+  | "recorte";
 
 export interface Suceso {
   tipo: TipoDeSuceso;
@@ -206,7 +213,17 @@ export interface Estado {
   mesesEnRojo: number;
   subasDeTasas: number;
   /** El del año que viene, ya votado y todavía sin regir. */
-  presupuestoAprobado?: { suba: boolean };
+  presupuestoAprobado?: { suba: boolean; proyecto?: Proyecto };
+  /** Cambios que se llevan al próximo presupuesto. */
+  proyecto?: Proyecto;
+  /** Cuánto se movió cada área respecto de 2027: -0.2 a 0.1. Sin dato, 0. */
+  areas?: Record<string, number>;
+  /** Tasas rebajadas: cuántos pasos y desde qué mes. */
+  rebajas?: Record<string, { pasos: number; desde: number }>;
+  /** El módulo tributario quedó congelado en este mes. */
+  mtmDesde?: number;
+  /** Desgaste acumulado por área; al llenarse, pasa algo. */
+  desgaste?: Record<string, number>;
   /** Este año rige el presupuesto anterior porque no se aprobó uno nuevo. */
   prorrogado: boolean;
   cuotasDePrestamo: number;
