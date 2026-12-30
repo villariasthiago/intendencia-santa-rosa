@@ -7,13 +7,14 @@ export function factorDePrecios(mes: number): number {
 }
 
 /** Las tasas prorrogadas quedan en los pesos de diciembre del año anterior. */
-export function ingresos({ mes, subasDeTasas, prorrogado }: Estado): number {
+export function ingresos({ mes, subasDeTasas, prorrogado, concesion }: Estado): number {
   const { coparticipacion, tasas, transferencias } = config.ingresos;
   const indice = (m: number) =>
     (1 + config.inflacionMensual * config.indexacionDeIngresos) ** (m - 1);
   const mesDeLasTasas = prorrogado ? Math.floor((mes - 1) / 12) * 12 : mes;
   const deTasas = tasas * (1 + config.tasas.suba * subasDeTasas) * indice(mesDeLasTasas);
-  return Math.round((coparticipacion + transferencias) * indice(mes) + deTasas);
+  const canon = concesion && mes >= concesion.desdeMes ? config.concesion.canon : 0;
+  return Math.round((coparticipacion + transferencias + canon) * indice(mes) + deTasas);
 }
 
 export function gastosFijos({ mes, mantenimiento }: Estado): number {

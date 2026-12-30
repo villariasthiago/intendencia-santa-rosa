@@ -1523,5 +1523,135 @@
         "gestion": true
       }
     ]
+  },
+  {
+    "id": "lineal",
+    "ref": 49,
+    "tipo": "plazas",
+    "icono": "🌿",
+    "titulo": "Mantenimiento del Parque Lineal",
+    "descripcion": "La segunda etapa se inauguró en octubre de 2026. Ahora hay más parque para cuidar.",
+    "lugares": [
+      "Parque Lineal"
+    ],
+    "responsable": "Municipio",
+    "base": "hecho",
+    "anio": 2026,
+    "heredado": true,
+    "opciones": [
+      {
+        "id": "limpiar",
+        "texto": "Hacer una limpieza",
+        "costo": 45,
+        "aprobacion": 1,
+        "meses": 0,
+        "vuelveEn": 3
+      },
+      {
+        "id": "cuadrilla",
+        "texto": "Asignar una cuadrilla fija",
+        "costo": 140,
+        "aprobacion": 4,
+        "meses": 1
+      }
+    ]
+  },
+  {
+    "id": "esculturas",
+    "ref": 50,
+    "tipo": "plazas",
+    "icono": "🗿",
+    "titulo": "Esculturas para restaurar",
+    "descripcion": "En octubre de 2026 se relevaron diez esculturas del predio para restaurarlas.",
+    "lugares": [
+      "Parque Lineal"
+    ],
+    "responsable": "Municipio",
+    "base": "hecho",
+    "anio": 2026,
+    "heredado": true,
+    "opciones": [
+      {
+        "id": "retocar",
+        "texto": "Retocar las más dañadas",
+        "costo": 30,
+        "aprobacion": 1,
+        "meses": 0,
+        "vuelveEn": 3
+      },
+      {
+        "id": "restaurar",
+        "texto": "Restaurar las diez",
+        "costo": 110,
+        "aprobacion": 4,
+        "meses": 3
+      }
+    ]
+  },
+  {
+    "id": "paseo",
+    "ref": 49,
+    "tipo": "plazas",
+    "icono": "🎪",
+    "titulo": "Mejoras en el paseo ferial",
+    "descripcion": "Se anunciaron mejoras para fin de 2026. No consta que se hayan terminado.",
+    "lugares": [
+      "Parque Lineal"
+    ],
+    "responsable": "Municipio",
+    "base": "plan",
+    "anio": 2026,
+    "heredado": true,
+    "opciones": [
+      {
+        "id": "retoques",
+        "texto": "Hacer retoques",
+        "costo": 40,
+        "aprobacion": 1,
+        "meses": 0,
+        "vuelveEn": 3
+      },
+      {
+        "id": "mejorar",
+        "texto": "Hacer las mejoras",
+        "costo": 170,
+        "aprobacion": 5,
+        "meses": 3
+      }
+    ]
+  },
+  {
+    "id": "suelo",
+    "ref": 50,
+    "tipo": "plazas",
+    "icono": "🛤️",
+    "titulo": "Uso del suelo de las vías",
+    "descripcion": "Una nota de 2024 cuestionó que se taparan vías con veredas. Falta verificar quién es hoy titular del suelo y si el convenio sigue vigente.",
+    "lugares": [
+      "Vías del ferrocarril"
+    ],
+    "responsable": "Municipio y concesionaria",
+    "base": "reclamo",
+    "anio": 2024,
+    "heredado": true,
+    "ajeno": true,
+    "opciones": [
+      {
+        "id": "antecedentes",
+        "texto": "Pedir los antecedentes",
+        "costo": 10,
+        "aprobacion": 1,
+        "meses": 0,
+        "vuelveEn": 3
+      },
+      {
+        "id": "convenio",
+        "texto": "Gestionar el convenio",
+        "costo": 30,
+        "aprobacion": 4,
+        "meses": 6,
+        "gestion": true
+      }
+    ]
   }
 ]

@@ -55,6 +55,10 @@ export interface Obra {
   ciudad?: boolean;
   /** Sale más barata con fondos provinciales. */
   cofinanciada?: boolean;
+  /** Zona del mapa donde va su marcador. */
+  zona?: string;
+  /** No se empieza sin el convenio por el suelo de las vías. */
+  requiereVias?: boolean;
   /** Tipos de reclamo que se lleva al terminar. */
   resuelve: string[];
   /** Reclamos puntuales que se lleva al terminar. */
@@ -120,7 +124,10 @@ export interface ObraEnMarcha {
 export type Ordenanza =
   /** Presupuesto y tarifaria del año siguiente, con o sin suba de tasas. */
   | { tipo: "presupuesto"; suba: boolean }
-  | { tipo: "prestamo" } | { tipo: "obra"; obraId: string };
+  | { tipo: "prestamo" }
+  | { tipo: "obra"; obraId: string }
+  /** Gastronomía y servicios en la Laguna y el Parque Lineal. */
+  | { tipo: "concesion" };
 
 export interface Compromiso {
   concejalId: string;
@@ -203,6 +210,10 @@ export interface Estado {
   /** Meses seguidos pagados. */
   mesesDeMantenimiento: number;
   fondosProvinciales: boolean;
+  /** Sin definir en partidas anteriores a las zonas: ahí no traba ninguna obra. */
+  convenioVias?: boolean;
+  /** Mes en que empieza a entrar el canon. */
+  concesion?: { desdeMes: number };
   proximoReclamo: number;
   reclamosResueltos: number;
   pendientes: Pendiente[];

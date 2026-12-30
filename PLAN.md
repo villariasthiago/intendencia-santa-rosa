@@ -9,7 +9,7 @@ Al terminar, marcar la casilla.
 - [x] R2. Partidos reales y elecciones
 - [x] R2b. Elección 2027: alianza, lista y Concejo
 - [x] R3. Problemas reales de Santa Rosa
-- [ ] R3c. Parque Lineal, vías y laguna
+- [x] R3c. Parque Lineal, vías y laguna
 - [ ] R4. Eje liberal y reelección
 - [ ] R5. Economía real y equilibrio final
 

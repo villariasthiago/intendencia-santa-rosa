@@ -109,7 +109,8 @@
     "aprobacion": 6,
     "grande": false,
     "ciudad": true,
-    "cofinanciada": true
+    "cofinanciada": true,
+    "zona": "Laguna Don Tomás"
   },
   {
     "id": "relleno",
@@ -124,5 +125,30 @@
     "aprobacion": 6,
     "grande": false,
     "ciudad": true
+  },
+  {
+    "id": "corredor",
+    "resuelve": [],
+    "icono": "🌳",
+    "nombre": "Corredor verde hasta el ex Molino Werner",
+    "costoTotal": 420,
+    "cuotas": 6,
+    "aprobacion": 7,
+    "grande": false,
+    "ciudad": true,
+    "zona": "Parque Lineal",
+    "requiereVias": true
+  },
+  {
+    "id": "laguna",
+    "resuelve": [],
+    "icono": "🛼",
+    "nombre": "Parque de la Laguna",
+    "costoTotal": 540,
+    "cuotas": 6,
+    "aprobacion": 7,
+    "grande": false,
+    "ciudad": true,
+    "zona": "Laguna Don Tomás"
   }
 ]

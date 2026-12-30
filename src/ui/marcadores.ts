@@ -57,7 +57,10 @@ function deObra(o: ObraEnMarcha, barrio: string): Marcador {
 
 export function marcadoresDe(estado: Estado): Marcador[] {
   return [
-    ...estado.obras.flatMap((o) => (o.barrio ? [deObra(o, o.barrio)] : [])),
+    ...estado.obras.flatMap((o) => {
+      const lugar = o.barrio ?? buscarObra(o.obraId)!.zona;
+      return lugar ? [deObra(o, lugar)] : [];
+    }),
     ...estado.reclamos.map(deReclamo),
   ];
 }

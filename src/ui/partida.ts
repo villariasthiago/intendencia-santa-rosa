@@ -255,7 +255,16 @@ export function iniciarPartida(contenedor: HTMLElement, mapa: Mapa) {
     if (obra.ciudad) {
       const empezar = boton("Empezar la obra", () => aplicar(iniciarObra(e, obra.id)));
       empezar.dataset.foco = `obra:${obra.id}`;
-      t.append(crear("p", "Es de toda la ciudad."), empezar);
+      const traba = obra.requiereVias && e.convenioVias === false;
+      empezar.disabled = !!traba;
+      const donde = obra.requiereVias
+        ? traba
+          ? "Primero hay que conseguir el convenio por el suelo de las vías."
+          : "Va en el Parque Lineal."
+        : obra.zona
+          ? `Va en: ${obra.zona}.`
+          : "Es de toda la ciudad.";
+      t.append(crear("p", donde), empezar);
       return t;
     }
     const empezarObra = boton(

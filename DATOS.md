@@ -85,6 +85,9 @@ Disposición 17/2004: https://concejosantarosa.gob.ar/reglamento-interno/ (consu
 
 ### Interpretaciones y simplificaciones
 
+- Concesión en los parques: se pide dos tercios del total (Ley 1597, art. 100: uso y ocupación de
+  inmuebles municipales por privados) con licitación previa y control (arts. 90 y 94). Aplicar el
+  art. 100 a locales dentro de un parque es interpretación; el art. 90 habla de servicios públicos.
 - El presupuesto general no se trata como "ordenanza especial que autoriza gastos": sin suba
   de tasas sale por mayoría simple.
 - El doble voto no se usa para completar una mayoría absoluta ni los dos tercios.
@@ -163,7 +166,10 @@ Consultadas el 2026-12-30. El detalle, con fecha y link de cada nota, está en `
   mantenimiento (10 por mes, protege desde el tercero) y la obra de canales restan uno cada uno; el
   desagüe troncal los evita. La temporada y las probabilidades son reglas de juego, no datos de clima.
 - Obras de canales y de la cava, descuento provincial del 25% y asfalto por etapas: valores ficticios.
-- Los sueldos municipales del juego son 1210 (ficticio), ajustados para mantener la dificultad.
+- Zonas: costos de reclamos y obras, canon de la concesión (10 por mes, ya descontado el control) y
+  seis meses de licitación, ficticios. Que el corredor verde espere el convenio de las vías es regla
+  del juego.
+- Los sueldos municipales del juego son 1200 (ficticio), ajustados para mantener la dificultad.
 
 ## Recaudación y presupuesto
 

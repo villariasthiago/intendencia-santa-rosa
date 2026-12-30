@@ -1,7 +1,8 @@
 import L from "leaflet";
 import type { FeatureCollection } from "geojson";
 import "leaflet/dist/leaflet.css";
-import { puntoEnBarrio, puntoEnPoligonos, type Poligono } from "../core/geo";
+import { puntoDeZona,
+  puntoEnBarrio, puntoEnPoligonos, type Poligono } from "../core/geo";
 import type { Marcador } from "./marcadores";
 
 const CAPAS = [
@@ -272,7 +273,8 @@ export async function crearMapa(
 
   function mostrarMarcadores(lista: Marcador[], elegido: string | undefined, alTocar: Tocar) {
     // Los de toda la ciudad o de barrios sin ubicación no llevan marcador.
-    const ubicables = lista.filter((m) => geometrias.has(m.barrio));
+    const zonaDe = new Map(datos.zonas.features.map((f) => [f.properties!.nombre, f.geometry]));
+    const ubicables = lista.filter((m) => geometrias.has(m.barrio) || zonaDe.has(m.barrio));
     const vigentes = new Set(ubicables.map((m) => m.clave));
     for (const [clave, { pin }] of puestos) {
       if (vigentes.has(clave)) continue;
@@ -285,7 +287,10 @@ export async function crearMapa(
       let puesto = puestos.get(m.clave);
       if (puesto?.firma === firma) continue;
       if (!puesto) {
-        const [lng, lat] = puntoEnBarrio(geometrias.get(m.barrio)!, m.semilla);
+        const poligonos = geometrias.get(m.barrio);
+        const [lng, lat] = poligonos
+          ? puntoEnBarrio(poligonos, m.semilla)
+          : puntoDeZona(zonaDe.get(m.barrio) as any, m.semilla);
         const pin = L.marker([lat, lng], { icon: icono(m, marcado) }).addTo(mapa);
         puesto = { pin, firma };
         puestos.set(m.clave, puesto);

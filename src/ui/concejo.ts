@@ -19,6 +19,7 @@ export const ORDENANZAS: Ordenanza[] = [
   { tipo: "presupuesto", suba: false },
   { tipo: "presupuesto", suba: true },
   { tipo: "prestamo" },
+  { tipo: "concesion" },
   ...obras.filter((o) => o.grande).map((o) => ({ tipo: "obra", obraId: o.id }) as const),
 ];
 
@@ -47,6 +48,14 @@ function detalleDe(estado: Estado, ordenanza: Ordenanza): string[] {
     const { cuotas } = config.prestamo;
     const { monto, cuota } = prestamoDe(estado.mes);
     return [`Entran ${plata(monto)} y se devuelven en ${cuotas} cuotas de ${plata(cuota)}.`];
+  }
+  if (ordenanza.tipo === "concesion") {
+    const { canon, mesesDeLicitacion, aprobacion } = config.concesion;
+    return [
+      "Privados explotan la gastronomía y los servicios de la Laguna y el Parque Lineal.",
+      `Canon de ${plata(canon)} por mes, ya descontado el control, desde ${mesesDeLicitacion} meses después.`,
+      `+${aprobacion} al aprobarla. Uso de inmuebles municipales: dos tercios (Ley 1597, art. 100).`,
+    ];
   }
   const obra = buscarObra(ordenanza.obraId)!;
   const lineas = [

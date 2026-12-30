@@ -18,9 +18,9 @@ export const QUORUM = MAYORIA;
 
 export type Regla = "simple" | "absoluta" | "dosTercios";
 
-/** Ley 1597: arts. 33, 85 y 110. */
+/** Ley 1597: arts. 33, 85, 100 y 110. */
 export function reglaDe(ordenanza: Ordenanza): Regla {
-  if (ordenanza.tipo === "prestamo") return "dosTercios";
+  if (ordenanza.tipo === "prestamo" || ordenanza.tipo === "concesion") return "dosTercios";
   if (ordenanza.tipo === "presupuesto" && !ordenanza.suba) return "simple";
   return "absoluta";
 }
@@ -58,6 +58,9 @@ export function interesesDe(ordenanza: Ordenanza): { favorece: string[]; perjudi
       : { favorece: ["servicios"], perjudica: [] };
   }
   if (ordenanza.tipo === "prestamo") return { favorece: ["obras"], perjudica: ["cuentas"] };
+  if (ordenanza.tipo === "concesion") {
+    return { favorece: ["comercio", "cuentas"], perjudica: ["ambiente"] };
+  }
   const ambiental = ordenanza.obraId !== "pavimento";
   return {
     favorece: ambiental ? ["obras", "servicios", "ambiente"] : ["obras", "comercio"],

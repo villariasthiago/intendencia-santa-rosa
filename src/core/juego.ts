@@ -51,6 +51,7 @@ export function nuevaPartida(barrios: string[], semilla: number, gobierno: Gobie
     mantenimiento: false,
     mesesDeMantenimiento: 0,
     fondosProvinciales: false,
+    convenioVias: false,
     proximoReclamo: 1,
     reclamosResueltos: 0,
     pendientes: [],
@@ -118,6 +119,9 @@ function impedimento(estado: Estado, obraId: string, barrio?: string): string | 
   if ((obra.grande || obra.ciudad) && hechas.length > 0) return "Esa obra ya se hizo o está en marcha.";
   if (hechas.some((o) => !o.terminada)) return "Ya hay una obra así en marcha.";
   if (hechas.some((o) => o.barrio === barrio)) return "Ese barrio ya tiene esa obra.";
+  if (obra.requiereVias && estado.convenioVias === false) {
+    return "Primero hay que conseguir el convenio por el suelo de las vías.";
+  }
   if (!alcanza(estado.caja, cuotaDe(obraId, estado.mes, estado.fondosProvinciales))) return "No alcanza la caja.";
 }
 
@@ -136,6 +140,7 @@ export function nombreDeOrdenanza(ordenanza: Ordenanza): string {
     return ordenanza.suba ? "Presupuesto con suba de tasas" : "Presupuesto";
   }
   if (ordenanza.tipo === "prestamo") return "Préstamo";
+  if (ordenanza.tipo === "concesion") return "Concesión en los parques";
   return buscarObra(ordenanza.obraId)!.nombre;
 }
 
@@ -153,6 +158,7 @@ export function impedimentoDeOrdenanza(estado: Estado, ordenanza: Ordenanza): st
       return "No se pueden subir más las tasas.";
     }
   }
+  if (ordenanza.tipo === "concesion" && estado.concesion) return "La concesión ya está aprobada.";
   if (estado.votadasEsteMes.includes(claveDe(ordenanza))) return "Ya se votó este mes.";
   if (ordenanza.tipo === "prestamo" && estado.cuotasDePrestamo > 0) {
     return "Ya estás pagando un préstamo.";
@@ -216,6 +222,10 @@ export function proponerOrdenanza(
     nuevo.caja += prestamo.monto;
     nuevo.cuotaDePrestamo = prestamo.cuota;
     nuevo.cuotasDePrestamo = config.prestamo.cuotas;
+  } else if (aprobada && ordenanza.tipo === "concesion") {
+    // La licitación previa demora el canon (Ley 1597, art. 90).
+    nuevo.concesion = { desdeMes: estado.mes + config.concesion.mesesDeLicitacion };
+    nuevo.aprobacion = acotar(nuevo.aprobacion + config.concesion.aprobacion);
   } else if (aprobada && ordenanza.tipo === "obra") {
     nuevo = ponerEnMarcha(nuevo, ordenanza.obraId);
   }
@@ -282,12 +292,13 @@ export function cerrarMes(estado: Estado): Resultado {
   // Las obras hechas se llevan sus reclamos, incluidos los parches.
   const solucionado = (r: { plantillaId: string }) => loResuelveLaObra(r.plantillaId, obras.obras);
   // Una gestión que desaparece al cerrar el mes es una gestión que salió bien.
-  const fondosConseguidos = estado.reclamos.some(
-    (r) =>
-      r.plantillaId === "fondos" &&
-      r.arreglo?.gestion &&
-      !reclamos.reclamos.some((q) => q.id === r.id),
-  );
+  const gestionLograda = (plantillaId: string) =>
+    estado.reclamos.some(
+      (r) =>
+        r.plantillaId === plantillaId &&
+        r.arreglo?.gestion &&
+        !reclamos.reclamos.some((q) => q.id === r.id),
+    );
   const quedan = reclamos.reclamos.filter((r) => !solucionado(r));
   const pendientes = estado.pendientes.filter((r) => !solucionado(r));
   const porObra =
@@ -313,7 +324,8 @@ export function cerrarMes(estado: Estado): Resultado {
     mesesEnRojo,
     obras: obras.obras,
     mesesDeMantenimiento: estado.mantenimiento ? estado.mesesDeMantenimiento + 1 : 0,
-    fondosProvinciales: estado.fondosProvinciales || fondosConseguidos,
+    fondosProvinciales: estado.fondosProvinciales || gestionLograda("fondos"),
+    convenioVias: estado.convenioVias === false ? gestionLograda("suelo") : estado.convenioVias,
     azar: reclamos.azar,
     reclamos: quedan,
     agenda: estado.agenda.filter((r) => !solucionado(r)),

@@ -124,3 +124,16 @@ export function puntoEnBarrio(poligonos: Poligono[], semilla: number): Punto {
   }
   return puntoInterior(mayor);
 }
+
+/** Punto de una zona: dentro del contorno o, si es un trazado, sobre su tramo más largo. */
+export function puntoDeZona(
+  geometria: { type: string; coordinates: any },
+  semilla: number,
+): Punto {
+  const { type, coordinates } = geometria;
+  if (type === "Polygon") return puntoEnBarrio([coordinates], semilla);
+  if (type === "MultiPolygon") return puntoEnBarrio(coordinates, semilla);
+  const lineas: Punto[][] = type === "LineString" ? [coordinates] : coordinates;
+  const larga = lineas.reduce((a, b) => (b.length > a.length ? b : a));
+  return larga[semilla % larga.length];
+}

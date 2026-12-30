@@ -15,6 +15,7 @@ const SIN_MAPA = ["Micaela García", "El Amanecer", "Fonavi 34", "Toda la ciudad
 const temas = new Set(
   [...leer("PROBLEMAS-2026.md").matchAll(/^(?:### |\| )(\d+)\./gm)].map((m) => +m[1]),
 );
+const ZONAS = ["Laguna Don Tomás", "Parque Lineal", "Vías del ferrocarril"];
 const clave = (r: { plantillaId: string; barrio: string }) => `${r.plantillaId}|${r.barrio}`;
 const deAgenda = plantillas.filter((p) => !p.porTemporal && !p.porCalendario);
 const total = deAgenda.reduce((n, p) => n + p.lugares.length, 0);
@@ -23,7 +24,7 @@ describe("problemas reales", () => {
   it("cada lugar está en el mapa o se sabe que no tiene ubicación", () => {
     for (const p of plantillas) {
       for (const lugar of p.lugares) {
-        expect([...BARRIOS_DEL_MAPA, ...SIN_MAPA], `${p.id}: ${lugar}`).toContain(lugar);
+        expect([...BARRIOS_DEL_MAPA, ...SIN_MAPA, ...ZONAS], `${p.id}: ${lugar}`).toContain(lugar);
       }
     }
   });

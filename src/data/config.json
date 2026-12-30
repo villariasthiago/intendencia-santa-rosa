@@ -15,7 +15,7 @@
     "transferencias": 200
   },
   "gastos": {
-    "sueldos": 1210,
+    "sueldos": 1200,
     "servicios": 600
   },
   "inflacionMensual": 0.005,
@@ -48,6 +48,11 @@
   },
   "fondosProvinciales": {
     "descuento": 0.25
+  },
+  "concesion": {
+    "canon": 10,
+    "mesesDeLicitacion": 6,
+    "aprobacion": 2
   },
   "concejo": {
     "puntosParaVotarAFavor": 50,
