@@ -102,18 +102,16 @@ export const crearVistaSimple: CrearVista = async (contenedor, capas, alTocar) =
 
   let tapado = { arriba: 0, derecha: 0, abajo: 0, izquierda: 0 };
   /** Corre el mapa para que el centro quede en la parte libre. */
-  const correr = (signo: number) =>
-    mapa.panBy(
-      [(signo * (tapado.derecha - tapado.izquierda)) / 2, (signo * (tapado.abajo - tapado.arriba)) / 2],
-      { animate: false },
-    );
+  const centrar = () =>
+    mapa.panBy([(tapado.derecha - tapado.izquierda) / 2, (tapado.abajo - tapado.arriba) / 2], {
+      animate: false,
+    });
 
   return {
     margenes(nuevo) {
-      correr(-1);
       tapado = nuevo;
-      correr(1);
     },
+    centrar,
     resaltar(barrio, zona) {
       if (barrioElegido) barrios.get(barrioElegido)?.setStyle(BARRIO);
       const anterior = zonaElegida ? zonas.get(zonaElegida) : undefined;
@@ -132,7 +130,7 @@ export const crearVistaSimple: CrearVista = async (contenedor, capas, alTocar) =
     },
     irA(punto) {
       mapa.setView(aLatLng(punto), Math.max(mapa.getZoom(), 15), { animate: false });
-      correr(1);
+      centrar();
     },
     poner(m, punto, elegido, alTocarlo) {
       const firma = `${m.clase}|${m.texto}|${elegido}`;

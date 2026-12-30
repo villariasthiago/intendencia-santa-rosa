@@ -1,5 +1,6 @@
 import { ajusteDeAreas, efectoDeRebajas, faltaDeCobro } from "./areas";
 import { config } from "./config";
+import { ahorros } from "./municipio";
 import type { Estado } from "./tipos";
 
 /** Cuánto subieron los precios desde el primer mes. */
@@ -39,12 +40,14 @@ export function ingresos(estado: Estado): number {
 }
 
 /** Lo que sale solo cada mes. Obras y reclamos se pagan con lo que queda. */
-export function detalleDeGastos({ mes, mantenimiento, areas }: Estado) {
+export function detalleDeGastos(estado: Estado) {
+  const { mes, mantenimiento, areas } = estado;
   const { personal, bienesYServicios, transferencias, deuda } = config.gastos;
   const hoy = factorDePrecios(mes);
+  const ahorro = ahorros(estado);
   return {
-    personal: personal * hoy,
-    bienesYServicios: bienesYServicios * hoy,
+    personal: (personal - ahorro.personal) * hoy,
+    bienesYServicios: (bienesYServicios - ahorro.resto) * hoy,
     transferencias: (transferencias + deuda) * hoy,
     mantenimiento: mantenimiento ? config.mantenimiento.costo * hoy : 0,
     ajusteDeAreas: ajusteDeAreas(areas) * hoy,

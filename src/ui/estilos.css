@@ -728,6 +728,70 @@ label {
   background: var(--tarjeta);
 }
 
+/* Municipio */
+.municipio > * + *,
+.planta > * + * {
+  margin-top: 0.6rem;
+}
+.medida-de-planta,
+.direccion {
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--tarjeta);
+}
+.medida-de-planta > * + *,
+.direccion > * + * {
+  margin-top: 6px;
+}
+.medida-de-planta h4,
+.direccion h4 {
+  margin: 0;
+  font-size: 16px;
+}
+#panel .unidad > button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  text-align: left;
+}
+.unidad > button span {
+  font-size: 14px;
+  font-weight: 500;
+}
+.unidad .adentro {
+  margin-left: 6px;
+  padding-left: 10px;
+  border-left: 3px solid var(--borde);
+}
+.adentro > * + * {
+  margin-top: 8px;
+}
+.cargos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cargo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 0;
+}
+.cargo small {
+  display: block;
+  font-size: 14px;
+  color: var(--suave);
+}
+#panel .cargo button {
+  width: auto;
+}
+.direccion select {
+  width: 100%;
+  min-height: 44px;
+}
+
 /* Tasas y economía */
 .tasa {
   padding: 8px 0;

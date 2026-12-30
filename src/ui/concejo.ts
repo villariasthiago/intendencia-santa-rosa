@@ -20,7 +20,8 @@ import {
   tasas,
   valorCon,
 } from "../core/areas";
-import { prestamoDe } from "../core/caja";
+import { factorDePrecios, prestamoDe } from "../core/caja";
+import { bienesDe, direccionDe, personalDe } from "../core/municipio";
 import { config } from "../core/config";
 import { impedimentoDeOrdenanza, negociar, nombreDeOrdenanza } from "../core/juego";
 import { buscarObra, cuotaDe } from "../core/obras";
@@ -32,6 +33,9 @@ export const ORDENANZAS: Ordenanza[] = [
   { tipo: "prestamo" },
   { tipo: "concesion" },
   { tipo: "tramites" },
+  { tipo: "concesionServicio", servicio: "emsu-residuos-e-higiene-emhsu" },
+  { tipo: "concesionServicio", servicio: "emsu-transporte-urbano-emtu" },
+  { tipo: "secretarias" },
   ...obras.filter((o) => o.grande).map((o) => ({ tipo: "obra", obraId: o.id }) as const),
 ];
 
@@ -44,7 +48,7 @@ function textoDeRegla(estado: Estado, ordenanza: Ordenanza, regla: Regla): strin
     const articulo = ordenanza.tipo === "prestamo" ? "85" : "100";
     return `Pide dos tercios del Concejo, ${votosNecesarios(regla)} votos (art. ${articulo}).`;
   }
-  let articulo = ordenanza.tipo === "obra" ? "33" : "110";
+  let articulo = ordenanza.tipo === "obra" || ordenanza.tipo === "concesionServicio" ? "33" : "110";
   if (ordenanza.tipo === "presupuesto" && hayRebajaEn(estado, proyectoVigente(estado))) articulo = "111";
   return `Pide mayoría absoluta, ${votosNecesarios(regla)} votos (art. ${articulo}).`;
 }
@@ -93,6 +97,26 @@ function detalleDe(estado: Estado, ordenanza: Ordenanza): string[] {
     const { cuotas } = config.prestamo;
     const { monto, cuota } = prestamoDe(estado.mes);
     return [`Entran ${plata(monto)} y se devuelven en ${cuotas} cuotas de ${plata(cuota)}.`];
+  }
+  if (ordenanza.tipo === "secretarias") {
+    return [
+      "Desarrollo Social y Cultura pasan a ser una sola secretaría. Las fija una ordenanza (7021/2024, art. 1).",
+      "Se saca el cargo de secretario de Cultura. Las direcciones siguen.",
+    ];
+  }
+  if (ordenanza.tipo === "concesionServicio") {
+    const { costo, personalQuePasa, mesesDeLicitacion } = config.municipio.concesion;
+    const { mesesDeDisponibilidad, mesesDeIndemnizacion } = config.municipio;
+    const d = direccionDe(ordenanza.servicio)!;
+    const hoy = factorDePrecios(estado.mes);
+    const actual = (personalDe(d) + bienesDe(d)) * hoy;
+    return [
+      `Hoy cuesta unos ${plata(Math.round(actual))} por mes. Con licitación y contralor (Ley 1597, arts. 90 y 94).`,
+      `Desde el mes ${mesesDeLicitacion} se le paga a la empresa ${plata(Math.round(actual * costo))} por mes.`,
+      `Pasa a la empresa el ${personalQuePasa * 100}% del personal. El resto sigue cobrando ${mesesDeDisponibilidad} ` +
+        `meses y después se le pagan ${mesesDeIndemnizacion} meses de indemnización (Ley 643, arts. 46 a 48).`,
+      "Sube el conflicto gremial. Los montos son ficticios.",
+    ];
   }
   if (ordenanza.tipo === "tramites") {
     const { costo, mesesHastaQueRinde, aprobacion } = config.tramites;

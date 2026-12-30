@@ -281,3 +281,19 @@ Consultado el 2026-12-30. Montos y alícuotas: `RECAUDACION.md` (Presupuesto 202
 **Ficticio:** el tope del 150 % de cada tasa; qué parte de lo no cobrado se consume, se invierte o se guarda; la
 actividad, la confianza y los índices de Economía; demoras y rampas; el costo y el efecto de simplificar trámites;
 los puntos de aprobación que cuesta subir o suma bajar. Todo está en `src/data/config.json` y `src/data/tasas.json`.
+
+## Organigrama y planta (R4c)
+
+Consultado el 2026-12-30. Áreas, direcciones, gasto y cargos: `ORGANIGRAMA.md`.
+
+- **Estatuto del personal:** la Ley provincial 643 se aplica al municipio por la **Ordenanza 53/1984**
+  (https://concejosantarosa.gob.ar/normativas/ordenanza-53-1984), modificada por la Ordenanza 4315/2011
+  (https://concejosantarosa.gob.ar/normativas/ordenanza-4315-2011), que no cambia los arts. 45 a 49.
+- **Estabilidad y cierre de dependencias:** Ley 643, arts. 45 a 48.
+- **Concesión de un servicio público:** con licitación y contralor (Ley 1597, arts. 90 y 94). La ley no fija una
+  mayoría propia; el juego pide mitad más uno del cuerpo porque autoriza gasto (art. 33). **Interpretación.**
+- **Cambiar las secretarías:** ordenanza (Ordenanza 7021/2024, art. 1), mayoría simple (Ley 1597, art. 33).
+
+**Ficticio o estimado:** sueldos de los funcionarios; qué dirección tiene cada director, subdirector o asesor; quién
+es de carrera o de un partido aliado; el personal de cada dirección (se reparte según su gasto); los temporarios, los
+ahorros, retiros, indemnizaciones, costo de la concesión, personal que pasa a la empresa, conflicto y paros.

@@ -16,6 +16,7 @@ import { ANCHAS, botonDeCerrar, indicadores, menu, meses48, PIE, SECCIONES, type
 import { claveDeReclamo, marcadoresDe, type Marcador } from "./marcadores";
 import { siguienteSinDecidir } from "./linea";
 import { abrirObra, seccionDeObras } from "./obras";
+import { seccionDeMunicipio } from "./municipio";
 import { seccionDePresupuesto } from "./presupuesto";
 import { reclamoActual, seccionDeReclamos } from "./reclamos";
 
@@ -247,7 +248,7 @@ export function iniciarPartida(mapa: Mapa, lugar: HTMLElement) {
     }
     const caja = crear("section", "", `seccion-${cual}`);
     if (cual === "municipio") {
-      caja.append(crear("h2", "Municipio"), crear("p", "Llega con el organigrama: secretarías, cargos y planta."));
+      caja.append(seccionDeMunicipio(e, contexto()));
     } else if (cual === "diario") {
       caja.append(crear("h2", "Diario"));
       caja.append(e.resumen ? tapa(e.resumen) : crear("p", "Todavía no cerraste ningún mes."));

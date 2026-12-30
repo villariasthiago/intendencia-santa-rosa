@@ -136,6 +136,50 @@
     "pierdeConCambiosSeguidos": 0.2,
     "mesesDeCambiosSeguidos": 24
   },
+  "municipio": {
+    "sueldos": {
+      "secretario": 6,
+      "director general": 5,
+      "director": 4.5,
+      "subdirector": 3.5,
+      "asesor": 3,
+      "gerente": 5,
+      "presidente": 5
+    },
+    "parteDeCarrera": 0.3,
+    "aprobacionPorCargo": 0.25,
+    "aprobacionMaxima": 4,
+    "lealtadPorCargoAliado": 5,
+    "desgastePorAcefalia": 0.02,
+    "desgastePorCierre": 0.06,
+    "aprobacionPorDesgaste": 6,
+    "temporarios": 0.1,
+    "temporariosDeTodaLaPlanta": 0.03,
+    "congelarPorMes": 0.0015,
+    "congelarMaximo": 0.06,
+    "retiros": 0.04,
+    "mesesDeCostoDeRetiros": 4,
+    "mesesDeDisponibilidad": 24,
+    "mesesDeIndemnizacion": 3,
+    "concesion": {
+      "costo": 0.7,
+      "personalQuePasa": 0.6,
+      "control": 0.02,
+      "mesesDeLicitacion": 6
+    },
+    "conflicto": {
+      "temporarios": 35,
+      "congelar": 8,
+      "retiros": 10,
+      "cierre": 20,
+      "concesion": 30,
+      "bajaPorMes": 4,
+      "paroDesde": 40,
+      "mesesDeParo": 2,
+      "aprobacionPorMesDeParo": 3,
+      "aprobacionPorTemporarios": 2
+    }
+  },
   "tramites": {
     "costo": 40,
     "mesesHastaQueRinde": 3,

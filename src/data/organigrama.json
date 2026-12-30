@@ -1,0 +1,272 @@
+[
+  {
+    "id": "intendencia",
+    "nombre": "Intendencia",
+    "personal": 941.9,
+    "gasto": 1069.2,
+    "direcciones": [
+      {
+        "id": "intendencia-direccion-general-de-administracion",
+        "nombre": "Dirección General de Administración",
+        "gasto": 457.8
+      },
+      {
+        "id": "intendencia-direccion-de-asuntos-politicos",
+        "nombre": "Dirección de Asuntos Políticos",
+        "gasto": 306.3
+      }
+    ]
+  },
+  {
+    "id": "gobierno",
+    "nombre": "Secretaría de Gobierno",
+    "personal": 9116.0,
+    "gasto": 13612.6,
+    "direcciones": [
+      {
+        "id": "gobierno-secretaria",
+        "nombre": "Secretaría",
+        "gasto": 4813.9
+      },
+      {
+        "id": "gobierno-direccion-administrativa",
+        "nombre": "Dirección Administrativa",
+        "gasto": 86.3
+      },
+      {
+        "id": "gobierno-direccion-tecnica",
+        "nombre": "Dirección Técnica",
+        "gasto": 234.3
+      },
+      {
+        "id": "gobierno-asuntos-juridicos",
+        "nombre": "Asuntos Jurídicos",
+        "gasto": 634.7
+      },
+      {
+        "id": "gobierno-seguridad-alimentaria",
+        "nombre": "Seguridad Alimentaria",
+        "gasto": 327.8
+      },
+      {
+        "id": "gobierno-transito",
+        "nombre": "Tránsito",
+        "gasto": 3814.7
+      },
+      {
+        "id": "gobierno-comercio-y-servicios",
+        "nombre": "Comercio y Servicios",
+        "gasto": 1318.7
+      },
+      {
+        "id": "gobierno-modernizacion",
+        "nombre": "Modernización",
+        "gasto": 1329.7
+      },
+      {
+        "id": "gobierno-comunicacion-y-protocolo",
+        "nombre": "Comunicación y Protocolo",
+        "gasto": 767.5
+      },
+      {
+        "id": "gobierno-nuevas-economias",
+        "nombre": "Nuevas Economías",
+        "gasto": 285.1
+      }
+    ]
+  },
+  {
+    "id": "desarrollo",
+    "nombre": "Secretaría de Desarrollo Social y Humano",
+    "personal": 5997.1,
+    "gasto": 12076.8,
+    "direcciones": [
+      {
+        "id": "desarrollo-secretaria",
+        "nombre": "Secretaría",
+        "gasto": 407.0
+      },
+      {
+        "id": "desarrollo-familia-y-ninez",
+        "nombre": "Familia y Niñez",
+        "gasto": 1598.4
+      },
+      {
+        "id": "desarrollo-gestion-social",
+        "nombre": "Gestión Social",
+        "gasto": 8905.3
+      },
+      {
+        "id": "desarrollo-relaciones-institucionales-y-derechos-humanos",
+        "nombre": "Relaciones Institucionales y Derechos Humanos",
+        "gasto": 389.6
+      },
+      {
+        "id": "desarrollo-genero-y-diversidad",
+        "nombre": "Género y Diversidad",
+        "gasto": 776.5
+      }
+    ]
+  },
+  {
+    "id": "cultura",
+    "nombre": "Secretaría de Cultura, Educación, Deporte y Turismo",
+    "personal": 8602.5,
+    "gasto": 9393.5,
+    "direcciones": [
+      {
+        "id": "cultura-secretaria",
+        "nombre": "Secretaría",
+        "gasto": 925.4
+      },
+      {
+        "id": "cultura-cultura",
+        "nombre": "Cultura",
+        "gasto": 1707.7
+      },
+      {
+        "id": "cultura-educacion",
+        "nombre": "Educación",
+        "gasto": 4015.3
+      },
+      {
+        "id": "cultura-deporte-y-juventud",
+        "nombre": "Deporte y Juventud",
+        "gasto": 1982.8
+      },
+      {
+        "id": "cultura-turismo",
+        "nombre": "Turismo",
+        "gasto": 762.3
+      }
+    ]
+  },
+  {
+    "id": "hacienda",
+    "nombre": "Secretaría de Hacienda y Finanzas",
+    "personal": 31380.4,
+    "gasto": 36364.5,
+    "direcciones": [
+      {
+        "id": "hacienda-secretaria",
+        "nombre": "Secretaría",
+        "gasto": 221.0
+      },
+      {
+        "id": "hacienda-recursos-humanos",
+        "nombre": "Recursos Humanos",
+        "gasto": 807.2
+      },
+      {
+        "id": "hacienda-direccion-general-de-compras",
+        "nombre": "Dirección General de Compras",
+        "gasto": 931.3
+      },
+      {
+        "id": "hacienda-contaduria-general",
+        "nombre": "Contaduría General",
+        "gasto": 3986.5
+      },
+      {
+        "id": "hacienda-tesoreria-general",
+        "nombre": "Tesorería General",
+        "gasto": 29091.8
+      },
+      {
+        "id": "hacienda-rentas",
+        "nombre": "Rentas",
+        "gasto": 767.9
+      },
+      {
+        "id": "hacienda-abastecimiento-y-logistica-interna",
+        "nombre": "Abastecimiento y Logística Interna",
+        "gasto": 558.7
+      }
+    ]
+  },
+  {
+    "id": "obras",
+    "nombre": "Secretaría de Obras y Servicios Públicos",
+    "personal": 14845.0,
+    "gasto": 25220.0,
+    "direcciones": [
+      {
+        "id": "obras-secretaria",
+        "nombre": "Secretaría",
+        "gasto": 5013.1
+      },
+      {
+        "id": "obras-servicios-publicos",
+        "nombre": "Servicios Públicos",
+        "gasto": 4357.1
+      },
+      {
+        "id": "obras-planeamiento-urbano",
+        "nombre": "Planeamiento Urbano",
+        "gasto": 1135.7
+      },
+      {
+        "id": "obras-obras",
+        "nombre": "Obras",
+        "gasto": 2617.8
+      },
+      {
+        "id": "obras-saneamiento-urbano-agua-y-cloacas",
+        "nombre": "Saneamiento Urbano (agua y cloacas)",
+        "gasto": 7850.0
+      },
+      {
+        "id": "obras-vialidad",
+        "nombre": "Vialidad",
+        "gasto": 4246.4
+      }
+    ]
+  },
+  {
+    "id": "juzgado",
+    "nombre": "Juzgado de Faltas",
+    "personal": 1194.8,
+    "gasto": 1378.4,
+    "direcciones": []
+  },
+  {
+    "id": "concejo",
+    "nombre": "Concejo Deliberante",
+    "personal": 3380.0,
+    "gasto": 3482.3,
+    "direcciones": []
+  },
+  {
+    "id": "emsu",
+    "nombre": "EMSU, ente de servicios urbanos",
+    "personal": 19434.5,
+    "gasto": 40437.0,
+    "direcciones": [
+      {
+        "id": "emsu-residuos-e-higiene-emhsu",
+        "nombre": "Residuos e higiene (EMHSU)",
+        "gasto": 15293.1
+      },
+      {
+        "id": "emsu-transporte-urbano-emtu",
+        "nombre": "Transporte urbano (EMTU)",
+        "gasto": 8759.5
+      },
+      {
+        "id": "emsu-planta-de-asfalto",
+        "nombre": "Planta de asfalto",
+        "gasto": 9331.6
+      },
+      {
+        "id": "emsu-directorio",
+        "nombre": "Directorio",
+        "gasto": 5563.2
+      },
+      {
+        "id": "emsu-atencion-ciudadana",
+        "nombre": "Atención ciudadana",
+        "gasto": 1489.6
+      }
+    ]
+  }
+]

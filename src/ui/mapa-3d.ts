@@ -486,9 +486,14 @@ export const crearVista3D: CrearVista = async (contenedor, capas, alTocar, alFal
   const limites = (puntos: Punto[]) =>
     puntos.reduce((caja, p) => caja.extend(p), new maplibre.LngLatBounds(puntos[0], puntos[0]));
 
+  let libre = { top: 0, right: 0, bottom: 0, left: 0 };
+
   const vista: Vista = {
     margenes({ arriba, derecha, abajo, izquierda }) {
-      mapa.setPadding({ top: arriba, right: derecha, bottom: abajo, left: izquierda });
+      libre = { top: arriba, right: derecha, bottom: abajo, left: izquierda };
+    },
+    centrar() {
+      mapa.setPadding(libre);
     },
     resaltar(barrio, zona) {
       const es = (nombre = ""): ExpressionSpecification => ["==", ["get", "nombre"], nombre];
@@ -499,6 +504,7 @@ export const crearVista3D: CrearVista = async (contenedor, capas, alTocar, alFal
     acercarA(puntos, zoomMaximo, margen) {
       // Sin giro ni inclinación explícitos, MapLibre vuelve a mirar desde arriba.
       const vista = { bearing: mapa.getBearing(), pitch: mapa.getPitch() };
+      mapa.setPadding(libre);
       const camara = mapa.cameraForBounds(limites(puntos), {
         ...vista,
         maxZoom: zoomMaximo,
@@ -524,7 +530,7 @@ export const crearVista3D: CrearVista = async (contenedor, capas, alTocar, alFal
       }
     },
     irA(punto) {
-      mapa.easeTo({ center: punto, zoom: Math.max(mapa.getZoom(), 16) });
+      mapa.easeTo({ center: punto, zoom: Math.max(mapa.getZoom(), 16), padding: libre });
     },
     poner(m, punto, elegido, tocar) {
       const firma = `${m.clase}|${m.texto}|${elegido}`;

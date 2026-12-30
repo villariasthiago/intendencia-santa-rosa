@@ -137,7 +137,31 @@ export type Ordenanza =
   /** Gastronomía y servicios en la Laguna y el Parque Lineal. */
   | { tipo: "concesion" }
   /** Simplificar habilitaciones y trámites. */
-  | { tipo: "tramites" };
+  | { tipo: "tramites" }
+  /** Dar en concesión un servicio del EMSU. */
+  | { tipo: "concesionServicio"; servicio: string }
+  /** Unificar Desarrollo Social y Cultura: quedan cuatro secretarías. */
+  | { tipo: "secretarias" };
+
+/** Lo que cambió en la estructura y la planta. */
+export interface Municipio {
+  removidos: string[];
+  /** Cargos que ya sumaron aprobación al vaciarse. */
+  premiados: string[];
+  /** Dirección que se fusionó, y en cuál. */
+  fusiones: Record<string, string>;
+  /** Mes en que se cerró cada dirección. */
+  cierres: Record<string, number>;
+  /** Mes en que se aprobó cada concesión. */
+  concesiones: Record<string, number>;
+  temporarios?: number;
+  congelado?: number;
+  retiros?: number;
+  secretarias?: number;
+  conflicto: number;
+  /** Meses de paro que quedan. */
+  paro: number;
+}
 
 /** Lo que se quiere que rija: niveles por área y pasos de rebaja por tasa. */
 export interface Proyecto {
@@ -176,7 +200,8 @@ export type TipoDeSuceso =
   | "temporal"
   | "rechazo"
   | "recorte"
-  | "economia";
+  | "economia"
+  | "paro";
 
 export interface Suceso {
   tipo: TipoDeSuceso;
@@ -225,6 +250,7 @@ export interface Estado {
   rebajas?: Record<string, { pasos: number; desde: number }>;
   /** Meses desde los que rigieron cambios de tasas: muchos seguidos bajan la confianza. */
   cambiosDeTasas?: number[];
+  municipio?: Municipio;
   /** Mes en que se aprobó la simplificación de trámites. */
   tramites?: number;
   /** El módulo tributario quedó congelado en este mes. */

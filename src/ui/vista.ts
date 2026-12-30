@@ -26,7 +26,10 @@ export interface Margenes {
 }
 
 export interface Vista {
+  /** Solo toma nota: el mapa queda quieto hasta el próximo encuadre. */
   margenes(tapado: Margenes): void;
+  /** Lleva el centro a la parte libre. Se usa al abrir la vista. */
+  centrar(): void;
   resaltar(barrio?: string, zona?: string): void;
   acercarA(puntos: Punto[], zoomMaximo: number, margen: number): void;
   irA(punto: Punto): void;

@@ -34,6 +34,7 @@ function elegirTema(resumen: Resumen, fin?: Fin): { categoria: Categoria; detall
     buscar("aprobada") ??
     buscar("rechazada") ??
     buscar("prorroga") ??
+    buscar("paro") ??
     buscar("rechazo") ??
     buscar("inauguracion") ??
     buscar("recorte") ??

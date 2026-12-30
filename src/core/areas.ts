@@ -1,6 +1,7 @@
 /** Gasto por área y rebajas de tasas. Los montos son de 2027; sus efectos, ficticios. Sin DOM. */
 import areasJson from "../data/areas.json";
 import { config } from "./config";
+import { desgasteDeEstructura } from "./municipio";
 import { costoDeRebajas, pasosDe, pasosPara, tasas, valorDe } from "./economia";
 import { sortearCon } from "./reclamos";
 import { plantillas, type Estado, type Proyecto, type Suceso } from "./tipos";
@@ -35,7 +36,11 @@ export const ajusteDeAreas = (niveles: Record<string, number> = {}) =>
 
 /** Qué parte de las tasas se deja de cobrar por recortar Rentas. */
 export const faltaDeCobro = (estado: Estado) =>
-  areas.reduce((suma, a) => suma + a.cobro * Math.max(0, -nivelDe(estado, a.id)), 0);
+  areas.reduce((suma, a) => suma + a.cobro * Math.max(0, -nivelEfectivo(estado, a.id)), 0);
+
+/** El gasto del área, menos lo que rinde de menos por falta de conducción. */
+const nivelEfectivo = (estado: Estado, id: string) =>
+  Math.max(-1, nivelDe(estado, id) + desgasteDeEstructura(estado, id));
 
 /** Lo que regiría si se aprobara el proyecto tal como está. */
 export function proyectoVigente(estado: Estado): Proyecto {
@@ -189,12 +194,12 @@ function reclamoDeMas(estado: Estado, area: Area): Estado {
 
 /** Lo que hace cada área movida, al empezar el mes. */
 export function efectosDeAreas(estado: Estado): Estado {
-  if (!estado.areas) return estado;
+  if (!estado.areas && !estado.municipio) return estado;
   const { reclamoCadaDesgaste, alivioCadaRefuerzo } = config.areas;
   let e = estado;
   const desgaste = { ...estado.desgaste };
   for (const area of areas) {
-    const nivel = nivelDe(estado, area.id);
+    const nivel = redondo(nivelEfectivo(estado, area.id));
     if (nivel === 0) continue;
     if (area.aprobacion) {
       // Sumar plata rinde la mitad de lo que cuesta recortarla.

@@ -18,7 +18,7 @@ Al terminar, marcar la casilla.
 - [x] D3. Concejo y Presupuesto
 - [x] D4. Campaña, diario, final y celular
 - [x] R4b2. Tasas libres y economía privada (después de D4)
-- [ ] R4c. Organigrama y planta
+- [x] R4c. Organigrama y planta
 - [ ] R4d. Reelección
 - [ ] R5b. Equilibrio final
 - [ ] M3 y M4. Mapa 3D (M1 y M2 hechas; ver la sección M)
@@ -386,3 +386,6 @@ Fuente: ORGANIGRAMA.md. No volver a buscar cargos ni montos.
 - **R4b2:** el valor de cada tasa se guarda como "pasos" (ahora con decimales y negativos), así las partidas viejas no
   hay que convertirlas. `core/economia.ts` calcula actividad, confianza e índices a partir de esos valores. Trámites
   va al Concejo como ordenanza. La pantalla "Economía" es una solapa del Presupuesto.
+- **R4c:** `data/organigrama.json` y `core/municipio.ts`; el estado suma un bloque opcional `municipio` (sin cambiar la
+  versión del guardado). Remociones, fusiones, cierres y planta los decide el intendente; la concesión de un servicio
+  del EMSU y la unificación de secretarías van al Concejo. Pantalla en el menú "Municipio".

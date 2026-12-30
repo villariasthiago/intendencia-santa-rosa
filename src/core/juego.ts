@@ -2,6 +2,7 @@
 import { alcanza, cuotas, dentroDelTopeDeDeuda, gastosFijos, ingresos, prestamoDe } from "./caja";
 import { claveDe, obrasPorVoto, revisarAliados, revisarCompromisos, votar } from "./concejo";
 import { config } from "./config";
+import { cargos, direccionDe, enPie, indemnizaciones, municipioDe, perdidaPorServicios, remover } from "./municipio";
 import { aplicarProyecto, castigoPorSubas, efectosDeAreas, proyectoVigente } from "./areas";
 import { eventosDelMes } from "./eventos";
 import { avanzarObras, buscarObra, cuotaDe, ponerEnMarcha } from "./obras";
@@ -10,13 +11,14 @@ import { puntaje } from "./puntaje";
 import {
   armarAgenda,
   avanzarReclamos,
-  loResuelveLaObra,
-  puedeDerivar,
-  puedePatear,
   costoDe,
   empeorar,
   generarReclamos,
+  loResuelveLaObra,
   plantillaDe,
+  puedeDerivar,
+  puedePatear,
+  sortearCon,
 } from "./reclamos";
 import {
   type Estado,
@@ -206,6 +208,10 @@ export function nombreDeOrdenanza(ordenanza: Ordenanza): string {
   if (ordenanza.tipo === "prestamo") return "Préstamo";
   if (ordenanza.tipo === "concesion") return "Concesión en los parques";
   if (ordenanza.tipo === "tramites") return "Simplificar trámites";
+  if (ordenanza.tipo === "secretarias") return "Unificar dos secretarías";
+  if (ordenanza.tipo === "concesionServicio") {
+    return `Concesionar ${direccionDe(ordenanza.servicio)!.nombre.split(" (")[0].toLowerCase()}`;
+  }
   return buscarObra(ordenanza.obraId)!.nombre;
 }
 
@@ -224,6 +230,12 @@ export function impedimentoDeOrdenanza(estado: Estado, ordenanza: Ordenanza): st
     }
   }
   if (ordenanza.tipo === "concesion" && estado.concesion) return "La concesión ya está aprobada.";
+  if (ordenanza.tipo === "secretarias" && municipioDe(estado).secretarias !== undefined) {
+    return "Ya son cuatro secretarías.";
+  }
+  if (ordenanza.tipo === "concesionServicio" && !enPie(estado, ordenanza.servicio)) {
+    return "Ese servicio ya está concesionado.";
+  }
   if (ordenanza.tipo === "tramites") {
     if (estado.tramites !== undefined) return "La simplificación ya está aprobada.";
     if (!alcanza(estado.caja, config.tramites.costo)) return "No alcanza la caja.";
@@ -290,6 +302,18 @@ export function proponerOrdenanza(
     };
     if (ordenanza.suba) nuevo.aprobacion = acotar(nuevo.aprobacion + config.tasas.aprobacion);
     nuevo.aprobacion = acotar(nuevo.aprobacion - castigoPorSubas(estado, proyectoVigente(estado)));
+  } else if (aprobada && ordenanza.tipo === "secretarias") {
+    nuevo.municipio = { ...municipioDe(estado), secretarias: estado.mes };
+    const secretario = cargos.find((c) => c.rango === "secretario" && c.unidad === "cultura")!;
+    const r = remover(nuevo, [secretario.id]);
+    if (r.ok) nuevo = r.estado;
+  } else if (aprobada && ordenanza.tipo === "concesionServicio") {
+    const m = municipioDe(estado);
+    nuevo.municipio = {
+      ...m,
+      concesiones: { ...m.concesiones, [ordenanza.servicio]: estado.mes },
+      conflicto: Math.min(100, m.conflicto + config.municipio.conflicto.concesion),
+    };
   } else if (aprobada && ordenanza.tipo === "tramites") {
     nuevo.tramites = estado.mes;
     nuevo.caja -= config.tramites.costo;
@@ -362,16 +386,45 @@ export function negociar(
   return si({ ...estado, compromisos: [...estado.compromisos, ...nuevos] });
 }
 
+/** El conflicto gremial baja solo, pero mientras está alto puede terminar en paro. */
+function conflictoDelMes(estado: Estado) {
+  const m = estado.municipio;
+  const sucesos: Suceso[] = [];
+  if (!m) return { azar: estado.azar, municipio: undefined, enParo: false, sucesos };
+  const c = config.municipio.conflicto;
+  let { paro } = m;
+  let azar = estado.azar;
+  if (paro === 0 && m.conflicto > c.paroDesde) {
+    const sorteo = sortearCon(azar);
+    if (sorteo.sortear(100) < m.conflicto - c.paroDesde) {
+      paro = c.mesesDeParo;
+      sucesos.push({ tipo: "paro", texto: "Los gremios municipales pararon: los arreglos se frenan.", detalle: "" });
+    }
+    azar = sorteo.semilla();
+  }
+  const enParo = paro > 0;
+  const municipio = { ...m, paro: Math.max(0, paro - 1), conflicto: Math.max(0, m.conflicto - c.bajaPorMes) };
+  return { azar, municipio, enParo, sucesos };
+}
+
 export function cerrarMes(estado: Estado): Resultado {
   if (estado.fin) return no(TERMINADA);
 
   const entra = ingresos(estado);
   const gastos = gastosFijos(estado);
   const enCuotas = cuotas(estado);
-  const caja = estado.caja + entra - gastos - enCuotas;
+  const caja = estado.caja + entra - gastos - enCuotas - Math.round(indemnizaciones(estado));
+  const gremio = conflictoDelMes(estado);
 
   const obras = avanzarObras(estado.obras);
-  const reclamos = avanzarReclamos(estado.reclamos, estado.azar);
+  const reclamos = avanzarReclamos(estado.reclamos, gremio.azar);
+  // Con paro, los arreglos en curso no avanzan.
+  if (gremio.enParo) {
+    reclamos.reclamos = reclamos.reclamos.map((r) => {
+      const antes = estado.reclamos.find((x) => x.id === r.id);
+      return antes?.arreglo ? antes : r;
+    });
+  }
   const concejo = revisarCompromisos(estado, estado.mes >= config.mesesDeMandato);
 
   // Las obras hechas se llevan sus reclamos, incluidos los parches.
@@ -394,6 +447,8 @@ export function cerrarMes(estado: Estado): Resultado {
       obras.aprobacion +
       reclamos.aprobacion +
       concejo.aprobacion -
+      (gremio.enParo ? config.municipio.conflicto.aprobacionPorMesDeParo : 0) -
+      perdidaPorServicios(estado) -
       config.desgasteMensual,
   );
   const mesesEnRojo = caja < 0 ? estado.mesesEnRojo + 1 : 0;
@@ -412,6 +467,7 @@ export function cerrarMes(estado: Estado): Resultado {
     fondosProvinciales: estado.fondosProvinciales || gestionLograda("fondos"),
     convenioVias: estado.convenioVias === false ? gestionLograda("suelo") : estado.convenioVias,
     azar: reclamos.azar,
+    ...(gremio.municipio && { municipio: gremio.municipio }),
     reclamos: quedan,
     agenda: estado.agenda.filter((r) => !solucionado(r)),
     pendientes,
@@ -431,7 +487,7 @@ export function cerrarMes(estado: Estado): Resultado {
       cambioDeAprobacion: aprobacion - estado.aprobacion,
       caja,
       aprobacion,
-      sucesos: [...estado.novedades, ...obras.sucesos, ...reclamos.sucesos, ...concejo.sucesos, ...alianza.sucesos, ...delAnio],
+      sucesos: [...estado.novedades, ...gremio.sucesos, ...obras.sucesos, ...reclamos.sucesos, ...concejo.sucesos, ...alianza.sucesos, ...delAnio],
     },
   };
 

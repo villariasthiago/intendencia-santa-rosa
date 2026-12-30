@@ -21,7 +21,7 @@ export interface Mapa {
   /** Mueve el mapa para que se vean todos los marcadores. */
   encuadrarMarcadores(): void;
   irAMarcador(clave: string): void;
-  /** Avisa cuánto tapan las barras y el panel, para centrar en lo que queda libre. */
+  /** Avisa cuánto tapan las barras y el panel. No mueve el mapa: se usa en el próximo encuadre. */
   margenes(tapado: Margenes): void;
 }
 
@@ -61,6 +61,7 @@ export async function crearMapa(
   let modo: Modo = "3d";
   let cambiando = false;
   let tapado: Margenes = { arriba: 0, derecha: 0, abajo: 0, izquierda: 0 };
+  let centrado = false;
   let barrioElegido: string | undefined;
   let zonaElegida: string | undefined;
   const puestos = new Map<string, Puesto>();
@@ -100,6 +101,7 @@ export async function crearMapa(
       cambiando = false;
     }
     vista.margenes(tapado);
+    vista.centrar();
     vista.resaltar(barrioElegido, zonaElegida);
     for (const p of puestos.values()) poner(p);
     botonDeVista.textContent = modo === "3d" ? "Mapa simple" : "Mapa 3D";
@@ -170,6 +172,9 @@ export async function crearMapa(
       if (JSON.stringify(nuevo) === JSON.stringify(tapado)) return;
       tapado = nuevo;
       vista?.margenes(tapado);
+      // Solo la primera vez: después, el panel se abre y se cierra por delante del mapa quieto.
+      if (!centrado) vista?.centrar();
+      centrado = true;
     },
   };
 }

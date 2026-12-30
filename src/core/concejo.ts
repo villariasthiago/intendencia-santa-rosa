@@ -26,7 +26,7 @@ export function reglaDe(ordenanza: Ordenanza, estado?: Estado): Regla {
     const proyecto = proyectoVigente(estado);
     if (hayRebajaEn(estado, proyecto) || haySubaEn(estado, proyecto)) return "absoluta";
   }
-  if (ordenanza.tipo === "tramites") return "simple";
+  if (ordenanza.tipo === "tramites" || ordenanza.tipo === "secretarias") return "simple";
   if (ordenanza.tipo === "prestamo" || ordenanza.tipo === "concesion") return "dosTercios";
   if (ordenanza.tipo === "presupuesto" && !ordenanza.suba) return "simple";
   return "absoluta";
@@ -53,6 +53,7 @@ export const obrasPorVoto = (c: Concejal, estado: Estado) =>
 
 export function claveDe(ordenanza: Ordenanza): string {
   if (ordenanza.tipo === "obra") return `obra:${ordenanza.obraId}`;
+  if (ordenanza.tipo === "concesionServicio") return `concesionServicio:${ordenanza.servicio}`;
   if (ordenanza.tipo === "presupuesto" && ordenanza.suba) return "presupuesto:suba";
   return ordenanza.tipo;
 }
@@ -78,6 +79,10 @@ export function interesesDe(
       : { favorece: ["servicios"], perjudica: [] };
   }
   if (ordenanza.tipo === "tramites") return { favorece: ["comercio", "cuentas"], perjudica: [] };
+  if (ordenanza.tipo === "secretarias") return { favorece: ["cuentas"], perjudica: ["servicios"] };
+  if (ordenanza.tipo === "concesionServicio") {
+    return { favorece: ["cuentas", "comercio"], perjudica: ["servicios"] };
+  }
   if (ordenanza.tipo === "prestamo") return { favorece: ["obras"], perjudica: ["cuentas"] };
   if (ordenanza.tipo === "concesion") {
     return { favorece: ["comercio", "cuentas"], perjudica: ["ambiente"] };

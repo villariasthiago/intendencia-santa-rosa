@@ -15,6 +15,7 @@
     "rechazo": ["El municipio le dijo que no a {detalle}"],
     "recorte": ["Se siente el recorte en {detalle}"],
     "temporal": ["El temporal dejó agua en {detalle}"],
+    "paro": ["Paro municipal"],
     "prorroga": ["Sin presupuesto nuevo: se prorroga el anterior"],
     "cajaEnRojo": ["Las cuentas municipales, en rojo"],
     "caida": ["Crece el malestar en la ciudad"],
