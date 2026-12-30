@@ -1,4 +1,5 @@
 import { factorDePrecios } from "./caja";
+import { premiarCumplidas } from "./concejo";
 import { obras, type Estado, type ObraEnMarcha, type Suceso } from "./tipos";
 
 export function buscarObra(obraId: string) {
@@ -16,6 +17,7 @@ export function ponerEnMarcha(estado: Estado, obraId: string, barrio?: string): 
   return {
     ...estado,
     obras: [...estado.obras, nueva],
+    lealtades: premiarCumplidas(estado, obraId),
     // La promesa cumplida se guarda hasta que se use el voto.
     compromisos: estado.compromisos
       .map((c) => (c.obraId === obraId ? { ...c, cumplido: true } : c))

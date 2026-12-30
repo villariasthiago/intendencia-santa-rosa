@@ -86,6 +86,8 @@ El jugador es siempre el candidato a intendente de LLA y el rival es siempre el 
 - El PRO entra con la vicepresidencia, o con 2 de los primeros 6 lugares.
 - Quórum, asistencia y empate según la Ley 1597 y el reglamento interno. Ninguna regla del Concejo inventada.
 - Doce candidatos con nombre parecido al de los concejales actuales.
+- Cada aliado aporta según tenga o no un lugar arriba; el partido del vice, algo más. Los aliados se
+  desgastan y se pueden ir a la oposición; retenerlos cuesta obras.
 
 ## R3. Problemas reales de Santa Rosa
 - Búsqueda amplia de noticias de Santa Rosa de los últimos años, en varios medios y fuentes oficiales.

@@ -95,8 +95,8 @@ export function seccionDeConcejo(estado: Estado, elegida: string, acciones: Acci
       seccion.append(
         crear(
           "p",
-          `Sin quórum: el PJ no baja al recinto y hacen falta ${QUORUM} para sesionar. ` +
-            "Podés compeler su asistencia (Ley 1597, art. 51) o sumar un voto del PJ.",
+          `Sin quórum: la oposición no baja al recinto y hacen falta ${QUORUM} para sesionar. ` +
+            "Podés compeler su asistencia (Ley 1597, art. 51) o sumar uno de sus votos.",
           "aviso",
         ),
       );
@@ -142,13 +142,15 @@ export function seccionDeConcejo(estado: Estado, elegida: string, acciones: Acci
         crear("p", `Le importa: ${c.interes}. Lealtad: ${estado.lealtades[c.id]}.`),
         crear("p", voto, aFavorDe ? "a-favor" : "en-contra"),
       );
-      const pide = obrasPorVoto(c);
-      const puede =
-        !impedimento &&
-        !aFavorDe &&
-        disponibles.length >= pide &&
-        !estado.compromisos.some((x) => x.concejalId === c.id);
-      if (puede) {
+      const pide = obrasPorVoto(c, estado);
+      const libre =
+        disponibles.length >= pide && !estado.compromisos.some((x) => x.concejalId === c.id);
+      const aliado = estado.aliados.includes(c.id);
+      const enRiesgo = aliado && estado.lealtades[c.id] < config.aliados.aviso;
+      if (aliado) fila.append(crear("p", enRiesgo ? "Aliado: se puede ir." : "Aliado.", "estado"));
+      if (estado.pasados.includes(c.id)) fila.append(crear("p", "Se pasó a la oposición.", "estado"));
+      const porElVoto = !impedimento && !aFavorDe;
+      if (libre && (porElVoto || aliado)) {
         if (pide > 1) fila.append(crear("p", `Para darte el voto pide ${pide} obras.`));
         const selectores = Array.from({ length: pide }, (_, i) => {
           const selector = crear("select");
@@ -157,18 +159,22 @@ export function seccionDeConcejo(estado: Estado, elegida: string, acciones: Acci
           selector.selectedIndex = i;
           return selector;
         });
-        fila.append(
-          ...selectores,
+        const prometer = (texto: string, para: Ordenanza | undefined, foco: string) =>
           boton(
-            "Prometer a cambio del voto",
+            texto,
             () => {
               const elegidas = selectores.map((s) => s.value);
-              acciones.aplicar(negociar(estado, c.id, elegidas, ordenanza));
+              acciones.aplicar(negociar(estado, c.id, elegidas, para));
             },
             "",
-            `prometer:${c.id}`,
-          ),
-        );
+            `${foco}:${c.id}`,
+          );
+        fila.append(...selectores);
+        if (porElVoto) fila.append(prometer("Prometer a cambio del voto", ordenanza, "prometer"));
+        if (aliado) {
+          const texto = `Prometer para que siga (+${config.aliados.lealtadPorCumplir} de lealtad)`;
+          fila.append(prometer(texto, undefined, "sostener"));
+        }
       }
       seccion.append(fila);
     }

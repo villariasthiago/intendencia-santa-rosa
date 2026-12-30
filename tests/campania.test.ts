@@ -20,7 +20,7 @@ const lista = (orden: string) => orden.split(" ") as PartidoId[];
 const sola: Armado = { aliados: [], lista: Array(12).fill("lla") };
 const amplia: Armado = {
   aliados: ["ucr", "co", "pro"],
-  lista: lista("co lla pro ucr lla pro ucr lla co lla ucr lla"),
+  lista: lista("ucr pro co lla lla lla ucr pro co lla ucr lla"),
 };
 const propio = (a: Armado) => estimar(a)[0].porcentaje;
 
@@ -37,14 +37,15 @@ describe("alianza y estimación", () => {
     expect(estimar(armadoInicial()).map((c) => c.id)).toEqual(["alianza", "pj", "pro"]);
   });
 
-  it("el PRO entra con el vice o con 2 de los primeros 6 lugares", () => {
-    const poco = { ...amplia, lista: lista("co lla pro ucr lla lla pro lla co lla ucr lla") };
-    expect(enAlianza(poco)).not.toContain("pro");
-    expect(impedimentoDeLista(poco)).toContain("PRO");
-    expect(enAlianza(amplia)).toContain("pro");
-    const conVice = { ...poco, lista: lista("pro lla co ucr lla lla lla lla co lla ucr lla") };
-    expect(enAlianza(conVice)).toContain("pro");
-    expect(impedimentoDeLista(amplia)).toBeUndefined();
+  it("el PRO entra con un lugar entre los primeros 6, sea o no el vice", () => {
+    const abajo = { ...amplia, lista: lista("ucr lla co lla lla lla pro pro co lla ucr lla") };
+    expect(enAlianza(abajo)).not.toContain("pro");
+    expect(impedimentoDeLista(abajo)).toContain("PRO");
+    for (const orden of ["ucr lla co lla lla pro lla lla co lla ucr lla", "pro lla co ucr lla lla lla lla co lla ucr lla"]) {
+      const armado = { ...amplia, lista: lista(orden) };
+      expect(enAlianza(armado)).toContain("pro");
+      expect(impedimentoDeLista(armado)).toBeUndefined();
+    }
   });
 
   it("no admite lugares para quien no está en la alianza", () => {
@@ -56,13 +57,20 @@ describe("alianza y estimación", () => {
     expect(propio(amplia)).toBeLessThan(48);
   });
 
-  it("un aliado sin lugares con chance aporta menos", () => {
-    const relegada = {
-      aliados: ["ucr" as const],
-      lista: lista("lla lla lla lla lla lla ucr ucr ucr lla lla lla"),
-    };
-    const arriba = { ...relegada, lista: lista("ucr lla lla lla lla lla lla ucr ucr lla lla lla") };
-    expect(propio(relegada)).toBeLessThan(propio(arriba));
+  it("un aliado sin lugares con chance aporta menos, y con uno ya alcanza", () => {
+    const con = (orden: string) => propio({ aliados: ["ucr"], lista: lista(orden) });
+    const ninguno = con("lla lla lla lla lla lla ucr ucr ucr lla lla lla");
+    const uno = con("lla ucr lla lla lla lla lla lla lla lla lla lla");
+    const tres = con("lla ucr ucr ucr lla lla lla lla lla lla lla lla");
+    expect(uno).toBeGreaterThan(ninguno);
+    expect(tres).toBe(uno);
+  });
+
+  it("el partido del vice aporta más", () => {
+    const con = (orden: string) => propio({ aliados: ["ucr"], lista: lista(orden) });
+    expect(con("ucr lla lla lla lla lla lla lla lla lla lla lla")).toBeGreaterThan(
+      con("lla ucr lla lla lla lla lla lla lla lla lla lla"),
+    );
   });
 
   it("CO junto a la UCR suma menos que por separado", () => {
@@ -124,9 +132,10 @@ describe("asumir", () => {
     const con = asumir(amplia, concejo, pro.id).lealtades;
     const sin = asumir(amplia, concejo).lealtades;
     expect(con[pro.id] - sin[pro.id]).toBe(datos.lealtadPorPresidencia);
-    // CO sigue con un lugar arriba, pero ya no es el vice.
-    const otroVice = { ...amplia, lista: ["lla" as const, "co" as const, ...amplia.lista.slice(2)] };
-    expect(sin[concejo.concejales[0].id] - asumir(otroVice, concejo).lealtades[concejo.concejales[0].id]).toBe(datos.lealtadPorVice);
+    // La UCR conserva su lugar, pero deja de ser el vice.
+    const otroVice = { ...amplia, lista: ["lla" as const, "ucr" as const, ...amplia.lista.slice(2)] };
+    const ucr = concejo.concejales[0].id;
+    expect(sin[ucr] - asumir(otroVice, concejo).lealtades[ucr]).toBe(datos.lealtadPorVice);
   });
 });
 

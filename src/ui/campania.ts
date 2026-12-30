@@ -9,6 +9,7 @@ import {
   elegir,
   enAlianza,
   estimar,
+  lugaresDe,
   impedimentoDeLista,
   nombrar,
   type Armado,
@@ -64,7 +65,18 @@ export function crearCampania(alAsumir: (g: Gobierno) => void, redibujar: () => 
       const b = boton(`${nombreDe(p)}: ${estado}`, () => invitar(p), "opcion", `aliado:${p}`);
       b.setAttribute("aria-pressed", String(invitado));
       seccion.append(b);
+      if (invitado) {
+        const vice = armado.lista[0] === p ? " Tiene el vice." : "";
+        const texto = `Lugares entre los primeros ${datos.lugaresConChance}: ${lugaresDe(armado, p)}.${vice}`;
+        seccion.append(crear("p", texto));
+      }
     }
+    seccion.append(
+      crear(
+        "p",
+        `A cada aliado le alcanza con un lugar entre los primeros ${datos.lugaresConChance}. Sin ninguno aporta menos y se puede ir antes. El partido del vice aporta un ${Math.round((datos.aporteExtraDelVice - 1) * 100)}% más.`,
+      ),
+    );
     return seccion;
   }
 

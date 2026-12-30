@@ -20,6 +20,8 @@ export interface Concejal {
 export interface Gobierno {
   concejo: Concejal[];
   preside: string;
+  /** Concejales de otros partidos que entraron en tu alianza. */
+  aliados: string[];
   lealtades: Record<string, number>;
 }
 
@@ -88,7 +90,8 @@ export type TipoDeSuceso =
   | "aprobada"
   | "rechazada"
   | "vuelta"
-  | "prorroga";
+  | "prorroga"
+  | "seFue";
 
 export interface Suceso {
   tipo: TipoDeSuceso;
@@ -118,6 +121,9 @@ export interface Estado {
   concejo: Concejal[];
   /** Id de quien preside el Concejo: desempata con doble voto. */
   preside: string;
+  /** Aliados que siguen con vos, y los que se pasaron a la oposición. */
+  aliados: string[];
+  pasados: string[];
   barrios: string[];
   mes: number;
   caja: number;

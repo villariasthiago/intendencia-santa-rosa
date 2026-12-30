@@ -28,6 +28,7 @@ function elegirTema(resumen: Resumen, fin?: Fin): { categoria: Categoria; detall
   return (
     buscar("protesta") ??
     buscar("promesaRota") ??
+    buscar("seFue") ??
     buscar("aprobada") ??
     buscar("rechazada") ??
     buscar("prorroga") ??

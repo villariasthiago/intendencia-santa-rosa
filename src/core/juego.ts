@@ -1,6 +1,6 @@
 /** Punto de entrada del motor. Ninguna función modifica el estado que recibe. */
 import { alcanza, cuotas, dentroDelTopeDeDeuda, gastosFijos, ingresos, prestamoDe } from "./caja";
-import { claveDe, obrasPorVoto, revisarCompromisos, votar } from "./concejo";
+import { claveDe, obrasPorVoto, revisarAliados, revisarCompromisos, votar } from "./concejo";
 import { config } from "./config";
 import { avanzarObras, buscarObra, cuotaDe, ponerEnMarcha } from "./obras";
 import { cambiarDeAnio, tocaPresupuesto } from "./presupuesto";
@@ -35,6 +35,8 @@ export function nuevaPartida(barrios: string[], semilla: number, gobierno: Gobie
     azar: semilla >>> 0,
     concejo: gobierno.concejo,
     preside: gobierno.preside,
+    aliados: [...gobierno.aliados],
+    pasados: [],
     barrios,
     mes: 1,
     caja: config.cajaInicial,
@@ -182,7 +184,7 @@ export function proponerOrdenanza(
 
   const clave = claveDe(ordenanza);
   const { aprobada, votos, sinQuorum } = votar(estado, ordenanza);
-  if (sinQuorum && !compeler) return no("Sin quórum: el PJ no baja al recinto.");
+  if (sinQuorum && !compeler) return no("Sin quórum: la oposición no baja al recinto.");
   let nuevo: Estado = {
     ...estado,
     votadasEsteMes: [...estado.votadasEsteMes, clave],
@@ -206,17 +208,23 @@ export function proponerOrdenanza(
   return { ok: true, estado: nuevo, aprobada, votos };
 }
 
-/** Se le prometen obras barriales a un concejal a cambio de su voto en una ordenanza. */
+/**
+ * Se le prometen obras barriales a un concejal. Con ordenanza, a cambio de su voto; sin ella,
+ * para que un aliado no se vaya.
+ */
 export function negociar(
   estado: Estado,
   concejalId: string,
   obraIds: string[],
-  ordenanza: Ordenanza,
+  ordenanza?: Ordenanza,
 ): Resultado {
   if (estado.fin) return no(TERMINADA);
   const concejal = estado.concejo.find((c) => c.id === concejalId);
   if (!concejal) return no("Ese concejal no existe.");
-  const pide = obrasPorVoto(concejal);
+  if (!ordenanza && !estado.aliados.includes(concejalId)) {
+    return no("Sin una ordenanza de por medio, solo se acuerda con un aliado.");
+  }
+  const pide = obrasPorVoto(concejal, estado);
   if (new Set(obraIds).size !== pide) {
     return no(pide === 1 ? "Elegí una obra." : `Pide ${pide} obras distintas.`);
   }
@@ -231,15 +239,15 @@ export function negociar(
   if (estado.compromisos.some((c) => c.concejalId === concejalId)) {
     return no("Ya tenés un compromiso pendiente con esa persona.");
   }
-  const motivo = impedimentoDeOrdenanza(estado, ordenanza);
+  const motivo = ordenanza && impedimentoDeOrdenanza(estado, ordenanza);
   if (motivo) return no(motivo);
   const venceMes = estado.mes + config.concejo.plazoDeCompromiso;
   const nuevos = obraIds.map((obraId) => ({
     concejalId,
     obraId,
-    ordenanza: claveDe(ordenanza),
+    ordenanza: ordenanza ? claveDe(ordenanza) : "alianza",
     venceMes,
-    votado: false,
+    votado: !ordenanza,
     cumplido: false,
   }));
   return si({ ...estado, compromisos: [...estado.compromisos, ...nuevos] });
@@ -276,6 +284,7 @@ export function cerrarMes(estado: Estado): Resultado {
   const mesesEnRojo = caja < 0 ? estado.mesesEnRojo + 1 : 0;
 
   const { sucesos: delAnio, ...anio } = cambiarDeAnio(estado);
+  const alianza = revisarAliados(estado, concejo.lealtades);
 
   const nuevo: Estado = {
     ...estado,
@@ -288,7 +297,9 @@ export function cerrarMes(estado: Estado): Resultado {
     pendientes,
     reclamosResueltos: estado.reclamosResueltos + reclamos.resueltos + porObra,
     cuotasDePrestamo: Math.max(0, estado.cuotasDePrestamo - 1),
-    lealtades: concejo.lealtades,
+    lealtades: alianza.lealtades,
+    aliados: alianza.aliados,
+    pasados: alianza.pasados,
     compromisos: concejo.compromisos,
     votadasEsteMes: [],
     novedades: [],
@@ -300,7 +311,7 @@ export function cerrarMes(estado: Estado): Resultado {
       cambioDeAprobacion: aprobacion - estado.aprobacion,
       caja,
       aprobacion,
-      sucesos: [...estado.novedades, ...obras.sucesos, ...reclamos.sucesos, ...concejo.sucesos, ...delAnio],
+      sucesos: [...estado.novedades, ...obras.sucesos, ...reclamos.sucesos, ...concejo.sucesos, ...alianza.sucesos, ...delAnio],
     },
   };
 

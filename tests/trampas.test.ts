@@ -13,8 +13,10 @@ const prometer = (e: Estado) =>
 function esperarCastigo(antes: Estado, despues: Estado) {
   const [quien, companiero] = deLa(antes, "ucr").map((c) => c.id);
   const ajeno = deLa(antes, "lla")[0].id;
-  expect(despues.lealtades[quien]).toBe(antes.lealtades[quien] - 25);
-  expect(despues.lealtades[companiero]).toBe(antes.lealtades[companiero] - 10);
+  // Además del castigo, los aliados se desgastan cada mes.
+  const { desgasteMensual } = config.aliados;
+  expect(despues.lealtades[quien]).toBe(antes.lealtades[quien] - 25 - desgasteMensual);
+  expect(despues.lealtades[companiero]).toBe(antes.lealtades[companiero] - 10 - desgasteMensual);
   expect(despues.lealtades[ajeno]).toBe(antes.lealtades[ajeno]);
   expect(despues.aprobacion).toBe(antes.aprobacion - config.desgasteMensual - 4);
 }

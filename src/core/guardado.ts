@@ -1,7 +1,7 @@
 import { config } from "./config";
 import { obras, partidos, plantillas, type Estado } from "./tipos";
 
-const VERSION = 7;
+const VERSION = 8;
 
 export function serializar(estado: Estado): string {
   return JSON.stringify({ version: VERSION, estado });
@@ -26,7 +26,7 @@ export function deserializar(texto: string): Estado | undefined {
       "vueltas",
     ];
     if (!numeros.every((n) => Number.isFinite(estado[n]))) return;
-    const listas = ["barrios", "reclamos", "pendientes", "obras", "compromisos", "votadasEsteMes", "novedades"];
+    const listas = ["aliados", "pasados", "barrios", "reclamos", "pendientes", "obras", "compromisos", "votadasEsteMes", "novedades"];
     if (!listas.every((n) => Array.isArray(estado[n])) || estado.barrios.length === 0) return;
     if (typeof estado.prorrogado !== "boolean") return;
     const concejalValido = (c: any) =>

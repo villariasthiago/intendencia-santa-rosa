@@ -10,6 +10,7 @@
     "aprobada": ["El Concejo dio luz verde: {detalle}", "Salió en el Concejo: {detalle}"],
     "rechazada": ["El Concejo frenó: {detalle}", "Revés para el intendente en el Concejo: {detalle}"],
     "inauguracion": ["Corte de cinta: {detalle}", "Ya funciona: {detalle}"],
+    "seFue": ["Se rompe la alianza: un voto menos de {detalle}"],
     "prorroga": ["Sin presupuesto nuevo: se prorroga el anterior"],
     "cajaEnRojo": ["Las cuentas municipales, en rojo"],
     "caida": ["Crece el malestar en la ciudad"],

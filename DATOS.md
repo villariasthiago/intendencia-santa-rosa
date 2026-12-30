@@ -119,8 +119,13 @@ Consultadas el 2026-12-30.
   versiones deformadas de los concejales en funciones (PlanB Noticias, 4/12/2023, y la integración
   de 2026 publicada por el Concejo); los demás son inventados. La conducta, los intereses y las
   lealtades de todos son ficticios.
-- Las reglas sobre los partidos: cercanías, condición del PRO para sumarse, lugares con chance,
-  peso de la aprobación en el PRO y el precio del voto del PJ.
+- Las reglas sobre los partidos: cercanías, peso de la aprobación en el PRO y precio del voto de la
+  oposición.
+- A cada aliado le alcanza con un lugar entre los primeros 6; sin ninguno aporta el 40% de sus votos.
+  El partido del vice aporta un 15% más. El PRO se suma solo si tiene ese lugar.
+- En el gobierno los aliados pierden lealtad cada mes, se pueden pasar a la oposición (con menos de
+  30) y se los retiene cumpliendo obras. Es conducta del juego, sin dinero de por medio, y no una
+  regla del Concejo.
 
 ## Valores ficticios
 

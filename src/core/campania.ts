@@ -23,15 +23,29 @@ export interface Armado {
 /** El frente firmado el 27/11/2026: el PRO todavía no está. */
 export const armadoInicial = (): Armado => ({
   aliados: ["ucr", "co"],
-  lista: ["ucr", "lla", "co", "lla", "ucr", "lla", "ucr", "lla", "co", "lla", "ucr", "lla"],
+  lista: ["ucr", "lla", "co", "lla", "lla", "lla", "ucr", "lla", "co", "lla", "ucr", "lla"],
 });
 
 const lugares = (lista: PartidoId[], partido: PartidoId, hasta = lista.length) =>
   lista.slice(0, hasta).filter((p) => p === partido).length;
 
-/** El PRO no firmó: entra con la vicepresidencia, o con lugares con chance. */
-export const proAcepta = ({ lista }: Armado) =>
-  lista[0] === "pro" || lugares(lista, "pro", datos.lugaresConChance) >= datos.lugaresQuePideElPro;
+/** Lugares con chance de entrar que tiene un partido. */
+export const lugaresDe = ({ lista }: Armado, partido: PartidoId) =>
+  lugares(lista, partido, datos.lugaresConChance);
+
+/** El PRO no firmó: entra si se le da un lugar con chance. */
+export const proAcepta = (armado: Armado) => lugaresDe(armado, "pro") >= datos.lugaresQuePide;
+
+/** Qué parte de lo que pide tiene cada aliado, de 0 a 1. */
+const conforme = (armado: Armado, partido: PartidoId) =>
+  Math.min(1, lugaresDe(armado, partido) / datos.lugaresQuePide);
+
+/** Cuánto de sus votos aporta: sin lugares arrastra menos, y con el vice, más. */
+export const aporteDe = (armado: Armado, partido: PartidoId) => {
+  const base =
+    datos.rendimientoSinLugares + (1 - datos.rendimientoSinLugares) * conforme(armado, partido);
+  return armado.lista[0] === partido ? base * datos.aporteExtraDelVice : base;
+};
 
 /** Los que de verdad van con LLA. */
 export const enAlianza = (armado: Armado) =>
@@ -40,7 +54,7 @@ export const enAlianza = (armado: Armado) =>
 /** Motivo por el que la lista no se puede presentar, si lo hay. */
 export function impedimentoDeLista(armado: Armado): string | undefined {
   if (armado.aliados.includes("pro") && !proAcepta(armado)) {
-    return `El PRO todavía no acepta: dale la vicepresidencia (lugar 1) o ${datos.lugaresQuePideElPro} de los primeros ${datos.lugaresConChance} lugares, o dejalo afuera.`;
+    return `El PRO todavía no acepta: dale al menos un lugar entre los primeros ${datos.lugaresConChance}, o dejalo afuera.`;
   }
   const van = [PROPIO, ...enAlianza(armado)];
   if (armado.lista.length !== config.bancas || !armado.lista.every((p) => van.includes(p))) {
@@ -60,8 +74,7 @@ export function estimar(armado: Armado): Candidatura[] {
   const van = enAlianza(armado);
   let propio = caudales[PROPIO];
   for (const p of van) {
-    const conChance = lugares(armado.lista, p, datos.lugaresConChance) > 0;
-    propio += caudales[p] * rendimiento[p] * (conChance ? 1 : datos.rendimientoSinChance);
+    propio += caudales[p] * rendimiento[p] * aporteDe(armado, p);
   }
   const cruces = datos.pocaAfinidad.filter((par) => par.every((p) => van.includes(p as PartidoId))).length;
   propio -= cruces * datos.restaPorPocaAfinidad;
@@ -145,9 +158,7 @@ function lealtadInicial(concejal: Concejal, armado: Armado, preside: Concejal): 
   if (partido === armado.lista[0]) lealtad += datos.lealtadPorVice;
   if (partido !== PROPIO && partido !== RIVAL) {
     if (!enAlianza(armado).includes(partido)) lealtad += datos.lealtadAliadoAfuera;
-    else if (lugares(armado.lista, partido, datos.lugaresConChance) === 0) {
-      lealtad += datos.lealtadSinChance;
-    }
+    else lealtad += Math.round(datos.lealtadSinLugares * (1 - conforme(armado, partido)));
   }
   if (partido !== PROPIO && partido === preside.partido) lealtad += datos.lealtadPorPresidencia;
   return Math.max(0, Math.min(100, lealtad));
@@ -160,8 +171,10 @@ function lealtadInicial(concejal: Concejal, armado: Armado, preside: Concejal): 
 export function asumir(armado: Armado, concejo: Concejo, presideId?: string): Gobierno {
   const deLaLista = concejo.concejales.slice(0, concejo.propios);
   const preside = deLaLista.find((c) => c.id === presideId) ?? deLaLista[0];
+  const van = enAlianza(armado);
   return {
     concejo: concejo.concejales,
+    aliados: concejo.concejales.filter((c) => van.includes(c.partido)).map((c) => c.id),
     preside: preside.id,
     lealtades: Object.fromEntries(
       concejo.concejales.map((c) => [c.id, lealtadInicial(c, armado, preside)]),

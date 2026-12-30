@@ -45,6 +45,14 @@
     "pesoAprobacionDelPro": 1,
     "obrasPorVotoDelPj": 2
   },
+  "aliados": {
+    "desgasteMensual": 1,
+    "desgasteDelProConBajaAprobacion": 2,
+    "aprobacionQueCuidaAlPro": 50,
+    "aviso": 40,
+    "seVa": 30,
+    "lealtadPorCumplir": 15
+  },
   "presupuesto": {
     "mesDePresentacion": 10
   },

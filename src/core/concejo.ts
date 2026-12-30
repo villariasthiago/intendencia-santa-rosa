@@ -1,6 +1,7 @@
 import { config } from "./config";
 import { buscarObra } from "./obras";
 import {
+  partidos,
   type Compromiso,
   type Concejal,
   type Estado,
@@ -35,9 +36,13 @@ export function seAprueba(regla: Regla, votos: Voto[], preside: string): boolean
   return aFavor >= votosNecesarios(regla);
 }
 
-/** El PJ es oposición: su voto sale más caro. */
-export const obrasPorVoto = ({ partido }: Concejal) =>
-  partido === "pj" ? config.concejo.obrasPorVotoDelPj : 1;
+/** El PJ y los que rompieron con vos. */
+export const esOpositor = (c: Concejal, estado: Estado) =>
+  c.partido === "pj" || estado.pasados.includes(c.id);
+
+/** El voto de la oposición sale más caro. */
+export const obrasPorVoto = (c: Concejal, estado: Estado) =>
+  esOpositor(c, estado) ? config.concejo.obrasPorVotoDelPj : 1;
 
 export function claveDe(ordenanza: Ordenanza): string {
   if (ordenanza.tipo === "obra") return `obra:${ordenanza.obraId}`;
@@ -77,7 +82,7 @@ export function votoDe(concejal: Concejal, estado: Estado, ordenanza: Ordenanza)
 }
 
 /**
- * `sinQuorum` indica que, si el PJ no baja al recinto, no se llega a sesionar. Que falte es una
+ * `sinQuorum` indica que, si la oposición no baja al recinto, no se llega a sesionar. Que falte es una
  * conducta del juego; se puede compeler su asistencia (Ley 1597, art. 51).
  */
 export function votar(
@@ -89,7 +94,7 @@ export function votar(
     aFavor: votoDe(c, estado, ordenanza),
   }));
   const aprobada = seAprueba(reglaDe(ordenanza), votos, estado.preside);
-  const ausentes = estado.concejo.filter((c, i) => c.partido === "pj" && !votos[i].aFavor);
+  const ausentes = estado.concejo.filter((c, i) => esOpositor(c, estado) && !votos[i].aFavor);
   // Solo les conviene faltar cuando con todos sentados perderían.
   const sinQuorum = aprobada && estado.concejo.length - ausentes.length < QUORUM;
   return { aprobada, votos, sinQuorum };
@@ -119,4 +124,41 @@ export function revisarCompromisos(estado: Estado, todas = false) {
   const compromisos = estado.compromisos.filter((c) => !vence(c));
   const aprobacion = -castigoEnAprobacion * vencidos.length;
   return { lealtades, compromisos, sucesos, aprobacion };
+}
+
+/** Una obra cumplida suma lealtad. Se llama cuando la obra prometida se pone en marcha. */
+export function premiarCumplidas(estado: Estado, obraId: string): Record<string, number> {
+  const lealtades = { ...estado.lealtades };
+  for (const c of estado.compromisos) {
+    if (c.obraId !== obraId || c.cumplido) continue;
+    lealtades[c.concejalId] = Math.min(100, lealtades[c.concejalId] + config.aliados.lealtadPorCumplir);
+  }
+  return lealtades;
+}
+
+/**
+ * Los aliados se desgastan mes a mes, y el PRO más cuando la gestión cae. El que baja del mínimo
+ * se pasa a la oposición y no vuelve. Es conducta del juego, no una regla del Concejo.
+ */
+export function revisarAliados(estado: Estado, lealtades: Record<string, number>) {
+  const { desgasteMensual, desgasteDelProConBajaAprobacion, aprobacionQueCuidaAlPro, seVa } =
+    config.aliados;
+  const nuevas = { ...lealtades };
+  const sucesos: Suceso[] = [];
+  const aliados: string[] = [];
+  const pasados = [...estado.pasados];
+  for (const id of estado.aliados) {
+    const c = estado.concejo.find((x) => x.id === id)!;
+    const mal = c.partido === "pro" && estado.aprobacion < aprobacionQueCuidaAlPro;
+    nuevas[id] = Math.max(0, nuevas[id] - (mal ? desgasteDelProConBajaAprobacion : desgasteMensual));
+    if (nuevas[id] >= seVa) {
+      aliados.push(id);
+      continue;
+    }
+    pasados.push(id);
+    const partido = partidos.find((p) => p.id === c.partido)!.nombre;
+    const texto = `${c.nombre} (${partido}) rompió con el oficialismo y pasa a la oposición.`;
+    sucesos.push({ tipo: "seFue", texto, detalle: partido });
+  }
+  return { lealtades: nuevas, aliados, pasados, sucesos };
 }
