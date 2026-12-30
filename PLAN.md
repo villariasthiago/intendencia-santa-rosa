@@ -20,7 +20,7 @@ Al terminar, marcar la casilla.
 - [x] R4b2. Tasas libres y economía privada (después de D4)
 - [x] R4c. Organigrama y planta
 - [x] R4d. Reelección
-- [ ] R5b. Equilibrio final
+- [x] R5b. Equilibrio final
 - [ ] M3 y M4. Mapa 3D (M1 y M2 hechas; ver la sección M)
 
 ## R1. Reglas legales
@@ -392,3 +392,5 @@ Fuente: ORGANIGRAMA.md. No volver a buscar cargos ni montos.
 - **R4d:** `core/reeleccion.ts`: los aliados que siguen suman según su lealtad, los que se fueron van solos, y la
   gestión (aprobación, caja, deuda, actividad, obras, reclamos) mueve votos entre tu lista y el PJ. La pantalla final
   muestra el resultado y el antes y después.
+- **R5b:** medir estrategias por simulación y ajustar: la vara sube cuando la aprobación es alta, el recorte de más de
+  10 % cuesta aprobación y la reelección pide más gestión. Sin tocar las pruebas que ya están.

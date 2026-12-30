@@ -30,6 +30,7 @@ export function gestionDe(e: Estado): Reeleccion["gestion"] {
   const generados = e.proximoReclamo - 1 - e.vueltas;
   const protestas = e.reclamos.filter((x) => x.gravedad === "protesta").length;
   return [
+    { nombre: "Desgaste de gobernar", puntos: -r.desgasteDeGobernar },
     { nombre: "Aprobación", puntos: (e.aprobacion - r.aprobacionNeutra) * r.porPuntoDeAprobacion },
     { nombre: "Cuentas", puntos: entre(resto, 1) * r.cuentas - (deuda(e) > 0 ? r.porDeber : 0) },
     { nombre: "Actividad privada", puntos: entre(actividad(e) * r.porActividad, r.actividadMaxima) },

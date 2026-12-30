@@ -4,7 +4,14 @@ import { claveDe, obrasPorVoto, revisarAliados, revisarCompromisos, votar } from
 import { config } from "./config";
 import { reelegir } from "./reeleccion";
 import { cargos, direccionDe, enPie, indemnizaciones, municipioDe, perdidaPorServicios, remover } from "./municipio";
-import { aplicarProyecto, castigoPorSubas, efectosDeAreas, proyectoVigente } from "./areas";
+import {
+  aplicarProyecto,
+  areas,
+  castigoPorSubas,
+  efectosDeAreas,
+  nivelDe,
+  proyectoVigente,
+} from "./areas";
 import { eventosDelMes } from "./eventos";
 import { avanzarObras, buscarObra, cuotaDe, ponerEnMarcha } from "./obras";
 import { cambiarDeAnio, tocaPresupuesto } from "./presupuesto";
@@ -408,6 +415,22 @@ function conflictoDelMes(estado: Estado) {
   return { azar, municipio, enParo, sucesos };
 }
 
+/** Con la aprobación alta la gente pide más, y un recorte hondo se siente todos los meses. */
+export function exigencia(estado: Estado): number {
+  const x = config.exigencia;
+  const vara = Math.floor(Math.max(0, estado.aprobacion - x.desde) / x.puntosPorEscalon);
+  const hondo = areas.reduce((n, a) => n + Math.max(0, -nivelDe(estado, a.id) - x.recorteTolerado), 0);
+  return vara + Math.floor(hondo * x.aprobacionPorRecorteHondo + 1e-9);
+}
+
+/** Para que se vea en el diario por qué baja la aprobación. */
+function pedidosDeMas(estado: Estado): Suceso[] {
+  const puntos = exigencia(estado);
+  if (puntos === 0) return [];
+  const texto = `La gente pide más (aprobación alta o recortes hondos): ${puntos} puntos menos.`;
+  return [{ tipo: "economia", texto, detalle: "" }];
+}
+
 export function cerrarMes(estado: Estado): Resultado {
   if (estado.fin) return no(TERMINADA);
 
@@ -450,7 +473,8 @@ export function cerrarMes(estado: Estado): Resultado {
       concejo.aprobacion -
       (gremio.enParo ? config.municipio.conflicto.aprobacionPorMesDeParo : 0) -
       perdidaPorServicios(estado) -
-      config.desgasteMensual,
+      config.desgasteMensual -
+      exigencia(estado),
   );
   const mesesEnRojo = caja < 0 ? estado.mesesEnRojo + 1 : 0;
 
@@ -488,7 +512,7 @@ export function cerrarMes(estado: Estado): Resultado {
       cambioDeAprobacion: aprobacion - estado.aprobacion,
       caja,
       aprobacion,
-      sucesos: [...estado.novedades, ...gremio.sucesos, ...obras.sucesos, ...reclamos.sucesos, ...concejo.sucesos, ...alianza.sucesos, ...delAnio],
+      sucesos: [...estado.novedades, ...pedidosDeMas(estado), ...gremio.sucesos, ...obras.sucesos, ...reclamos.sucesos, ...concejo.sucesos, ...alianza.sucesos, ...delAnio],
     },
   };
 
