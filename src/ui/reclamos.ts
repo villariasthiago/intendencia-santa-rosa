@@ -1,8 +1,16 @@
 /** Sección Reclamos: una ficha por reclamo y uno abierto a la vez. */
 import { alcanza } from "../core/caja";
 import { config } from "../core/config";
-import { derivarReclamo, patearReclamo, rechazarReclamo, resolverReclamo } from "../core/juego";
-import { costoDe, plantillaDe, puedeDerivar, puedePatear } from "../core/reclamos";
+import { asfaltadasEn, deTierra, metaDe } from "../core/cuadras";
+import {
+  ayudarDeNuevo,
+  ayudarYReclamar,
+  derivarReclamo,
+  patearReclamo,
+  rechazarReclamo,
+  resolverReclamo,
+} from "../core/juego";
+import { ayudaDe, costoDe, esperaServicio, plantillaDe, puedeDerivar, puedePatear } from "../core/reclamos";
 import type { Estado, Opcion, Reclamo, Resultado } from "../core/tipos";
 import type { Contexto } from "./contexto";
 import { boton, crear, meses, plata } from "./dom";
@@ -31,31 +39,93 @@ function ficha(r: Reclamo, actual: boolean, ctx: Contexto) {
   b.setAttribute("aria-pressed", String(actual));
   b.setAttribute("aria-label", `${plantillaDe(r).titulo}, ${r.barrio}: ${r.arreglo ? "en arreglo" : GRAVEDAD[r.gravedad]}`);
   b.append(icono(tema.dibujo, 26), crear("span", tema.corto));
-  const marca = r.arreglo ? "En obra" : r.gravedad !== "nuevo" ? GRAVEDAD[r.gravedad] : "";
+  const sinAyuda = r.arreglo?.gestion && esperaServicio(r) && !r.ayuda;
+  const marca = sinAyuda ? "Sin ayuda" : r.arreglo ? "En obra" : r.gravedad !== "nuevo" ? GRAVEDAD[r.gravedad] : "";
   if (marca) b.append(crear("small", marca));
   if (r.arreglo) b.classList.add("decidido");
   return b;
 }
 
+const conSigno = (n: number) => `${n < 0 ? "−" : "+"}${Math.abs(n)} aprobación`;
+
+/** Un botón con lo que cuesta, lo que suma y lo que pasa después. */
+function opcion(e: Estado, foco: string, texto: string, costo: number, aprobacion: number, plazo: string, hacer: () => void) {
+  const b = boton("", hacer, "opcion", foco);
+  const datos = crear("span", "", "cifras");
+  datos.append(
+    crear("b", plata(costo)),
+    crear("b", conSigno(aprobacion), aprobacion < 0 ? "baja" : "sube"),
+    crear("span", plazo),
+  );
+  b.append(crear("strong", texto), datos);
+  if (!alcanza(e.caja, costo)) {
+    b.disabled = true;
+    b.append(crear("span", "No alcanza la caja.", "motivo"));
+  }
+  return b;
+}
+
+const sinAyudar = `−${config.salidas.sinServicio} por mes hasta que se resuelva`;
+const conLasDos = `sin perder aprobación ${meses(config.mesesDeAyudaReclamando)}`;
+
 function opciones(e: Estado, r: Reclamo, ctx: Contexto) {
   const lista = crear("div", "", "opciones-de-reclamo");
-  for (const o of plantillaDe(r).opciones) {
-    const costo = costoDe(o, r, e.mes);
-    const b = boton("", () => ctx.decidir(r, resolverReclamo(e, r.id, o.id)), "opcion", `opcion:${r.id}:${o.id}`);
-    const datos = crear("span", "", "cifras");
-    datos.append(
-      crear("b", plata(costo)),
-      crear("b", `${o.aprobacion < 0 ? "−" : "+"}${Math.abs(o.aprobacion)} aprobación`, o.aprobacion < 0 ? "baja" : "sube"),
-      crear("span", plazoDe(o)),
-    );
-    b.append(crear("strong", o.texto), datos);
-    if (!alcanza(e.caja, costo)) {
-      b.disabled = true;
-      b.append(crear("span", "No alcanza la caja.", "motivo"));
+  const p = plantillaDe(r);
+  const espera = esperaServicio(r);
+  for (const o of p.opciones) {
+    const plazo = espera && o.gestion ? `Solo reclamar: ${plazoDe(o).toLowerCase()}; ${sinAyudar}` : plazoDe(o);
+    const sumar = (id: string, texto: string, control: boolean, detalle: string) =>
+      lista.append(
+        opcion(e, `opcion:${r.id}:${id}`, texto, costoDe(o, r, e.mes, control), o.aprobacion, detalle, () =>
+          ctx.decidir(r, resolverReclamo(e, r.id, o.id, control)),
+        ),
+      );
+    if (o.id !== "drenaje") {
+      sumar(o.id, o.texto, false, plazo);
+      continue;
     }
+    sumar(o.id, o.texto, false, `${plazo}. Falla ${config.obrasMalas.probabilidad * 10} de cada 10`);
+    sumar("drenaje-control", `${o.texto} con control de obra`, true, `${plazo}. No falla`);
+  }
+  if (espera) {
+    const ayuda = ayudaDe(r);
+    for (const o of p.opciones.filter((x) => x.gestion)) {
+      lista.append(
+        opcion(
+          e,
+          `opcion:${r.id}:las-dos`,
+          `Las dos: ${ayuda.texto.toLowerCase()} y ${o.texto.toLowerCase()}`,
+          costoDe(ayuda, r, e.mes) + costoDe(o, r, e.mes),
+          ayuda.aprobacion + o.aprobacion,
+          `${plazoDe(o)}; ${conLasDos}`,
+          () => ctx.decidir(r, ayudarYReclamar(e, r.id, "gestionar")),
+        ),
+      );
+    }
+  }
+  if (p.tipo === "calles de tierra" && deTierra[r.barrio]) {
+    const b = boton("", () => ctx.asfaltar(r.barrio), "opcion", `opcion:${r.id}:cuadras`);
+    b.append(
+      crear("strong", "Elegir cuadras en el mapa"),
+      crear("span", `Se cierra con ${metaDe(r.barrio)} cuadras asfaltadas (hay ${asfaltadasEn(e, r.barrio)}).`),
+    );
     lista.append(b);
   }
   return lista;
+}
+
+/** Mientras contesta la Provincia: la ayuda puesta, o volver a ponerla. */
+function ayudaMientras(e: Estado, r: Reclamo, ctx: Contexto) {
+  if (r.ayuda) return crear("p", `Ayuda puesta: ${meses(r.ayuda)} más sin perder aprobación.`, "suave");
+  const ayuda = ayudaDe(r);
+  const caja = crear("div", "", "opciones-de-reclamo");
+  caja.append(
+    crear("p", `Sin ayuda: ${sinAyudar}.`, "aviso"),
+    opcion(e, `opcion:${r.id}:ayudar`, ayuda.texto, costoDe(ayuda, r, e.mes), 0, conLasDos, () =>
+      ctx.aplicar(ayudarDeNuevo(e, r.id)),
+    ),
+  );
+  return caja;
 }
 
 function plazoDe(o: Opcion) {
@@ -92,9 +162,17 @@ function decirQueNo(e: Estado, r: Reclamo, ctx: Contexto) {
   if (puedeDerivar(r)) {
     sumar(
       "Derivar",
-      `A la Provincia: gratis, −${derivar.aprobacion}. En ${meses(derivar.meses)} sale ${derivar.exito * 10} de 10 veces`,
+      `A la Provincia: gratis, −${derivar.aprobacion}${esperaServicio(r) ? ` y ${sinAyudar}` : ""}. En ${meses(derivar.meses)} sale ${derivar.exito * 10} de 10 veces`,
       () => derivarReclamo(e, r.id),
     );
+    if (esperaServicio(r)) {
+      const ayuda = ayudaDe(r);
+      sumar(
+        "Derivar y ayudar",
+        `${plata(costoDe(ayuda, r, e.mes))}, ${conSigno(ayuda.aprobacion - derivar.aprobacion)} y ${conLasDos}`,
+        () => ayudarYReclamar(e, r.id, "derivar"),
+      );
+    }
   }
   const empeora = r.gravedad === "protesta" ? "" : " y empeora";
   caja.append(
@@ -121,10 +199,14 @@ function tarjeta(e: Estado, r: Reclamo, ctx: Contexto) {
   if (r.volvio) {
     t.append(crear("p", `Volvió: ${r.pateado ? "lo habías pateado." : "el parche no aguantó."}`, "estado"));
   }
+  if (r.malaObra) {
+    t.append(crear("p", "Obra mala: el drenaje anterior falló. Rehacerlo cuesta la mitad.", "estado"));
+  }
   t.append(crear("p", p.descripcion), crear("p", `${ORIGEN[p.base]} en ${p.anio}.`, "suave"));
   if (r.arreglo) {
     const que = r.derivado && r.arreglo.gestion ? "En la Provincia" : "En obra";
     t.append(crear("p", `${que}: falta ${meses(r.arreglo.mesesRestantes)}.`, "estado"));
+    if (r.arreglo.gestion && esperaServicio(r)) t.append(ayudaMientras(e, r, ctx));
   } else {
     t.append(opciones(e, r, ctx), decirQueNo(e, r, ctx));
   }

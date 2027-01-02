@@ -1,9 +1,9 @@
 /** Gasto por área y rebajas de tasas. Los montos son de 2027; sus efectos, ficticios. Sin DOM. */
 import areasJson from "../data/areas.json";
 import { config } from "./config";
-import { desgasteDeEstructura } from "./municipio";
+import { desgasteDeEstructura, parteEnPie } from "./municipio";
 import { costoDeRebajas, pasosDe, pasosPara, tasas, valorDe } from "./economia";
-import { sortearCon } from "./reclamos";
+import { sigueEnPie, sortearCon } from "./reclamos";
 import { plantillas, type Estado, type Proyecto, type Suceso } from "./tipos";
 
 export * from "./economia";
@@ -30,9 +30,12 @@ const acotarNivel = (n: number) =>
 
 export const nivelDe = (estado: Estado, id: string) => estado.areas?.[id] ?? 0;
 
+/** Lo que gasta por mes cada área sin contar sueldos, en lo que sigue en pie. */
+export const montoEnPie = (estado: Estado | undefined, a: Area) => a.monto * (estado ? parteEnPie(estado, a.id) : 1);
+
 /** Cuánto más o menos se gasta por mes que en 2027, sin inflación. */
-export const ajusteDeAreas = (niveles: Record<string, number> = {}) =>
-  areas.reduce((suma, a) => suma + a.monto * (niveles[a.id] ?? 0), 0);
+export const ajusteDeAreas = (niveles: Record<string, number> = {}, estado?: Estado) =>
+  areas.reduce((suma, a) => suma + montoEnPie(estado, a) * (niveles[a.id] ?? 0), 0);
 
 /** Qué parte de las tasas se deja de cobrar por recortar Rentas. */
 export const faltaDeCobro = (estado: Estado) =>
@@ -100,8 +103,8 @@ export function montoMovible(estado: Estado, de: string, a: string): number {
   const destino = areas.find((x) => x.id === a);
   if (!origen || !destino || origen === destino || origen.fija || destino.fija) return 0;
   const { paso, recorteMaximo, aumentoMaximo } = config.areas;
-  const sale = origen.monto * Math.min(paso, nivelDe(estado, de) + recorteMaximo);
-  const entra = destino.monto * (aumentoMaximo - nivelDe(estado, a));
+  const sale = montoEnPie(estado, origen) * Math.min(paso, nivelDe(estado, de) + recorteMaximo);
+  const entra = montoEnPie(estado, destino) * (aumentoMaximo - nivelDe(estado, a));
   return Math.max(0, Math.min(sale, entra));
 }
 
@@ -116,8 +119,8 @@ export function moverPlata(estado: Estado, de: string, a: string): Estado {
     proyecto: undefined,
     areas: {
       ...estado.areas,
-      [de]: nivelDe(estado, de) - monto / deArea.monto,
-      [a]: nivelDe(estado, a) + monto / aArea.monto,
+      [de]: nivelDe(estado, de) - monto / montoEnPie(estado, deArea),
+      [a]: nivelDe(estado, a) + monto / montoEnPie(estado, aArea),
     },
   };
 }
@@ -165,13 +168,15 @@ export function aplicarProyecto(estado: Estado, proyecto: Proyecto, desde: numbe
 }
 
 /** Un reclamo más de los tipos de esta área, en un lugar que hoy no lo tenga. */
-function reclamoDeMas(estado: Estado, area: Area): Estado {
+export function reclamoDeMas(estado: Estado, area: Area): Estado {
   const libres = plantillas
-    .filter((p) => area.tipos.includes(p.tipo) && !p.ajeno && !p.porTemporal && !p.porCalendario)
+    // Cada barrio pide por sus calles de tierra una sola vez: un recorte no lo repite.
+    .filter((p) => area.tipos.includes(p.tipo) && p.tipo !== "calles de tierra")
+    .filter((p) => !p.ajeno && !p.porTemporal && !p.porCalendario)
     .flatMap((p) => p.lugares.map((barrio) => ({ plantillaId: p.id, barrio })))
     .filter(
       (t) =>
-        ![...estado.reclamos, ...estado.pendientes, ...estado.agenda].some(
+        ![...estado.reclamos, ...estado.pendientes, ...estado.agenda, ...(estado.mejoras ?? [])].some(
           (r) => r.plantillaId === t.plantillaId && r.barrio === t.barrio,
         ),
     );
@@ -223,6 +228,7 @@ export function efectosDeAreas(estado: Estado): Estado {
       const sobra = e.agenda.find(
         (t) =>
           t.mes === undefined &&
+          sigueEnPie(e, t) &&
           area.tipos.includes(plantillas.find((p) => p.id === t.plantillaId)!.tipo),
       );
       if (sobra) e = { ...e, agenda: e.agenda.filter((t) => t !== sobra) };

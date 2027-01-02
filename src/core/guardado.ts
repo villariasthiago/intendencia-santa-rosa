@@ -50,6 +50,8 @@ export function deserializar(texto: string): Estado | undefined {
       typeof c.id === "string" && typeof c.barrio === "string" && typeof c.lista === "boolean";
     if (estado.cuadras !== undefined && !(Array.isArray(estado.cuadras) && estado.cuadras.every(cuadraValida))) return;
     if (!estado.concejo.every((c: any) => Number.isFinite(estado.lealtades[c.id]))) return;
+    const opcionales = [estado.mejoras, estado.pedidosDeTierra];
+    if (!opcionales.every((n) => n === undefined || Array.isArray(n))) return;
     return estado as Estado;
   } catch {
     return;

@@ -98,7 +98,7 @@
       {
         "id": "asistir",
         "texto": "Asistir con camiones",
-        "costo": 72,
+        "costo": 25,
         "aprobacion": 1,
         "meses": 0,
         "vuelveEn": 3
@@ -164,7 +164,7 @@
       {
         "id": "puntos",
         "texto": "Abrir puntos de agua",
-        "costo": 90,
+        "costo": 31,
         "aprobacion": 2,
         "meses": 0,
         "vuelveEn": 3
@@ -254,13 +254,6 @@
         "costo": 162,
         "aprobacion": 3,
         "meses": 1
-      },
-      {
-        "id": "asfaltar",
-        "texto": "Asfaltar la cuadra",
-        "costo": 432,
-        "aprobacion": 7,
-        "meses": 3
       }
     ]
   },
@@ -349,7 +342,7 @@
       {
         "id": "calles",
         "texto": "Arreglar calles y luz",
-        "costo": 216,
+        "costo": 76,
         "aprobacion": 3,
         "meses": 0,
         "vuelveEn": 3
@@ -449,7 +442,7 @@
       {
         "id": "reparar",
         "texto": "Reparar lo urgente",
-        "costo": 90,
+        "costo": 31,
         "aprobacion": 1,
         "meses": 0,
         "vuelveEn": 3
@@ -663,13 +656,6 @@
         "costo": 162,
         "aprobacion": 3,
         "meses": 1
-      },
-      {
-        "id": "asfaltar",
-        "texto": "Asfaltar la cuadra",
-        "costo": 432,
-        "aprobacion": 7,
-        "meses": 3
       }
     ]
   },
@@ -706,13 +692,6 @@
         "costo": 162,
         "aprobacion": 3,
         "meses": 1
-      },
-      {
-        "id": "asfaltar",
-        "texto": "Asfaltar la cuadra",
-        "costo": 432,
-        "aprobacion": 7,
-        "meses": 3
       }
     ]
   },
@@ -784,13 +763,6 @@
         "costo": 162,
         "aprobacion": 3,
         "meses": 1
-      },
-      {
-        "id": "asfaltar",
-        "texto": "Asfaltar la cuadra",
-        "costo": 432,
-        "aprobacion": 7,
-        "meses": 3
       }
     ]
   },
@@ -817,7 +789,7 @@
       {
         "id": "cisterna",
         "texto": "Asistir con camiones de agua",
-        "costo": 81,
+        "costo": 28,
         "aprobacion": 1,
         "meses": 0,
         "vuelveEn": 3
@@ -927,13 +899,6 @@
         "costo": 162,
         "aprobacion": 3,
         "meses": 1
-      },
-      {
-        "id": "asfaltar",
-        "texto": "Asfaltar la cuadra",
-        "costo": 432,
-        "aprobacion": 7,
-        "meses": 3
       }
     ]
   },

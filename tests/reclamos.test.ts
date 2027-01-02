@@ -23,15 +23,18 @@ describe("reclamos", () => {
     expect(partida(7).reclamos).not.toEqual(partida(8).reclamos);
   });
 
-  it("no repite el mismo problema en el mismo barrio", () => {
-    const total = plantillas
+  it("no repite el mismo problema en el mismo barrio, ni el pedido de tierra de un barrio", () => {
+    const tarjetas = plantillas
       .filter((p) => !p.porTemporal && !p.porCalendario)
-      .reduce((n, p) => n + p.lugares.length, 0);
+      .flatMap((p) => p.lugares.map((barrio) => ({ tipo: p.tipo, barrio })));
+    const deTierra = tarjetas.filter((t) => t.tipo === "calles de tierra");
+    const repetidos = deTierra.length - new Set(deTierra.map((t) => t.barrio)).size;
     let estado = partida();
-    for (let mes = 2; mes <= 120; mes++) estado = generarReclamos({ ...estado, mes });
-    expect(estado.agenda).toHaveLength(0);
-    expect(estado.reclamos).toHaveLength(total);
-    expect(new Set(estado.reclamos.map((r) => `${r.plantillaId}|${r.barrio}`)).size).toBe(total);
+    for (let mes = 2; mes <= 240; mes++) estado = generarReclamos({ ...estado, mes });
+    // Lo que queda en la agenda son los pedidos de tierra repetidos: no salen.
+    expect(estado.agenda).toHaveLength(repetidos);
+    expect(estado.reclamos).toHaveLength(tarjetas.length - repetidos);
+    expect(new Set(estado.reclamos.map((r) => `${r.plantillaId}|${r.barrio}`)).size).toBe(estado.reclamos.length);
   });
 
   it("ignorado empeora hasta la protesta y ahí se queda", () => {

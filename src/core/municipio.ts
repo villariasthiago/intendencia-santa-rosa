@@ -119,6 +119,21 @@ export const enPie = (e: Estado, id: string) => {
   return m.cierres[id] === undefined && m.fusiones[id] === undefined && m.concesiones[id] === undefined;
 };
 
+/** Qué parte del gasto de un área se sigue haciendo desde el municipio: lo cerrado y lo concesionado no. */
+export function parteEnPie(e: Estado, areaId: string): number {
+  const m = e.municipio;
+  if (!m) return 1;
+  const fuera = [
+    ...Object.keys(m.cierres),
+    ...Object.entries(m.concesiones)
+      .filter(([, mes]) => e.mes - mes >= config.municipio.concesion.mesesDeLicitacion)
+      .map(([id]) => id),
+  ];
+  return fuera
+    .filter((id) => unidadDeDireccion(id).id === areaId)
+    .reduce((resto, id) => resto - peso(direccionDe(id)!), 1);
+}
+
 /** Cuánto menos sale por mes: en personal y en el resto. Negativo si cuesta más. */
 export function ahorros(e: Estado): { personal: number; resto: number } {
   const m = e.municipio;

@@ -103,13 +103,27 @@ export interface Reclamo {
   barrio: string;
   gravedad: Gravedad;
   /** Presente cuando ya se decidió el arreglo y todavía no terminó. */
-  arreglo?: { mesesRestantes: number; aprobacion: number; gestion?: boolean };
+  arreglo?: { mesesRestantes: number; aprobacion: number; gestion?: boolean; opcion?: string };
+  /** Meses que todavía dura la ayuda dada mientras se reclama a la Provincia. */
+  ayuda?: number;
+  /** La obra anterior falló: rehacerla cuesta la mitad. */
+  malaObra?: boolean;
   /** Ya se pasó a la Provincia: no se puede otra vez. */
   derivado?: boolean;
   /** Ya se pateó: no se puede otra vez, y arreglarlo sale más caro. */
   pateado?: boolean;
   /** Ya lo habían parchado y volvió. */
   volvio?: boolean;
+}
+
+/** Una solución de fondo terminada. */
+export interface Mejora {
+  plantillaId: string;
+  barrio: string;
+  opcion: string;
+  mes: number;
+  /** Ya pasó su primer temporal. */
+  probada?: boolean;
 }
 
 /** Un parche que todavía aguanta: el reclamo vuelve en `vuelveMes`. */
@@ -120,6 +134,7 @@ export interface Pendiente {
   vuelveMes: number;
   pateado?: boolean;
   derivado?: boolean;
+  malaObra?: boolean;
 }
 
 export interface ObraEnMarcha {
@@ -298,6 +313,11 @@ export interface Estado {
   proximoReclamo: number;
   reclamosResueltos: number;
   pendientes: Pendiente[];
+  /** Sin definir en partidas anteriores. */
+  mejoras?: Mejora[];
+  /** Barrios que ya pidieron por sus calles de tierra. */
+  pedidosDeTierra?: string[];
+  ultimoPedidoDeTierra?: number;
   /** Reclamos que volvieron: no cuentan como problemas nuevos. */
   vueltas: number;
   obras: ObraEnMarcha[];

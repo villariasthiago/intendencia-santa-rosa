@@ -16,6 +16,8 @@ export interface Contexto {
   verConcejo(clave: string): void;
   /** Lleva el mapa al reclamo. */
   verMarcador(clave: string, barrio: string): void;
+  /** Abre Obras para elegir cuadras en ese barrio. */
+  asfaltar(barrio: string): void;
   /** El selector de barrio o zona, para teclado y lector de pantalla. */
   lugar: HTMLElement;
 }

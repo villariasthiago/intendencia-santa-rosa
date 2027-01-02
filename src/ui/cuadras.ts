@@ -27,6 +27,9 @@ let nota = "";
 const elegidas = new Map<string, string>();
 
 export const eligiendoCuadras = () => activa;
+export function empezarAElegir() {
+  activa = true;
+}
 export const cuadrasElegidas = () => new Set(elegidas.keys());
 
 export function dejarDeElegir() {
@@ -61,7 +64,7 @@ export function tarjetaDeCuadras(e: Estado, ctx: Contexto) {
     boton(
       "Elegir cuadras en el mapa",
       () => {
-        activa = true;
+        empezarAElegir();
         if (ctx.barrio) ctx.mapa.elegirBarrio(ctx.barrio);
         else ctx.dibujar();
       },

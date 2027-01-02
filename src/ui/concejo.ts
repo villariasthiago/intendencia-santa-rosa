@@ -72,7 +72,7 @@ function detalleDe(estado: Estado, ordenanza: Ordenanza): string[] {
         .filter((t) => Math.abs(proyecto.tasas[t.id] - pasosDe(estado, t.id)) > 1e-6)
         .map((t) => `${t.nombre}: ${Math.round(valorCon(t, proyecto.tasas[t.id]) * 100)}% del valor de 2027.`),
     ];
-    const gasto = ajusteDeAreas(proyecto.areas) - ajusteDeAreas(estado.areas);
+    const gasto = ajusteDeAreas(proyecto.areas, estado) - ajusteDeAreas(estado.areas, estado);
     if (cambios.length && Math.abs(gasto) >= 1) {
       cambios.push(`El gasto por mes ${gasto < 0 ? "baja" : "sube"} ${plata(Math.round(Math.abs(gasto)))}.`);
     }

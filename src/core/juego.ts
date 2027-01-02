@@ -21,7 +21,9 @@ import { puntaje } from "./puntaje";
 import {
   armarAgenda,
   avanzarReclamos,
+  ayudaDe,
   costoDe,
+  esperaServicio,
   empeorar,
   generarReclamos,
   loResuelveLaObra,
@@ -79,23 +81,32 @@ export function nuevaPartida(barrios: string[], semilla: number, gobierno: Gobie
   });
 }
 
-export function resolverReclamo(estado: Estado, reclamoId: number, opcionId: string): Resultado {
+export function resolverReclamo(
+  estado: Estado,
+  reclamoId: number,
+  opcionId: string,
+  /** Control de obra: cuesta más y el drenaje no falla. */
+  control = false,
+): Resultado {
   if (estado.fin) return no(TERMINADA);
   const reclamo = estado.reclamos.find((r) => r.id === reclamoId);
   if (!reclamo) return no("Ese reclamo no existe.");
   if (reclamo.arreglo) return no("Ese reclamo ya se está atendiendo.");
   const opcion = plantillaDe(reclamo).opciones.find((o) => o.id === opcionId);
   if (!opcion) return no("Esa opción no existe.");
-  const costo = costoDe(opcion, reclamo, estado.mes);
+  const conControl = control && opcion.id === "drenaje";
+  const costo = costoDe(opcion, reclamo, estado.mes, conControl);
   if (!alcanza(estado.caja, costo)) return no("No alcanza la caja.");
 
   const caja = estado.caja - costo;
   // Sin plazo: se atiende en el acto. Si es un parche, queda agendada la vuelta.
   if (opcion.meses === 0) {
-    const { plantillaId, barrio, gravedad, pateado, derivado } = reclamo;
+    const { plantillaId, barrio, gravedad, pateado, derivado, malaObra } = reclamo;
+    const mejora = { plantillaId, barrio, opcion: opcion.id, mes: estado.mes };
     const vuelta = opcion.vuelveEn && {
       ...(pateado && { pateado }),
       ...(derivado && { derivado }),
+      ...(malaObra && { malaObra }),
       plantillaId,
       barrio,
       gravedad: empeorar(gravedad),
@@ -108,17 +119,57 @@ export function resolverReclamo(estado: Estado, reclamoId: number, opcionId: str
       reclamos: estado.reclamos.filter((r) => r.id !== reclamoId),
       reclamosResueltos: estado.reclamosResueltos + (vuelta ? 0 : 1),
       pendientes: vuelta ? [...estado.pendientes, vuelta] : estado.pendientes,
+      ...(!vuelta && { mejoras: [...(estado.mejoras ?? []), mejora] }),
     });
   }
   const arreglo = {
     mesesRestantes: opcion.meses,
     aprobacion: opcion.aprobacion,
+    opcion: conControl ? "drenaje-control" : opcion.id,
     ...(opcion.gestion && { gestion: true }),
   };
   return si({
     ...estado,
     caja,
     reclamos: estado.reclamos.map((r) => (r.id === reclamoId ? { ...r, arreglo } : r)),
+  });
+}
+
+/** Ayuda inmediata y reclamo a la Provincia a la vez: se pagan los dos. */
+export function ayudarYReclamar(estado: Estado, reclamoId: number, via: "gestionar" | "derivar"): Resultado {
+  if (estado.fin) return no(TERMINADA);
+  const r = estado.reclamos.find((x) => x.id === reclamoId);
+  if (!r || r.arreglo || !esperaServicio(r)) return no("Ese reclamo no admite las dos cosas.");
+  const ayuda = ayudaDe(r);
+  const costo = costoDe(ayuda, r, estado.mes);
+  const gestion = plantillaDe(r).opciones.find((o) => o.gestion);
+  if (via === "gestionar" && !gestion) return no("Ese reclamo no admite las dos cosas.");
+  if (!alcanza(estado.caja, costo + (via === "gestionar" ? costoDe(gestion!, r, estado.mes) : 0))) {
+    return no("No alcanza la caja.");
+  }
+  const reclamado = via === "gestionar" ? resolverReclamo(estado, reclamoId, gestion!.id) : derivarReclamo(estado, reclamoId);
+  if (!reclamado.ok) return reclamado;
+  const e = reclamado.estado;
+  return si({
+    ...e,
+    caja: e.caja - costo,
+    aprobacion: acotar(e.aprobacion + ayuda.aprobacion),
+    reclamos: e.reclamos.map((x) => (x.id === reclamoId ? { ...x, ayuda: config.mesesDeAyudaReclamando } : x)),
+  });
+}
+
+/** Se terminó la ayuda y la Provincia no contestó: se paga otra vez. */
+export function ayudarDeNuevo(estado: Estado, reclamoId: number): Resultado {
+  if (estado.fin) return no(TERMINADA);
+  const r = estado.reclamos.find((x) => x.id === reclamoId);
+  if (!r?.arreglo?.gestion || !esperaServicio(r) || r.ayuda) return no("Ahí no hace falta ayudar.");
+  const ayuda = ayudaDe(r);
+  const costo = costoDe(ayuda, r, estado.mes);
+  if (!alcanza(estado.caja, costo)) return no("No alcanza la caja.");
+  return si({
+    ...estado,
+    caja: estado.caja - costo,
+    reclamos: estado.reclamos.map((x) => (x === r ? { ...x, ayuda: config.mesesDeAyudaReclamando } : x)),
   });
 }
 
@@ -146,9 +197,10 @@ export function patearReclamo(estado: Estado, reclamoId: number): Resultado {
   if (estado.fin) return no(TERMINADA);
   const r = salida(estado, reclamoId);
   if (!r || !puedePatear(r)) return no("Ese reclamo no se puede patear.");
-  const { plantillaId, barrio, gravedad, derivado } = r;
+  const { plantillaId, barrio, gravedad, derivado, malaObra } = r;
   const vuelta = {
     ...(derivado && { derivado }),
+    ...(malaObra && { malaObra }),
     plantillaId,
     barrio,
     gravedad: empeorar(gravedad),
@@ -446,7 +498,7 @@ export function cerrarMes(estado: Estado): Resultado {
   const obras = avanzarObras(estado.obras);
   const asfalto = avanzarCuadras(estado);
   const conAsfalto = { ...estado, cuadras: asfalto.cuadras };
-  const reclamos = avanzarReclamos(estado.reclamos, gremio.azar);
+  const reclamos = avanzarReclamos(estado.reclamos, gremio.azar, estado.mes);
   // Con paro, los arreglos en curso no avanzan.
   if (gremio.enParo) {
     reclamos.reclamos = reclamos.reclamos.map((r) => {
@@ -467,6 +519,8 @@ export function cerrarMes(estado: Estado): Resultado {
         r.arreglo?.gestion &&
         !reclamos.reclamos.some((q) => q.id === r.id),
     );
+  // Con paro no termina ningún arreglo.
+  const mejoras = gremio.enParo ? [] : reclamos.mejoras;
   const quedan = reclamos.reclamos.filter((r) => !solucionado(r));
   const pendientes = estado.pendientes.filter((r) => !solucionado(r));
   const porObra =
@@ -504,6 +558,7 @@ export function cerrarMes(estado: Estado): Resultado {
     reclamos: quedan,
     agenda: estado.agenda.filter((r) => !solucionado(r)),
     pendientes,
+    ...(mejoras.length > 0 && { mejoras: [...(estado.mejoras ?? []), ...mejoras] }),
     reclamosResueltos: estado.reclamosResueltos + reclamos.resueltos + porObra,
     cuotasDePrestamo: Math.max(0, estado.cuotasDePrestamo - 1),
     lealtades: alianza.lealtades,

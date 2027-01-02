@@ -5,6 +5,7 @@
 import areasJson from "../data/areas.json";
 import tasasJson from "../data/tasas.json";
 import { config } from "./config";
+import { parteEnPie } from "./municipio";
 import type { Estado } from "./tipos";
 
 export interface Tasa {
@@ -50,7 +51,7 @@ export const costoDeRebajas = (pasos: Record<string, number>) =>
   tasas.reduce((suma, t) => suma + t.porMes * (pasos[t.id] ?? 0), 0);
 
 const recorteDeGasto = (estado: Estado) =>
-  areasJson.reduce((suma, a) => suma + a.monto * Math.max(0, -(estado.areas?.[a.id as never] ?? 0)), 0);
+  areasJson.reduce((suma, a) => suma + a.monto * parteEnPie(estado, a.id) * Math.max(0, -(estado.areas?.[a.id as never] ?? 0)), 0);
 
 /** Entre 0 y 1: cuánto se anima a invertir la gente. */
 export function confianza(estado: Estado): number {

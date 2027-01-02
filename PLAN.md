@@ -24,6 +24,12 @@ Al terminar, marcar la casilla.
 - [x] E1. Nombre del barrio en el mapa
 - [x] E2. Tu electorado y la reelección
 - [x] E3. Asfaltar cuadra por cuadra (reemplaza a M4)
+- [x] F1. Fallas y salidas tramposas
+- [ ] F2. Que se entienda
+- [ ] F3. Tasas en su valor real
+- [ ] F4. Áreas: cualquier número y consecuencias claras
+- [ ] F5. Obras: cada barrio distinto
+- [ ] F6. Concejales que piden algo concreto
 - [ ] M3. Detalle del mapa 3D (ver la sección M)
 
 ## R1. Reglas legales
@@ -408,6 +414,196 @@ Aprobadas por Thiago el 2/1/2027. De a una, en este orden. Los efectos y puntaje
   cuadras: cortarlos en las esquinas con un script antes de programar lo demás, y mostrar el resultado.
 - Las calles sin dato no se ofrecen para asfaltar.
 - Con el mapa simple también se tiene que poder elegir cuadras.
+
+## F. Modificaciones pedidas el 2/1/2027
+Salen de la lista de Thiago. Van de a una y en este orden. "Procedé con F1" es el OK de F1 y de ninguna otra.
+Lo que se agrega (servicios por barrio, rosca, medios, Código Urbano, colectivos) va en CIUDAD.md, después de F.
+
+**Reglas para todas**
+- Cada etapa: pruebas nuevas, `npm test`, `npm run build`, 360 px, commit y cómo probarla.
+- Los números propuestos son ficticios y van en `src/data/`. Si rompen el equilibrio, ajustarlos a ellos, no a la prueba.
+  Si hay que aflojar una prueba vieja, frenar y preguntar.
+- Una partida guardada vieja se abre: todo campo nuevo del estado es opcional.
+- Al terminar cada etapa, correr las estrategias de R5b y anotar en DATOS.md cuánto reelige cada una.
+
+### F1. Fallas y salidas tramposas
+Comprobado el 2/1/2027 con el motor (commit 3cdab94).
+
+1. **El drenaje no queda guardado.** "Obra de drenaje" ($504 M) cierra el reclamo, pero el sorteo del temporal no la mira:
+   en 287 de 300 partidas el mismo barrio se volvió a inundar.
+   - Guardar en el estado `mejoras: { plantillaId, barrio, opcion, mes }[]` toda solución de fondo terminada.
+   - Drenaje: ese barrio no se inunda más. Limpiar desagües: lo protege 6 meses. Bombear: no protege.
+   - Obra mala: 1 de cada 10 drenajes falla en el primer temporal. Se avisa antes de pagar, sale en el diario y
+     rehacerla cuesta la mitad. Con "control de obra" (10 % más caro) no falla.
+   - Un recorte de área no puede volver a traer un problema con solución de fondo en ese barrio. Hoy
+     `reclamoDeMas` solo descarta lo activo, lo pendiente y lo que está en agenda.
+2. **Pedidos de asfalto.** 34 de las 104 tarjetas son de calles de tierra y seis barrios repiten. Además,
+   "Asfaltar la cuadra" cuesta $432 M y en el mapa una cuadra cuesta $26 M.
+   - Una sola tarjeta por barrio en todo el mandato, y como mucho una nueva cada 4 meses en toda la ciudad.
+   - Opciones: pasar la máquina, enripiar y "Elegir cuadras en el mapa" (abre E3 en ese barrio). Sacar la de $432 M.
+   - Si ya hay cuadras asfaltadas o pedidas ahí, la tarjeta no sale.
+   - Controlar que la agenda alcance para 48 meses. Si sobran meses sin reclamo, dejarlos tranquilos: no inventar temas.
+3. **Reclamarle a la Provincia sale gratis.** Mientras dura la gestión no se pierde nada, aunque no haya agua.
+   - En agua, cloacas y servicios, la ayuda inmediata y el reclamo se pueden elegir juntos o por separado.
+   - Solo reclamar: −2 de aprobación por mes hasta que se resuelva, porque la gente sigue sin el servicio.
+   - Solo ayudar: alivia, pero vuelve. Las dos: se pagan las dos y no se pierde aprobación mientras dura la ayuda.
+   - Vale también para "Derivar". Mostrar las tres combinaciones con su resultado antes de confirmar.
+4. **Ahorro contado dos veces.** Con residuos y colectivos concesionados, el recorte del EMSU se sigue aplicando sobre esa
+   plata. Recortar 20 % y concesionar suma $431 M por mes (305 + 127); unos $181 M no existen.
+   - El recorte corre solo sobre las direcciones que siguen en pie. Lo mismo con las cerradas.
+
+**Pruebas:** con drenaje bien hecho no se inunda en 300 partidas; ningún barrio repite pedido de asfalto; reclamar sin ayudar
+pierde más aprobación que hacer las dos cosas; recortar y concesionar nunca ahorra más que el gasto de lo que queda en pie.
+
+### F2. Que se entienda
+Solo textos, cuentas a la vista y dibujo. No cambia ninguna regla.
+
+1. **Mapa:** sacar los carteles fijos "Parque Lineal" y "Laguna Don Tomás". Las zonas se siguen tocando.
+2. **Plata por mes y por año**, siempre las dos, en Presupuesto y Municipio. Mostrar el total con sueldos; aparte, qué parte se
+   puede mover desde ahí. Hoy la pantalla muestra solo la última columna y por eso el Concejo parece costar $7 M.
+
+   | Área | Por año | Por mes | Sueldos por mes | Resto por mes |
+   |---|---|---|---|---|
+   | Intendencia | 1.069 | 89,1 | 78,5 | 8,4 |
+   | Gobierno | 13.613 | 1.134,4 | 759,7 | 296,7 |
+   | Desarrollo Social | 12.077 | 1.006,4 | 499,8 | 401,2 |
+   | Cultura, Educación y Deporte | 9.393 | 782,8 | 716,9 | 52,2 |
+   | Hacienda | 36.365 | 3.030,4 | 2.615,0 | 247,0 y 81,9 de Tesorería |
+   | Obras y Servicios Públicos | 25.220 | 2.101,7 | 1.237,1 | 684,6 |
+   | Juzgado de Faltas | 1.378 | 114,9 | 99,6 | 12,1 |
+   | Concejo Deliberante | 3.482 | 290,2 | 281,7 | 6,8 |
+   | EMSU | 40.437 | 3.369,8 | 1.619,5 | 1.385,9 |
+
+   En millones de pesos de 2027 (ORGANIGRAMA.md). Lo que falta para llegar al total son obras, bienes de capital y deuda. Las obras en el
+   juego se pagan al hacerlas: decirlo en pantalla.
+3. **Qué hace cada área:** dos renglones por secretaría y uno por dirección. Fuente: Ordenanza 7021/2024. Si no se puede leer el
+   articulado, escribirlo a partir del nombre y el gasto, y marcarlo "resumen del juego".
+4. **Por qué es de la Provincia:** en cada reclamo ajeno, una línea con el motivo y la fuente de PROBLEMAS-2026.md, y qué
+   puede hacer el municipio mientras tanto. Si el motivo no está documentado, decirlo.
+   Juntar "Derivar" y "Gestionar" en un bloque, "Pedírselo a la Provincia": mandar una nota (gratis, menos chance) o
+   presentar un proyecto (cuesta, más chance).
+5. **Por qué vota así cada concejal:** mostrar la cuenta que ya hace `votoDe`. Ejemplo: "Lealtad 58 + tu aprobación 2,5 + le
+   importa el comercio 15 = 75,5. Vota a favor desde 50". Decir cuánto le falta al que vota en contra.
+
+**Pruebas:** la tabla suma el total de ORGANIGRAMA.md; la cuenta mostrada da el mismo voto que el motor en todos los casos.
+
+### F3. Tasas en su valor real
+Reemplaza la barra de "100 = como en 2027". Montos y normas: RECAUDACION.md. Por dentro se siguen guardando los "pasos".
+
+| Tasa | Lo que ve y mueve el jugador | Sobre qué se cobra |
+|---|---|---|
+| Seguridad e higiene | 0,75 % (la escala más alta; 0,6, 0,65 y 0,7 la acompañan) | Lo que factura el comercio, por mes |
+| Combustibles (nueva en el juego) | 1,575 % | El 10 % de las ventas netas |
+| Servicios municipales | 1,5 % (la escala del medio; 1,2 y 2 la acompañan) | Valor municipal de referencia, por mes |
+| Agua y cloacas | 3 módulos | Cada m³ |
+| Construcción | $4.200 o $5.040 | Cada m² de vivienda |
+| Licencia de conducir y oficina | $14.700 | Licencia B por 5 años |
+| Habilitaciones | 250 módulos | Comercio minorista, una vez |
+| Publicidad | 3 a 32 módulos | Cada m² de cartel, por mes |
+
+- Se escribe el valor: 0,5 %, 2 %, 10 %. Pasos de 0,05 puntos en la barra y cualquier valor escrito.
+- Los pesos salen del módulo de 2026 ($210): decirlo. Agua y habilitaciones tienen otro módulo, que no se encontró.
+- Al lado, un caso: "Un comercio que vende $10 M por mes paga $60.000 (0,6 %)". Calcularlo con la escala que le toca.
+- **Topes:** seguridad e higiene y combustibles, hasta 10 %. Servicios y agua, hasta 1,5 veces lo actual, por el límite legal
+  (Ley 1597, art. 109). El resto, hasta 3 veces.
+- **Subir mucho no rinde:** hoy recauda en proporción, y con 10 % sobraría la plata. Agregar cumplimiento: pasado el doble del
+  valor actual se paga cada vez menos y cierran locales. Con 10 % entra menos que con 0,75 %. Curva ficticia.
+- **Sumar las que faltan**, con su monto del Presupuesto 2027: supermercados ($113,7 M por mes), espacio público ($289,4 M) y
+  estacionamiento medido ($166,6 M). Antes, verificar si hoy están en `ingresos.tasas` o en `otrosPropios`: el total no cambia.
+- **Combustibles** no tiene partida propia: su recaudación es ficticia y se resta de seguridad e higiene.
+- **Reclamo de las estaciones**, que hoy no lleva a nada:
+  - Bajarla: abre Presupuesto en esa tasa y la deja en el proyecto. Si se aprueba, el reclamo se cierra y suma.
+  - Mesa de trabajo: a los 3 meses vuelve con un valor pedido. Aceptarlo es un compromiso; no cumplirlo cuesta más.
+  - Sostenerla: conserva la recaudación, no vuelve por 12 meses y baja "Tu electorado".
+  - Sin botón "Rechazar": sería lo mismo que sostenerla.
+
+**Pruebas:** sin tocar nada, la caja da igual que antes; 1,5 % en seguridad e higiene recauda más que 0,75 % y 10 % menos;
+las partidas con rebajas viejas muestran su equivalente.
+
+### F4. Áreas: cualquier número y consecuencias claras
+Hoy: recorte hasta 20 % y suba hasta 10 %, de a 10. Son topes del juego, no legales. Recortar 10 % en Intendencia o en el Juzgado
+no tiene ninguna consecuencia, y cerrar cualquier dirección pega igual en toda su secretaría.
+
+- **Elegir el número:** de −50 % a +50 %, escrito o con barra, o en pesos por mes. Para llegar a cero está cerrar la dirección.
+- **Cada dirección hace algo propio.** Antes de confirmar se ve "perdés esto / ganás esto".
+
+| Dirección | Si se recorta o se cierra | Si se refuerza |
+|---|---|---|
+| Tránsito | Más choques y reclamos, menos multas cobradas | Menos reclamos de tránsito |
+| Comercio | Habilitar tarda más y frena la actividad | Aperturas más rápidas |
+| Modernización | Se pierde parte de lo ganado con "Trámites" | Trámites más rápidos |
+| Jurídicos | Cada tanto, un juicio perdido para pagar | Menos juicios |
+| Seguridad Alimentaria | Riesgo de clausuras e intoxicaciones | Poco efecto |
+| Comunicación | La gente se entera menos de las obras | Suma algo, con tope |
+| Gestión Social, Familia y Niñez | Conflicto social y aprobación en barrios | Menos conflicto |
+| Cultura, Educación, Deporte y Turismo | Baja la aprobación de a poco | Sube de a poco, con tope |
+| Rentas | Se cobra menos | Se cobra más, con tope |
+| Compras | Las obras salen más caras | Salen más baratas, con tope |
+| Saneamiento | Más roturas de agua y cloacas | Menos roturas |
+| Vialidad | Más reclamos de tierra y baches | Más cuadras por mes |
+| Obras y Planeamiento | Las obras tardan una cuota más | Una cuota menos en las largas |
+| Servicios Públicos | Más plazas, luces y arbolado sin atender | Menos reclamos |
+| Residuos | Más basura y microbasurales | Menos |
+| Transporte | Menos frecuencia: reclamos en barrios alejados | Mejor frecuencia |
+| Planta de asfalto | Menos cuadras por mes y más caras | Más cuadras |
+| Juzgado de Faltas | Se cobran menos multas (hoy $218,4 M por mes) | Algo más de cobro |
+| Asuntos Políticos | Cuesta más sumar votos en el Concejo | Cuesta menos |
+
+- **Parejo con el eje liberal:** el primer 10 % sale casi gratis, porque es gasto que no se nota. De ahí a 25 % cuesta; más de
+  25 % rompe el servicio. Sumar plata rinde cada vez menos y nunca se paga sola.
+- Si un servicio está concesionado, su parte desaparece de la pantalla y queda "lo paga la concesión".
+- **Al cerrar el mes,** una línea por área movida: "Recortaste Vialidad 20 %: ahorraste $X y hubo 2 reclamos más".
+
+**Pruebas:** toda área no fija tiene al menos una consecuencia al 30 %; recortar 10 % parejo conviene y 50 % parejo pierde.
+
+### F5. Obras: cada barrio distinto
+Hoy cuestan y suman lo mismo en Regazzoli (63 edificios) que en el Centro (3.974).
+
+- **Tamaño por edificios de Overture** (incluye galpones y otros; no es población, decirlo en pantalla). `scripts/` guarda el
+  número en `src/data/tamanio-de-barrios.json`.
+
+| Tamaño | Edificios | Barrios | Cordón y refugios | SUM y playón | Aprobación general |
+|---|---|---|---|---|---|
+| Chico | menos de 300 | 12 | × 0,6 | × 0,8 | × 0,4 |
+| Mediano | 300 a 899 | 30 | × 1 | × 1 | × 0,8 |
+| Grande | 900 a 1.799 | 15 | × 1,5 | × 1,3 | × 1,2 |
+| Muy grande | 1.800 o más | 9 | × 2,2 | × 1,6 | × 1,6 |
+
+  Ejemplo: el cordón cuneta de $259 M pasa a $155 M en un barrio chico y a $570 M en uno muy grande.
+  "200 Lotes IPAV" y "280 Viviendas Casa Propia" no tienen edificios en Overture: van como chicos y se aclara.
+- **Aprobación por barrio,** de 0 a 100. Arranca igual a la general. Una obra suma 12 en el barrio, 3 en los que limitan con él y
+  en la ciudad lo que dé la tabla. Un reclamo sin atender la baja ahí. Un barrio muy enojado trae más protestas.
+- **Si ya está hecha, no se ofrece.** La lista muestra dónde la hiciste y el mapa la deja marcada. Poder tener la misma obra en
+  marcha en dos barrios a la vez, si alcanza la caja.
+- **Agua:** mostrar desde el mes 1 los barrios con anegamientos conocidos (`anegamiento.lugares`) y cuáles ya protegiste.
+- Las obras hechas antes de 2028 no están cargadas: avisarlo hasta que esté el relevamiento de CIUDAD.md.
+
+**Pruebas:** la misma obra cuesta distinto en barrios de distinto tamaño; no se puede repetir en el mismo barrio; un barrio
+sin obras y con reclamos termina peor que uno atendido.
+
+### F6. Concejales que piden algo concreto
+Hoy el jugador elige cualquier obra de la lista y la puede hacer en cualquier barrio.
+
+- Cada concejal empuja dos barrios, sorteados por partida. Es ficticio: nunca escribir que "vive" ahí, porque algunos nombres
+  aluden a personas reales.
+- **Pide una obra en un barrio,** por ejemplo "un playón en Villa Germinal". Nunca una que ya esté hecha.
+- El jugador acepta, ofrece la misma obra en su otro barrio, ofrece otra obra, o dice que no.
+- **El trato es por una votación, no por todas.** Para la siguiente vuelve a pedir.
+
+| Momento | Lealtad |
+|---|---|
+| Prometer | +4 |
+| Empezar la obra en el barrio acordado | +5 |
+| Terminarla | +8 |
+| No empezarla a tiempo | −25, y −10 a su bloque |
+| Empezarla y cortarla | −15 |
+
+- Hoy empezar da +15 de una vez: pasa a repartirse como dice la tabla.
+- El plazo para empezar sube de 2 a 4 meses, porque ahora el barrio está fijado.
+- El PJ sigue pidiendo el doble, pero acepta tratos sobre obras en sus barrios.
+
+**Pruebas:** hacer la obra en otro barrio no cumple; incumplir deja la lealtad más baja que antes de prometer; un trato no
+compra el voto de la ordenanza siguiente.
 
 ## Planes anotados
 - **D1:** `temas.ts`, `iconos.ts`, `linea.ts` (sin DOM) y `marco.ts` (barras, menú, panel u hoja, línea de meses).

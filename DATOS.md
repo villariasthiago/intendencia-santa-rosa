@@ -320,3 +320,32 @@ ahorros, retiros, indemnizaciones, costo de la concesión, personal que pasa a l
 - **Sin voto del Concejo:** decisión del juego, como las obras barriales. No es una regla oficial.
 - **Equilibrio (300 partidas simuladas):** liberal 82 % sin asfaltar y 78 % asfaltando. Gastar en asfalto todo lo que
   sobra rinde mucho menos que atender reclamos: la estrategia prudente pasa de 56 % a 10 % de reelecciones.
+
+## Fallas y salidas tramposas (F1)
+Todo lo de esta sección es **ficticio** y está en `src/data/`.
+
+- **Drenaje:** el barrio no se inunda más; sin control de obra, 1 de cada 10 falla en el primer temporal y rehacerlo
+  cuesta la mitad. Con control cuesta 10 % más y no falla. Limpiar los desagües protege 6 meses.
+- **Calles de tierra:** una tarjeta por barrio en el mandato y como mucho una cada 4 meses. Se sacó la opción de
+  asfaltar de la tarjeta ($432 M): se asfalta eligiendo cuadras. Seis tarjetas repetidas no salen nunca.
+- **Reclamar a la Provincia sin ayudar:** −2 de aprobación por mes. Con las dos cosas, 6 meses sin perder aprobación.
+- **Recorte y concesión:** el recorte de un área solo corre sobre las direcciones que el municipio sigue haciendo.
+
+**Números ajustados para sostener el equilibrio:**
+- La ayuda inmediata en los cinco reclamos ante la Provincia quedó en un 35 % de lo que costaba.
+- La aprobación neutra de la elección (`reeleccion.aprobacionNeutra`) bajó de 65 a 50: con menos tarjetas y el castigo
+  nuevo, la liberal reelegía 41 %.
+
+**Jugadores simulados de las pruebas:** los prudentes ayudan y reclaman a la vez y renuevan la ayuda; el derrochón
+además asfalta todas las cuadras que puede. No se bajó ningún umbral. La prueba de "no repite el mismo problema" ahora
+descuenta las tarjetas de tierra repetidas.
+
+**Equilibrio (simulación, no jugado por una persona), reelecciones:**
+
+| Estrategia | Antes de F1 | Con F1 |
+|---|---|---|
+| Liberal (300 partidas) | 82 % | 77 % |
+| Prudente (200) | 55 % | 65 % |
+| Obras barriales (1.000) | 52 % | 57 % |
+| Mixta (1.000) | 18 % | 23 % |
+| Gasto y deuda (300) | 0 % | 0 % |

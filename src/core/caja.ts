@@ -50,7 +50,7 @@ export function detalleDeGastos(estado: Estado) {
     bienesYServicios: (bienesYServicios - ahorro.resto) * hoy,
     transferencias: (transferencias + deuda) * hoy,
     mantenimiento: mantenimiento ? config.mantenimiento.costo * hoy : 0,
-    ajusteDeAreas: ajusteDeAreas(areas) * hoy,
+    ajusteDeAreas: ajusteDeAreas(areas, estado) * hoy,
   };
 }
 

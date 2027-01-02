@@ -67,6 +67,7 @@
     "aprobacion": 2
   },
   "salidas": {
+    "sinServicio": 2,
     "rechazar": {
       "nuevo": 2,
       "grave": 4,
@@ -143,7 +144,7 @@
     "mesesDeCambiosSeguidos": 24
   },
   "reeleccion": {
-    "aprobacionNeutra": 65,
+    "aprobacionNeutra": 50,
     "porPuntoDeAprobacion": 0.2,
     "cuentas": 3,
     "obras": 4,
@@ -165,6 +166,10 @@
     "cuentas": { "porSuperavit": 10, "mesesMinimos": 12, "enRojo": 8, "porMesConDeuda": 0.5, "maximoPorDeuda": 8 },
     "economia": { "porActividad": 100, "maximo": 12 }
   },
+  "obrasMalas": { "probabilidad": 0.1, "descuentoAlRehacer": 0.5, "recargoDelControl": 1.1 },
+  "mesesQueProtegeLimpiar": 6,
+  "mesesDeAyudaReclamando": 6,
+  "mesesEntrePedidosDeTierra": 4,
   "cuadras": {
     "costo": 26,
     "porMes": 8,

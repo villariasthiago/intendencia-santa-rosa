@@ -16,7 +16,7 @@ function marcaDe(e: Estado): number[] {
   const m = municipioDe(e);
   return [
     rebajasDe(e),
-    0 - ajusteDeAreas(e.areas),
+    0 - ajusteDeAreas(e.areas, e),
     m.removidos.length,
     Object.keys(m.concesiones).length + (e.concesion ? 1 : 0),
     Object.keys(m.cierres).length + Object.keys(m.fusiones).length,
@@ -42,7 +42,7 @@ export function detalleDelElectorado(e: Estado): { nombre: string; puntos: numbe
   const h = electoradoDe(e);
 
   const gasto =
-    -ajusteDeAreas(e.areas) / c.gasto.millonesPorPunto +
+    -ajusteDeAreas(e.areas, e) / c.gasto.millonesPorPunto +
     m.removidos.length * c.gasto.porCargo +
     (m.secretarias === undefined ? 0 : c.gasto.porSecretarias);
   const concesiones = Object.keys(m.concesiones).length + (e.concesion ? 1 : 0);

@@ -3,6 +3,7 @@ import {
   ajusteDeAreas,
   areas,
   costoDeRebajas,
+  montoEnPie,
   montoMovible,
   moverPlata,
   nivelDe,
@@ -35,7 +36,7 @@ function margenes(e: Estado) {
   const proyecto = proyectoVigente(e);
   const pasos = Object.fromEntries(tasas.map((t) => [t.id, pasosDe(e, t.id)]));
   const cambio =
-    (ajusteDeAreas(e.areas) - ajusteDeAreas(proyecto.areas) -
+    (ajusteDeAreas(e.areas, e) - ajusteDeAreas(proyecto.areas, e) -
       (costoDeRebajas(proyecto.tasas) - costoDeRebajas(pasos))) *
     factorDePrecios(e.mes);
   const hoy = ingresos(e) - gastosFijos(e) - cuotas(e);
@@ -120,7 +121,7 @@ function seccionDeAreas(e: Estado, ctx: Contexto) {
     const lleno = crear("span");
     lleno.style.width = `${(100 * a.monto * (1 + nuevo)) / mayor}%`;
     medida.append(lleno);
-    const monto = crear("b", plata(Math.round(a.monto * (1 + nuevo) * hoy)), "monto");
+    const monto = crear("b", plata(Math.round(montoEnPie(e, a) * (1 + nuevo) * hoy)), "monto");
     const nota = crear("span", porciento(nuevo), nuevo < 0 ? "baja" : "sube");
     if (nuevo === 0) nota.textContent = "";
     if (Math.abs(nuevo - ahora) > 0.001) nota.textContent = `${porciento(nuevo)} (hoy ${porciento(ahora)})`;

@@ -1,14 +1,17 @@
 import { alcanza } from "../src/core/caja";
 import { armadoInicial, asumir, concejoDe } from "../src/core/campania";
 import { config } from "../src/core/config";
+import { asfaltar, cuadrasDe, cupoDeCuadras, deTierra } from "../src/core/cuadras";
 import {
+  ayudarDeNuevo,
+  ayudarYReclamar,
   cerrarMes,
   iniciarObra,
   nuevaPartida,
   proponerOrdenanza,
   resolverReclamo,
 } from "../src/core/juego";
-import { costoDe, plantillaDe } from "../src/core/reclamos";
+import { costoDe, esperaServicio, plantillaDe } from "../src/core/reclamos";
 import { obras, type Estado, type Gobierno, type Resultado } from "../src/core/tipos";
 
 export const BARRIOS = ["Centro", "Norte", "Sur", "Este", "Oeste"];
@@ -38,11 +41,34 @@ export function presentarPresupuesto(e: Estado): Estado {
   return r.ok ? r.estado : e;
 }
 
+/** A la Provincia se le reclama sin dejar de ayudar: las dos cosas, y se renueva la ayuda. */
+function asistir(estado: Estado): Estado {
+  let e = estado;
+  for (const r of estado.reclamos) {
+    if (!esperaServicio(r)) continue;
+    const resultado = r.arreglo ? ayudarDeNuevo(e, r.id) : ayudarYReclamar(e, r.id, "gestionar");
+    if (resultado.ok) e = resultado.estado;
+  }
+  return e;
+}
+
+/** Pide todas las cuadras que entran en el mes. */
+export function asfaltarTodo(e: Estado): Estado {
+  const barrios = Object.keys(deTierra);
+  const n = cuadrasDe(e).length;
+  const pedido = Array.from({ length: cupoDeCuadras(e) }, (_, i) => ({
+    id: `c${n + i}`,
+    barrio: barrios[Math.floor((n + i) / 20) % barrios.length],
+  }));
+  const r = asfaltar(e, pedido);
+  return r.ok ? r.estado : e;
+}
+
 export const noHacerNada: Estrategia = (e) => e;
 
 /** Atiende primero lo más urgente, con la opción intermedia o la barata, cuidando la caja. */
 export const prudente: Estrategia = (estado) => {
-  let e = presentarPresupuesto(estado);
+  let e = asistir(presentarPresupuesto(estado));
   const orden = { protesta: 0, grave: 1, nuevo: 2 };
   for (const r of [...e.reclamos].sort((a, b) => orden[a.gravedad] - orden[b.gravedad])) {
     if (r.arreglo) continue;
@@ -60,7 +86,7 @@ export const prudente: Estrategia = (estado) => {
 
 /** Siempre lo más caro, mientras el descubierto lo permita. */
 export const derrochona: Estrategia = (estado) => {
-  let e = presentarPresupuesto(estado);
+  let e = asistir(presentarPresupuesto(estado));
   for (const r of e.reclamos) {
     if (r.arreglo) continue;
     const caras = [...plantillaDe(r).opciones].reverse();
@@ -71,7 +97,7 @@ export const derrochona: Estrategia = (estado) => {
     const resultado = iniciarObra(e, obra.id, BARRIOS[0]);
     if (resultado.ok) e = resultado.estado;
   }
-  return e;
+  return asfaltarTodo(e);
 };
 
 function siempre(indice: 0 | -1): Estrategia {
@@ -93,7 +119,7 @@ export const siempreCara = siempre(-1);
 
 /** Primero lo urgente: de fondo si queda plata, parche si no. No hace obras. */
 export const mixta: Estrategia = (estado) => {
-  let e = presentarPresupuesto(estado);
+  let e = asistir(presentarPresupuesto(estado));
   const orden = { protesta: 0, grave: 1, nuevo: 2 };
   for (const r of [...e.reclamos].sort((a, b) => orden[a.gravedad] - orden[b.gravedad])) {
     if (r.arreglo) continue;

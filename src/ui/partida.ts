@@ -7,7 +7,7 @@ import type { Estado, Gobierno, Resultado } from "../core/tipos";
 import { crearCampania } from "./campania";
 import { ORDENANZAS, seccionDeConcejo } from "./concejo";
 import type { Contexto } from "./contexto";
-import { cuadrasElegidas, dejarDeElegir, eligiendoCuadras, tocarCuadra } from "./cuadras";
+import { cuadrasElegidas, dejarDeElegir, eligiendoCuadras, empezarAElegir, tocarCuadra } from "./cuadras";
 import { tapa } from "./diario";
 import { boton, crear } from "./dom";
 import { resultado } from "./final";
@@ -191,6 +191,11 @@ export function iniciarPartida(mapa: Mapa, lugar: HTMLElement) {
     verConcejo(clave) {
       ordenanza = clave;
       ver("concejo");
+    },
+    asfaltar(barrio) {
+      ver("obras");
+      empezarAElegir();
+      mapa.elegirBarrio(barrio);
     },
     verMarcador(clave, barrio) {
       elegido = clave;

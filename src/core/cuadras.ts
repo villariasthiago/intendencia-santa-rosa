@@ -2,7 +2,8 @@
 import totales from "../data/cuadras-por-barrio.json";
 import { alcanza, factorDePrecios } from "./caja";
 import { config } from "./config";
-import { plantillas, type CuadraPedida, type Estado, type Resultado, type Suceso } from "./tipos";
+import { plantillaDe } from "./reclamos";
+import { type CuadraPedida, type Estado, type Resultado, type Suceso } from "./tipos";
 
 /** Cuadras de tierra de cada barrio según OpenStreetMap. */
 export const deTierra = totales as Record<string, number>;
@@ -56,7 +57,9 @@ export function avanzarCuadras(e: Estado) {
 
 /** Con el barrio suficientemente asfaltado, sus reclamos de calles de tierra se cierran. */
 export function loResuelveElAsfalto(plantillaId: string, barrio: string, e: Estado): boolean {
-  const p = plantillas.find((x) => x.id === plantillaId)!;
+  // Sin cuadras no hay nada que mirar: se pregunta por cada reclamo, todos los meses.
+  if (!e.cuadras?.length) return false;
+  const p = plantillaDe({ plantillaId });
   if (p.ajeno || p.tipo !== "calles de tierra") return false;
   const meta = metaDe(barrio);
   return meta > 0 && asfaltadasEn(e, barrio) >= meta;

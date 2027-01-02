@@ -65,7 +65,7 @@ export function interesesDe(
 ): { favorece: string[]; perjudica: string[] } {
   if (ordenanza.tipo === "presupuesto") {
     const proyecto = estado && proyectoVigente(estado);
-    const recorta = !!proyecto && ajusteDeAreas(proyecto.areas) < ajusteDeAreas(estado!.areas) - 1;
+    const recorta = !!proyecto && ajusteDeAreas(proyecto.areas, estado) < ajusteDeAreas(estado!.areas, estado) - 1;
     const rebaja = !!proyecto && hayRebajaEn(estado!, proyecto);
     const suba = !!proyecto && haySubaEn(estado!, proyecto);
     if (recorta || rebaja || suba) {
