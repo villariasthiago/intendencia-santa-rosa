@@ -2,7 +2,16 @@
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { Punto } from "../core/geo";
-import { cargarGeo, corrimiento, crearRotulo, PLAZA_SIN_NOMBRE, vestirMarcador, type CrearVista } from "./vista";
+import {
+  cargarGeo,
+  COLOR_DE_CUADRA,
+  corrimiento,
+  crearRotulo,
+  PLAZA_SIN_NOMBRE,
+  vestirMarcador,
+  type CrearVista,
+  type EstadoDeCuadra,
+} from "./vista";
 
 const ZOOM_CALLES_CHICAS = 14;
 
@@ -76,12 +85,15 @@ export const crearVistaSimple: CrearVista = async (contenedor, capas, alTocar) =
     },
   }).addTo(mapa);
 
+  const cuadras = L.featureGroup().addTo(mapa);
+
   // Las calles chicas solo se ven de cerca, siempre debajo de las principales.
   function actualizarCalles() {
     if (mapa.getZoom() < ZOOM_CALLES_CHICAS) callesChicas.remove();
     else if (!mapa.hasLayer(callesChicas)) {
       callesChicas.addTo(mapa);
       callesPrincipales.eachLayer((c) => (c as L.Polyline).bringToFront());
+      cuadras.eachLayer((c) => (c as L.Polyline).bringToFront());
     }
   }
 
@@ -137,6 +149,19 @@ export const crearVistaSimple: CrearVista = async (contenedor, capas, alTocar) =
       const hasta = mapa.getContainer().clientWidth - tapado.derecha;
       const dx = corrimiento(x, cartelDelBarrio.offsetWidth, tapado.izquierda, hasta);
       cartelDelBarrio.style.marginLeft = `${dx}px`;
+    },
+    pintarCuadras(datos) {
+      cuadras.clearLayers();
+      for (const f of datos.features) {
+        const { id, e } = f.properties as { id: string; e: EstadoDeCuadra };
+        const linea = (f.geometry as unknown as { coordinates: Punto[] }).coordinates.map(aLatLng);
+        L.polyline(linea, { color: COLOR_DE_CUADRA[e], weight: e === "tierra" ? 3 : 6, opacity: 1 })
+          .on("click", (ev) => {
+            L.DomEvent.stopPropagation(ev);
+            alTocar({ punto: [ev.latlng.lng, ev.latlng.lat], cuadra: id });
+          })
+          .addTo(cuadras);
+      }
     },
     acercarA(puntos, zoomMaximo, margen) {
       mapa.fitBounds(L.latLngBounds(puntos.map(aLatLng)), {

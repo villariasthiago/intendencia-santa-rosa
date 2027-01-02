@@ -1,8 +1,10 @@
 /** El mapa del juego: en 3D y, si no puede abrir, uno simple dibujado con los GeoJSON. */
 import type { Punto } from "../core/geo";
+import type { CuadraPedida } from "../core/tipos";
+import type { CuadraDelMapa } from "./cuadras";
 import { crearLugares } from "./lugares";
 import type { Marcador } from "./marcadores";
-import { cargarGeo, type Capas, type CrearVista, type Margenes, type Toque, type Vista } from "./vista";
+import { cargarGeo, type Capas, type CrearVista, type EstadoDeCuadra, type Margenes, type Toque, type Vista } from "./vista";
 
 export interface Eleccion {
   barrio?: string;
@@ -21,11 +23,23 @@ export interface Mapa {
   /** Mueve el mapa para que se vean todos los marcadores. */
   encuadrarMarcadores(): void;
   irAMarcador(clave: string): void;
+  /** Dibuja el asfalto pedido y, mientras se elige, las cuadras de tierra que se pueden tocar. */
+  mostrarCuadras(pedidas: CuadraPedida[], seleccion?: Seleccion): void;
+  cuadrasDe(barrio: string): CuadraDelMapa[];
   /** Avisa cuánto tapan las barras y el panel. No mueve el mapa: se usa en el próximo encuadre. */
   margenes(tapado: Margenes): void;
 }
 
 type Tocar = (marcador: Marcador) => void;
+
+export interface Seleccion {
+  elegidas: Set<string>;
+  tocar(cuadra: CuadraDelMapa): void;
+}
+
+interface Cuadra extends CuadraDelMapa {
+  linea: Punto[];
+}
 
 interface Puesto {
   marcador: Marcador;
@@ -85,7 +99,52 @@ export async function crearMapa(
     else vista?.rotular(barrioElegido, puntoDelNombre);
   }
 
-  function tocar({ punto, plaza, zona: tocada }: Toque) {
+  let cuadras: Map<string, Cuadra> | undefined;
+  let pidiendoCuadras = false;
+  let pedidas: CuadraPedida[] = [];
+  let seleccion: Seleccion | undefined;
+  let pintado = "";
+
+  /** Las cuadras se bajan la primera vez que hacen falta. */
+  async function cargarCuadras() {
+    if (cuadras || pidiendoCuadras) return;
+    pidiendoCuadras = true;
+    try {
+      const r = await fetch(`${import.meta.env.BASE_URL}maqueta/cuadras.json`);
+      if (!r.ok) throw new Error(String(r.status));
+      const datos = (await r.json()) as { cuadras: Cuadra[] };
+      cuadras = new Map(datos.cuadras.map((c) => [c.id, c]));
+      pintarCuadras();
+      // El panel esperaba la lista para ofrecer las del barrio.
+      if (seleccion) alElegir({ barrio: barrioElegido, zona: zonaElegida });
+    } catch (error) {
+      console.warn("No se pudieron cargar las cuadras", error);
+    } finally {
+      pidiendoCuadras = false;
+    }
+  }
+
+  function pintarCuadras(forzar = false) {
+    if (!cuadras) return;
+    const estados = new Map<string, EstadoDeCuadra>();
+    if (seleccion) for (const id of cuadras.keys()) estados.set(id, "tierra");
+    for (const c of pedidas) estados.set(c.id, c.lista ? "lista" : "obra");
+    for (const id of seleccion?.elegidas ?? []) estados.set(id, "elegida");
+    const firma = `${!!seleccion}|${[...(seleccion?.elegidas ?? [])]}|${pedidas.map((c) => c.id + c.lista)}`;
+    if (firma === pintado && !forzar) return;
+    pintado = firma;
+    const features = [...estados].flatMap(([id, e]) => {
+      const c = cuadras!.get(id);
+      if (!c) return [];
+      const geometry = { type: "LineString" as const, coordinates: c.linea };
+      return [{ type: "Feature" as const, properties: { id, e }, geometry }];
+    });
+    vista?.pintarCuadras({ type: "FeatureCollection", features });
+  }
+
+  function tocar({ punto, plaza, zona: tocada, cuadra }: Toque) {
+    const elegida = cuadra ? cuadras?.get(cuadra) : undefined;
+    if (seleccion && elegida) return seleccion.tocar(elegida);
     const barrio = lugares.barrioEn(punto);
     const zona = tocada ?? lugares.zonaEn(punto);
     marcar(barrio, zona, punto);
@@ -122,6 +181,7 @@ export async function crearMapa(
     vista.resaltar(barrioElegido, zonaElegida);
     for (const p of puestos.values()) poner(p);
     rotular();
+    pintarCuadras(true);
     botonDeVista.textContent = modo === "3d" ? "Mapa simple" : "Mapa 3D";
     botonDeVista.hidden = false;
     botonDeVista.disabled = false;
@@ -177,6 +237,13 @@ export async function crearMapa(
       const puesto = puestos.get(clave);
       if (puesto) vista?.irA(puesto.punto);
     },
+    mostrarCuadras(nuevas, nuevaSeleccion) {
+      pedidas = nuevas;
+      seleccion = nuevaSeleccion;
+      if (pedidas.length > 0 || seleccion) void cargarCuadras();
+      pintarCuadras();
+    },
+    cuadrasDe: (barrio) => [...(cuadras?.values() ?? [])].filter((c) => c.barrio === barrio),
     margenes({ arriba, derecha, abajo, izquierda }) {
       // La atribución va justo por encima de lo que tape el borde de abajo.
       contenedor.style.setProperty("--tapa-abajo", `${abajo}px`);

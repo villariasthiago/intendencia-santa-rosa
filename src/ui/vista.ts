@@ -9,6 +9,8 @@ export interface Toque {
   plaza?: string;
   /** La zona cuyo dibujo se tocó, aunque el punto caiga fuera (las vías son una línea). */
   zona?: string;
+  /** La cuadra de tierra o asfaltada que se tocó. */
+  cuadra?: string;
 }
 
 export interface Capas {
@@ -33,6 +35,8 @@ export interface Vista {
   resaltar(barrio?: string, zona?: string): void;
   /** Cartel con el nombre del barrio elegido; sin datos, lo saca. */
   rotular(nombre?: string, punto?: Punto): void;
+  /** Reemplaza las cuadras dibujadas. Cada una trae `id` y `e`, su estado. */
+  pintarCuadras(datos: FeatureCollection): void;
   acercarA(puntos: Punto[], zoomMaximo: number, margen: number): void;
   irA(punto: Punto): void;
   poner(marcador: Marcador, punto: Punto, elegido: boolean, alTocar: () => void): void;
@@ -46,6 +50,9 @@ export type CrearVista = (
   alTocar: (toque: Toque) => void,
   alFallar: () => void,
 ) => Promise<Vista>;
+
+export const COLOR_DE_CUADRA = { tierra: "#e8590c", elegida: "#00e676", obra: "#c2185b", lista: "#1f6f8b" };
+export type EstadoDeCuadra = keyof typeof COLOR_DE_CUADRA;
 
 export const PLAZA_SIN_NOMBRE = "Plaza o parque sin nombre en OSM";
 

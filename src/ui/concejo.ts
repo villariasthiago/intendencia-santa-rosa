@@ -36,7 +36,7 @@ export const ORDENANZAS: Ordenanza[] = [
   { tipo: "concesionServicio", servicio: "emsu-residuos-e-higiene-emhsu" },
   { tipo: "concesionServicio", servicio: "emsu-transporte-urbano-emtu" },
   { tipo: "secretarias" },
-  ...obras.filter((o) => o.grande).map((o) => ({ tipo: "obra", obraId: o.id }) as const),
+  ...obras.filter((o) => o.grande && !o.retirada).map((o) => ({ tipo: "obra", obraId: o.id }) as const),
 ];
 
 /** La mayoría que pide cada ordenanza, con su artículo de la Ley 1597. */

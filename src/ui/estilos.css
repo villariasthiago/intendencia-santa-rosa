@@ -1331,6 +1331,11 @@ label {
   }
 }
 
+.cuadras .nota {
+  font-size: 14px;
+  color: var(--suave);
+}
+
 /* Celular */
 @media (max-width: 999px) {
   body {
@@ -1600,5 +1605,12 @@ label {
   }
   .saldo .despues {
     font-size: 14px;
+  }
+}
+
+/* Eligiendo cuadras, la hoja baja para dejar ver las calles. */
+@media (max-width: 999px) and (orientation: portrait) {
+  [data-eligiendo] #panel {
+    max-height: 40dvh;
   }
 }

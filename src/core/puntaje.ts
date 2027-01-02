@@ -18,9 +18,10 @@ export function deuda({ cuotasDePrestamo, cuotaDePrestamo }: Estado): number {
   return cuotasDePrestamo * cuotaDePrestamo;
 }
 
-/** Obras terminadas, contando las grandes por varias. */
+/** Obras terminadas: las grandes cuentan por varias, y cada tantas cuadras asfaltadas, una. */
 export function obrasTerminadas(estado: Estado): number {
-  return estado.obras
+  const porCuadras = Math.floor((estado.cuadras ?? []).filter((c) => c.lista).length / config.cuadras.porObra);
+  return porCuadras + estado.obras
     .filter((o) => o.terminada)
     .reduce(
       (n, o) => n + (buscarObra(o.obraId)!.grande ? config.puntaje.obrasPorObraGrande : 1),

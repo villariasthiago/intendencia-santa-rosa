@@ -306,3 +306,17 @@ ahorros, retiros, indemnizaciones, costo de la concesión, personal que pasa a l
 - **Ficticio:** el indicador, sus puntos, cuánto se mueve por mes y cuánto voto cuesta (`config.json`, `electorado`).
 - **Equilibrio (simulación de 300 partidas por estrategia, no jugadas por una persona):** reelige liberal 82 %
   (antes de E2, 89 %), prudente 56 %, obras 53 %, gasto 0 %. Para eso "Desgaste de gobernar" pasó de 2 a 1.
+
+## Asfalto por cuadra (E3)
+- **Costo:** $26 millones por cuadra, del plan de obras 2027 (100 cuadras por $2.600 M, ver RECAUDACION.md). En el
+  juego se ajusta por inflación.
+- **Calles de tierra:** dato `surface` de OpenStreetMap (descargado el 2026-12-30). No es oficial. Las calles sin dato
+  no se ofrecen.
+- **Cuadras:** cálculo propio (`src/maqueta/cuadras.ts`): se corta en los cruces; los tramos de más de 150 m sin cruce se
+  parten cada 100 m; los de menos de 40 m se unen al de al lado; solo entran las que caen en un barrio. Son 3.541 en 54
+  barrios. No es un conteo oficial.
+- **Ficticio** (`config.json`, `cuadras`): hasta 8 por mes, +1 de aprobación cada 8, reclamos de calles de tierra
+  cerrados al 20 % del barrio y 35 cuadras contadas como una obra.
+- **Sin voto del Concejo:** decisión del juego, como las obras barriales. No es una regla oficial.
+- **Equilibrio (300 partidas simuladas):** liberal 82 % sin asfaltar y 78 % asfaltando. Gastar en asfalto todo lo que
+  sobra rinde mucho menos que atender reclamos: la estrategia prudente pasa de 56 % a 10 % de reelecciones.

@@ -2,6 +2,7 @@
 import { alcanza, cuotas, dentroDelTopeDeDeuda, gastosFijos, ingresos, prestamoDe } from "./caja";
 import { claveDe, obrasPorVoto, revisarAliados, revisarCompromisos, votar } from "./concejo";
 import { config } from "./config";
+import { avanzarCuadras, loResuelveElAsfalto } from "./cuadras";
 import { reelegir } from "./reeleccion";
 import { cargos, direccionDe, enPie, indemnizaciones, municipioDe, perdidaPorServicios, remover } from "./municipio";
 import {
@@ -189,6 +190,7 @@ export function cambiarMantenimiento(estado: Estado): Resultado {
 function impedimento(estado: Estado, obraId: string, barrio?: string): string | undefined {
   const obra = buscarObra(obraId);
   if (!obra) return "Esa obra no existe.";
+  if (obra.retirada) return "Esa obra ya no se ofrece.";
   const hechas = estado.obras.filter((o) => o.obraId === obraId);
   // Las grandes y las de ciudad se hacen una vez; las barriales, de a una y una sola vez por barrio.
   if ((obra.grande || obra.ciudad) && hechas.length > 0) return "Esa obra ya se hizo o está en marcha.";
@@ -442,6 +444,8 @@ export function cerrarMes(estado: Estado): Resultado {
   const gremio = conflictoDelMes(estado);
 
   const obras = avanzarObras(estado.obras);
+  const asfalto = avanzarCuadras(estado);
+  const conAsfalto = { ...estado, cuadras: asfalto.cuadras };
   const reclamos = avanzarReclamos(estado.reclamos, gremio.azar);
   // Con paro, los arreglos en curso no avanzan.
   if (gremio.enParo) {
@@ -453,7 +457,8 @@ export function cerrarMes(estado: Estado): Resultado {
   const concejo = revisarCompromisos(estado, estado.mes >= config.mesesDeMandato);
 
   // Las obras hechas se llevan sus reclamos, incluidos los parches.
-  const solucionado = (r: { plantillaId: string }) => loResuelveLaObra(r.plantillaId, obras.obras);
+  const solucionado = (r: { plantillaId: string; barrio: string }) =>
+    loResuelveLaObra(r.plantillaId, obras.obras) || loResuelveElAsfalto(r.plantillaId, r.barrio, conAsfalto);
   // Una gestión que desaparece al cerrar el mes es una gestión que salió bien.
   const gestionLograda = (plantillaId: string) =>
     estado.reclamos.some(
@@ -470,6 +475,7 @@ export function cerrarMes(estado: Estado): Resultado {
   const aprobacion = acotar(
     estado.aprobacion +
       obras.aprobacion +
+      asfalto.aprobacion +
       reclamos.aprobacion +
       concejo.aprobacion -
       (gremio.enParo ? config.municipio.conflicto.aprobacionPorMesDeParo : 0) -
@@ -489,6 +495,7 @@ export function cerrarMes(estado: Estado): Resultado {
     aprobacion,
     mesesEnRojo,
     obras: obras.obras,
+    ...(asfalto.cuadras && { cuadras: asfalto.cuadras }),
     mesesDeMantenimiento: estado.mantenimiento ? estado.mesesDeMantenimiento + 1 : 0,
     fondosProvinciales: estado.fondosProvinciales || gestionLograda("fondos"),
     convenioVias: estado.convenioVias === false ? gestionLograda("suelo") : estado.convenioVias,
@@ -513,7 +520,7 @@ export function cerrarMes(estado: Estado): Resultado {
       cambioDeAprobacion: aprobacion - estado.aprobacion,
       caja,
       aprobacion,
-      sucesos: [...estado.novedades, ...pedidosDeMas(estado), ...gremio.sucesos, ...obras.sucesos, ...reclamos.sucesos, ...concejo.sucesos, ...alianza.sucesos, ...delAnio],
+      sucesos: [...estado.novedades, ...pedidosDeMas(estado), ...gremio.sucesos, ...obras.sucesos, ...asfalto.sucesos, ...reclamos.sucesos, ...concejo.sucesos, ...alianza.sucesos, ...delAnio],
     },
   };
 

@@ -23,7 +23,7 @@ Al terminar, marcar la casilla.
 - [x] R5b. Equilibrio final
 - [x] E1. Nombre del barrio en el mapa
 - [x] E2. Tu electorado y la reelección
-- [ ] E3. Asfaltar cuadra por cuadra (reemplaza a M4)
+- [x] E3. Asfaltar cuadra por cuadra (reemplaza a M4)
 - [ ] M3. Detalle del mapa 3D (ver la sección M)
 
 ## R1. Reglas legales
@@ -397,7 +397,7 @@ Aprobadas por Thiago el 2/1/2027. De a una, en este orden. Los efectos y puntaje
 - **Pruebas:** con la misma aprobación, gobernar con reformas saca más votos que gastar y endeudarse; la estrategia
   liberal no pasa del 86 % de reelecciones que tiene hoy; una partida guardada vieja abre con un valor inicial.
 
-### E3. Asfaltar cuadra por cuadra
+### E3. Asfaltar cuadra por cuadra (hecha)
 - Se tocan las cuadras de tierra en el mapa, se ve el costo total y se confirma. Al terminar, cambian de color.
 - **Costo:** $26 millones por cuadra (presupuesto 2027: 100 cuadras por $2.600 millones, en RECAUDACION.md).
 - **Ritmo:** hasta 8 por mes, valor de juego parecido a esas 100 al año.

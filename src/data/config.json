@@ -165,6 +165,13 @@
     "cuentas": { "porSuperavit": 10, "mesesMinimos": 12, "enRojo": 8, "porMesConDeuda": 0.5, "maximoPorDeuda": 8 },
     "economia": { "porActividad": 100, "maximo": 12 }
   },
+  "cuadras": {
+    "costo": 26,
+    "porMes": 8,
+    "porPuntoDeAprobacion": 8,
+    "parteQueCierraReclamos": 0.2,
+    "porObra": 35
+  },
   "municipio": {
     "sueldos": {
       "secretario": 6,

@@ -51,6 +51,8 @@ export interface Obra {
   costoTotal: number;
   cuotas: number;
   aprobacion: number;
+  /** Ya no se ofrece: queda para las partidas que la tienen en marcha. */
+  retirada?: boolean;
   /** La aprueba el Concejo. */
   grande: boolean;
   /** Es de toda la ciudad y no lleva barrio, aunque no sea grande. */
@@ -237,6 +239,13 @@ export interface Electorado {
   marca: number[];
 }
 
+/** Una cuadra pedida (se asfalta al cerrar el mes) o ya asfaltada. */
+export interface CuadraPedida {
+  id: string;
+  barrio: string;
+  lista: boolean;
+}
+
 export interface Estado {
   azar: number;
   concejo: Concejal[];
@@ -292,6 +301,8 @@ export interface Estado {
   /** Reclamos que volvieron: no cuentan como problemas nuevos. */
   vueltas: number;
   obras: ObraEnMarcha[];
+  /** Sin definir en partidas anteriores al asfalto por cuadra. */
+  cuadras?: CuadraPedida[];
   lealtades: Record<string, number>;
   compromisos: Compromiso[];
   votadasEsteMes: string[];

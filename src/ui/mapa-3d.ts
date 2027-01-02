@@ -10,7 +10,7 @@ import { abrirSector, superficie, type Compacto } from "../maqueta/edificios";
 import { unirPorNombre, type Calle } from "../maqueta/entorno";
 import { sectorDe, sectoresEn, ZONA } from "../maqueta/zona";
 import { poligonosDe as poligonosDeUno } from "./lugares";
-import { cargarGeo, corrimiento, crearRotulo, PLAZA_SIN_NOMBRE, vestirMarcador, type CrearVista, type Vista } from "./vista";
+import { cargarGeo, COLOR_DE_CUADRA, corrimiento, crearRotulo, PLAZA_SIN_NOMBRE, vestirMarcador, type CrearVista, type Vista } from "./vista";
 
 // MapLibre prepara los datos en segundo plano con un archivo aparte, que Vite tiene que publicar.
 maplibre.setWorkerUrl(archivoAuxiliar);
@@ -189,6 +189,21 @@ function capasDelPiso(): LayerSpecification[] {
       filter: NINGUNO,
       paint: { "line-color": "#000", "line-width": 3 },
     },
+    ...[
+      ["cuadras-borde", 1.8, "#2b2b2b"] as const,
+      ["cuadras", 1, ["match", ["get", "e"], ...Object.entries(COLOR_DE_CUADRA).flat(), "#000"]] as const,
+    ].map(
+      ([id, ancho, color]): LayerSpecification => ({
+        id,
+        type: "line",
+        source: "cuadras",
+        layout: union,
+        paint: {
+          "line-color": color as unknown as ExpressionSpecification,
+          "line-width": ["interpolate", ["linear"], ["zoom"], 12, 1.5 * ancho, 15, 4 * ancho, 19, 22 * ancho],
+        },
+      }),
+    ),
     {
       id: "zonas",
       type: "line",
@@ -345,11 +360,24 @@ function leyenda(): HTMLElement {
     item.append(muestra, texto);
     lista.append(item);
   }
+  const propia = document.createElement("span");
+  propia.className = "muestra";
+  propia.style.background = COLOR_DE_CUADRA.lista;
+  const asfaltada = document.createElement("li");
+  asfaltada.append(propia, "Asfaltada en tu gestión");
+  lista.append(asfaltada);
   const nota = document.createElement("p");
   nota.textContent =
     "Contornos y calles reales. Árboles, colores y casi todas las alturas son ficticios.";
   caja.append(titulo, lista, nota);
   return caja;
+}
+
+/** Distancia en píxeles de un punto a un segmento. */
+function aSegmento(p: { x: number; y: number }, a: { x: number; y: number }, b: { x: number; y: number }) {
+  const [dx, dy] = [b.x - a.x, b.y - a.y];
+  const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1)));
+  return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy);
 }
 
 export const crearVista3D: CrearVista = async (contenedor, capas, alTocar, alFallar) => {
@@ -410,6 +438,7 @@ export const crearVista3D: CrearVista = async (contenedor, capas, alTocar, alFal
         barrios: fuente(capas.barrios),
         zonas: fuente(capas.zonas),
         plazas: fuente(capas.plazas),
+        cuadras: fuente(coleccion([])),
         vias: fuente(
           coleccion(
             capas.zonas.features.filter((f) => f.properties?.nombre === "Vías del ferrocarril"),
@@ -475,7 +504,18 @@ export const crearVista3D: CrearVista = async (contenedor, capas, alTocar, alFal
     const bajo = (layers: string[]) =>
       mapa.queryRenderedFeatures([[x - 4, y - 4], [x + 4, y + 4]], { layers })[0]?.properties;
     const plaza = bajo(["plazas-toque", "plazas-punto"]);
+    // La cuadra más cercana al dedo, no la primera que entre en el margen.
+    const cercanas = mapa.queryRenderedFeatures([[x - 10, y - 10], [x + 10, y + 10]], { layers: ["cuadras"] });
+    const distancia = (f: (typeof cercanas)[number]) => {
+      const g = f.geometry as { type: string; coordinates: any };
+      const lineas: Punto[][] = g.type === "MultiLineString" ? g.coordinates : [g.coordinates];
+      return Math.min(
+        ...lineas.flatMap((l) => l.slice(1).map((p, i) => aSegmento(e.point, mapa.project(l[i]), mapa.project(p)))),
+      );
+    };
+    const cuadra = cercanas.map((f) => [distancia(f), f.properties.id] as const).sort((a, b) => a[0] - b[0])[0]?.[1];
     alTocar({
+      cuadra,
       punto: [e.lngLat.lng, e.lngLat.lat],
       plaza: plaza && (plaza.nombre || PLAZA_SIN_NOMBRE),
       zona: bajo(["zonas-toque"])?.nombre,
@@ -511,6 +551,9 @@ export const crearVista3D: CrearVista = async (contenedor, capas, alTocar, alFal
       const hasta = mapa.getContainer().clientWidth - libre.right;
       const dx = corrimiento(mapa.project(punto).x, cartelDelBarrio.offsetWidth, libre.left, hasta);
       rotulo.setOffset([dx, -8]);
+    },
+    pintarCuadras(datos) {
+      (mapa.getSource("cuadras") as maplibre.GeoJSONSource).setData(datos);
     },
     acercarA(puntos, zoomMaximo, margen) {
       // Sin giro ni inclinación explícitos, MapLibre vuelve a mirar desde arriba.

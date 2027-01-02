@@ -5,6 +5,7 @@ import { cambiarMantenimiento, iniciarObra } from "../core/juego";
 import { cuotaDe } from "../core/obras";
 import { obras, type Estado, type Obra } from "../core/tipos";
 import type { Contexto } from "./contexto";
+import { eligiendoCuadras, panelDeCuadras, tarjetaDeCuadras } from "./cuadras";
 import { boton, crear, plata } from "./dom";
 import { icono } from "./iconos";
 
@@ -122,12 +123,17 @@ function mantenimiento(e: Estado, ctx: Contexto) {
 }
 
 export function seccionDeObras(e: Estado, ctx: Contexto) {
+  if (eligiendoCuadras()) return panelDeCuadras(e, ctx);
   const seccion = crear("section", "", "obras");
   const marcha = (o: Obra) => (e.obras.some((x) => x.obraId === o.id && !x.terminada) ? 0 : 1);
   seccion.append(
     crear("h2", "Obras"),
     ctx.lugar,
-    ...[...obras].sort((a, b) => marcha(a) - marcha(b)).map((o) => fila(e, o, ctx)),
+    tarjetaDeCuadras(e, ctx),
+    ...obras
+      .filter((o) => !o.retirada || e.obras.some((x) => x.obraId === o.id))
+      .sort((a, b) => marcha(a) - marcha(b))
+      .map((o) => fila(e, o, ctx)),
     mantenimiento(e, ctx),
   );
   return seccion;

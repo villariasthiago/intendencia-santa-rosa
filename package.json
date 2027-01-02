@@ -10,7 +10,8 @@
     "test": "vitest run",
     "mapa": "node scripts/descargar-mapa.ts",
     "mapa:zonas": "node scripts/descargar-zonas.ts",
-    "mapa:3d": "node scripts/descargar-maqueta.ts"
+    "mapa:3d": "node scripts/descargar-maqueta.ts",
+    "mapa:cuadras": "node scripts/armar-cuadras.ts"
   },
   "devDependencies": {
     "@types/leaflet": "^1.9.23",

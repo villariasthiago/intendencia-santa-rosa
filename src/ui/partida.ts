@@ -7,6 +7,7 @@ import type { Estado, Gobierno, Resultado } from "../core/tipos";
 import { crearCampania } from "./campania";
 import { ORDENANZAS, seccionDeConcejo } from "./concejo";
 import type { Contexto } from "./contexto";
+import { cuadrasElegidas, dejarDeElegir, eligiendoCuadras, tocarCuadra } from "./cuadras";
 import { tapa } from "./diario";
 import { boton, crear } from "./dom";
 import { resultado } from "./final";
@@ -80,6 +81,7 @@ export function iniciarPartida(mapa: Mapa, lugar: HTMLElement) {
     abrir(resultado(estado!), "Jugar de nuevo", () => volverAElegir());
 
   function ver(nueva: Seccion | undefined) {
+    dejarDeElegir();
     seccion = nueva;
     mensaje = "";
     dibujar();
@@ -90,6 +92,7 @@ export function iniciarPartida(mapa: Mapa, lugar: HTMLElement) {
   }
 
   function tocarMarcador(m: Marcador) {
+    dejarDeElegir();
     elegido = m.clave;
     const [tipo, id] = m.clave.split(":");
     seccion = tipo === "obra" ? "obras" : "reclamos";
@@ -116,6 +119,7 @@ export function iniciarPartida(mapa: Mapa, lugar: HTMLElement) {
   }
 
   const asumirGobierno = (gobierno: Gobierno) => {
+    dejarDeElegir();
     mesEncuadrado = undefined;
     seccion = "reclamos";
     dibujada = undefined;
@@ -142,6 +146,7 @@ export function iniciarPartida(mapa: Mapa, lugar: HTMLElement) {
   const campania = crearCampania(asumirGobierno, () => dibujar());
 
   const volverAElegir = () => {
+    dejarDeElegir();
     campania.reiniciar();
     seccion = "reclamos";
     cambiar(undefined);
@@ -195,6 +200,7 @@ export function iniciarPartida(mapa: Mapa, lugar: HTMLElement) {
   });
 
   function cerrarElMes(e: Estado) {
+    dejarDeElegir();
     seccion = "reclamos";
     elegido = undefined;
     aplicar(cerrarMes(e));
@@ -289,6 +295,7 @@ export function iniciarPartida(mapa: Mapa, lugar: HTMLElement) {
       hijos.push(bajar, ...avisos(e), contenido(e, seccion));
     }
     const jugando = !!e && !e.fin;
+    document.body.toggleAttribute("data-eligiendo", eligiendoCuadras());
     panel.hidden = jugando && !seccion;
     panel.setAttribute("aria-label", jugando && seccion ? SECCIONES[seccion] : "Decisiones");
     panel.replaceChildren(...hijos);
@@ -328,7 +335,21 @@ export function iniciarPartida(mapa: Mapa, lugar: HTMLElement) {
       const actual = reclamoActual(e, elegido);
       elegido = actual && claveDeReclamo(actual);
     }
-    mapa.mostrarMarcadores(e ? marcadoresDe(e) : [], elegido, tocarMarcador);
+    const eligiendo = !!e && !e.fin && eligiendoCuadras();
+    mapa.mostrarCuadras(
+      e?.cuadras ?? [],
+      eligiendo
+        ? {
+            elegidas: cuadrasElegidas(),
+            tocar(c) {
+              tocarCuadra(e, c);
+              dibujar();
+            },
+          }
+        : undefined,
+    );
+    // Mientras se eligen cuadras, los marcadores no tapan las calles.
+    mapa.mostrarMarcadores(e && !eligiendo ? marcadoresDe(e) : [], elegido, tocarMarcador);
     // Cada mes se acomoda el mapa una vez para que se vean los reclamos.
     if (e && !e.fin && e.mes !== mesEncuadrado) {
       mesEncuadrado = e.mes;

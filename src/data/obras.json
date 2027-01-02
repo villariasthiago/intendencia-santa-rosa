@@ -54,6 +54,7 @@
   },
   {
     "id": "pavimento",
+    "retirada": true,
     "resuelve": [
       "baches",
       "calles de tierra"

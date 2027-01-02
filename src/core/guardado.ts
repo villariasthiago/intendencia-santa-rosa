@@ -46,6 +46,9 @@ export function deserializar(texto: string): Estado | undefined {
       return !!obra && (obra.grande || obra.ciudad || estado.barrios.includes(o.barrio));
     };
     if (!estado.obras.every(obraValida)) return;
+    const cuadraValida = (c: any) =>
+      typeof c.id === "string" && typeof c.barrio === "string" && typeof c.lista === "boolean";
+    if (estado.cuadras !== undefined && !(Array.isArray(estado.cuadras) && estado.cuadras.every(cuadraValida))) return;
     if (!estado.concejo.every((c: any) => Number.isFinite(estado.lealtades[c.id]))) return;
     return estado as Estado;
   } catch {
