@@ -23,8 +23,10 @@ import { config } from "../core/config";
 import { cuotas, detalleDeGastos, detalleDeIngresos, factorDePrecios, gastosFijos, ingresos } from "../core/caja";
 import { cambiarMtm } from "../core/juego";
 import type { Estado } from "../core/tipos";
+import funciones from "../data/funciones.json";
 import type { Contexto } from "./contexto";
 import { boton, crear, plata } from "./dom";
+import { gastoTotal, porAnioYMes, porMesYAnio, textoDelArea } from "./gasto";
 
 let mover = { de: "cultura", a: "obras" };
 type Solapa = "resumen" | "areas" | "tasas" | "economia";
@@ -52,6 +54,7 @@ function saldo(e: Estado) {
     : "Te queda para reclamos y obras, por mes";
   const monto = crear("strong", plata(Math.round(conCambios)), conCambios < hoy - 0.5 || conCambios < 0 ? "baja" : "sube");
   caja.append(crear("span", texto), monto);
+  caja.append(crear("span", `${plata(Math.round(conCambios) * 12)} por año`, "despues"));
   if (e.proyecto) {
     caja.append(crear("span", `Caja después de un mes así: ${plata(Math.round(e.caja + conCambios))}`, "despues"));
   }
@@ -74,10 +77,15 @@ function barra(titulo: string, total: number, partes: [string, number, string][]
     const item = crear("li");
     const muestra = crear("span", "", "muestra");
     muestra.style.background = color;
-    item.append(muestra, `${nombre} `, crear("b", plata(Math.round(monto))));
+    item.append(
+      muestra,
+      `${nombre} `,
+      crear("b", plata(Math.round(monto))),
+      ` · ${plata(Math.round(monto) * 12)} por año`,
+    );
     lista.append(item);
   }
-  caja.append(crear("h3", `${titulo} ${plata(Math.round(total))}`), dibujo, lista);
+  caja.append(crear("h3", `${titulo}: ${porMesYAnio(Math.round(total))}`), dibujo, lista);
   return caja;
 }
 
@@ -86,13 +94,13 @@ function barras(e: Estado) {
   const sale = detalleDeGastos(e);
   const caja = crear("div", "", "barras");
   caja.append(
-    barra("Entra por mes", ingresos(e), [
+    barra("Entra", ingresos(e), [
       ["Coparticipación y fondos provinciales", entra.provinciales, "#1b667c"],
       ["Tasas municipales", entra.tasas, "#40741f"],
       ["Otros ingresos propios", entra.otrosPropios, "#5b6b2a"],
       ["Superávit de años anteriores (solo 2028)", entra.superavit, "#41545c"],
     ]),
-    barra("Sale solo cada mes", gastosFijos(e) + cuotas(e), [
+    barra("Sale solo", gastosFijos(e) + cuotas(e), [
       ["Personal", sale.personal, "#96490f"],
       ["Bienes y servicios", sale.bienesYServicios, "#7a5a2b"],
       ["Transferencias y deuda", sale.transferencias, "#6b4a4a"],
@@ -110,7 +118,9 @@ function seccionDeAreas(e: Estado, ctx: Contexto) {
   const hoy = factorDePrecios(e.mes);
   const mayor = Math.max(...areas.map((a) => a.monto)) * (1 + config.areas.aumentoMaximo);
   caja.append(
-    crear("p", "Gasto por área, sin sueldos. Cada toque cambia 10% en el proyecto, que se vota de octubre a diciembre y rige desde enero.", "suave"),
+    crear("p", "La barra y el primer monto son lo que se puede mover por mes, sin sueldos. Cada toque cambia 10% en el proyecto, que se vota de octubre a diciembre y rige desde enero.", "suave"),
+    crear("p", `Todo el municipio, Presupuesto 2027: ${porAnioYMes(gastoTotal)}.`, "estado"),
+    crear("p", "Lo que falta para llegar al total de cada área son obras, bienes de capital y deuda. Acá las obras se pagan cuando las hacés.", "suave"),
   );
   for (const a of areas) {
     const ahora = nivelDe(e, a.id);
@@ -122,7 +132,9 @@ function seccionDeAreas(e: Estado, ctx: Contexto) {
     const lleno = crear("span");
     lleno.style.width = `${(100 * a.monto * (1 + nuevo)) / mayor}%`;
     medida.append(lleno);
-    const monto = crear("b", plata(Math.round(montoEnPie(e, a) * (1 + nuevo) * hoy)), "monto");
+    const porMes = montoEnPie(e, a) * (1 + nuevo) * hoy;
+    const monto = crear("b", plata(Math.round(porMes)), "monto");
+    monto.append(crear("small", `${plata(Math.round(porMes * 12))} por año`, "por-anio"));
     const nota = crear("span", porciento(nuevo), nuevo < 0 ? "baja" : "sube");
     if (nuevo === 0) nota.textContent = "";
     if (Math.abs(nuevo - ahora) > 0.001) nota.textContent = `${porciento(nuevo)} (hoy ${porciento(ahora)})`;
@@ -139,6 +151,9 @@ function seccionDeAreas(e: Estado, ctx: Contexto) {
       }
       fila.append(botones);
     }
+    const que = (funciones.areas as Record<string, string>)[a.id];
+    if (que) fila.append(crear("span", que, "que-hace"));
+    fila.append(...textoDelArea(a.id).map((t) => crear("span", t, "del-area")));
     caja.append(fila);
   }
 
@@ -157,7 +172,7 @@ function seccionDeAreas(e: Estado, ctx: Contexto) {
   };
   const monto = montoMovible(e, mover.de, mover.a);
   const pasar = boton(
-    monto > 0.05 ? `Pasar ${plata(Math.round(monto * hoy))} por mes` : "No se puede pasar plata así",
+    monto > 0.05 ? `Pasar ${porMesYAnio(Math.round(monto * hoy))}` : "No se puede pasar plata así",
     () => ctx.cambiar(moverPlata(e, mover.de, mover.a)),
     "",
     "mover",
@@ -196,7 +211,7 @@ function tarjetaDeTasa(e: Estado, ctx: Contexto, t: Tasa) {
   tarjeta.append(
     crear("h4", t.nombre),
     crear("p", `${t.paga} Si se saca: ${t.deja.charAt(0).toLowerCase()}${t.deja.slice(1)}`, "suave"),
-    crear("p", `Hoy recauda ${plata(Number((recaudacionDe(e, t) * hoy).toFixed(1)))} por mes (${ahora}% del valor de 2027).`),
+    crear("p", `Hoy recauda ${porMesYAnio(recaudacionDe(e, t) * hoy)} (${ahora}% del valor de 2027).`),
   );
   if (t.alicuota) tarjeta.append(crear("p", textoDeAlicuota(t, nuevo / 100)));
 
@@ -223,8 +238,8 @@ function tarjetaDeTasa(e: Estado, ctx: Contexto, t: Tasa) {
       crear(
         "p",
         cambia > 0
-          ? `En el proyecto: el municipio deja de cobrar ${plata(Number(cambia.toFixed(1)))} por mes.`
-          : `En el proyecto: el municipio cobra ${plata(Number((-cambia).toFixed(1)))} más por mes.`,
+          ? `En el proyecto: el municipio deja de cobrar ${porMesYAnio(cambia)}.`
+          : `En el proyecto: el municipio cobra más: ${porMesYAnio(-cambia)}.`,
         cambia > 0 ? "estado" : "aviso",
       ),
     );
@@ -268,14 +283,14 @@ function seccionDeEconomia(e: Estado) {
   const tabla = crear("table");
   const filas: [string, string][] = [
     [
-      n.enLaGente >= 0 ? "Plata por mes que queda en manos de la gente" : "Plata por mes que sale de la gente",
-      plata(Math.round(Math.abs(n.enLaGente) * hoy)),
+      n.enLaGente >= 0 ? "Plata que queda en manos de la gente" : "Plata que sale de la gente",
+      porMesYAnio(Math.abs(n.enLaGente) * hoy),
     ],
     ["Inversión privada", unaCifra(n.inversion)],
     ["Locales abiertos", unaCifra(n.locales)],
     ["Empleo privado", unaCifra(n.empleo)],
     ["Confianza (0 a 100)", unaCifra(n.confianza)],
-    ["Vuelve al municipio por más actividad, por mes", plata(Number((n.volvio * hoy).toFixed(1)))],
+    ["Vuelve al municipio por más actividad", porMesYAnio(n.volvio * hoy)],
   ];
   tabla.append(
     ...filas.map(([nombre, valor]) => {

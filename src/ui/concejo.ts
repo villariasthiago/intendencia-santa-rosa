@@ -27,7 +27,7 @@ import { impedimentoDeOrdenanza, negociar, nombreDeOrdenanza } from "../core/jue
 import { buscarObra, cuotaDe } from "../core/obras";
 import { obras, partidos, type Concejal, type Estado, type Ordenanza, type PartidoId, type Resultado } from "../core/tipos";
 import { bancas, boton, crear, plata } from "./dom";
-import { comoViene, cuentaDelPrestamo, explicacionDe, GRUPOS, grupoDe, ORDENANZAS } from "./ordenanzas";
+import { comoViene, cuentaDelPrestamo, explicacionDe, GRUPOS, grupoDe, ORDENANZAS, textoDelVoto } from "./ordenanzas";
 
 /** La mayoría que pide cada ordenanza, con su artículo de la Ley 1597. */
 function textoDeRegla(estado: Estado, ordenanza: Ordenanza, regla: Regla): string {
@@ -258,7 +258,12 @@ function concejales(estado: Estado, ordenanza: Ordenanza, acciones: AccionesDeCo
       crear("strong", c.id === estado.preside ? `${c.nombre} (preside)` : c.nombre),
       crear("p", `Le importa: ${c.interes}. Lealtad: ${estado.lealtades[c.id]}.`),
     );
-    if (!impedimento) fila.append(crear("p", aFavorDe ? "✓ A favor" : "✗ En contra", aFavorDe ? "a-favor" : "en-contra"));
+    if (!impedimento) {
+      fila.append(
+        crear("p", aFavorDe ? "✓ A favor" : "✗ En contra", aFavorDe ? "a-favor" : "en-contra"),
+        crear("p", textoDelVoto(c, estado, ordenanza), "suave cuenta-del-voto"),
+      );
+    }
     const pide = obrasPorVoto(c, estado);
     const libre = disponibles.length >= pide && !estado.compromisos.some((x) => x.concejalId === c.id);
     const aliado = estado.aliados.includes(c.id);

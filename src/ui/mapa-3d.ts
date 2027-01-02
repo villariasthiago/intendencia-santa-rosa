@@ -30,10 +30,6 @@ interface Entorno {
 }
 
 const INICIO = { centro: [-64.2905, -36.6203] as [number, number], zoom: 15.6, giro: -25 };
-const CARTELES: [string, [number, number]][] = [
-  ["Parque Lineal", [-64.2799, -36.6143]],
-  ["Laguna Don Tomás", [-64.3115, -36.6205]],
-];
 const TECHOS = ["#b5532f", "#c98a54", "#d9cdb8", "#8f9a8c", "#a8a39b", "#7d5a4a"];
 const PAREDES = ["#efe3cd", "#e6d3b3", "#f3ede1", "#d8d5c7", "#e9dccb", "#dfc9b0"];
 const COLOR_DE_CALLE = { tierra: "#b08d5b", firme: "#5f5e5d", sinDato: "#a39c92" };
@@ -490,12 +486,6 @@ export const crearVista3D: CrearVista = async (contenedor, capas, alTocar, alFal
   }
   mapa.getCanvas().addEventListener("webglcontextlost", alFallar);
 
-  for (const [nombre, lugar] of CARTELES) {
-    const cartel = document.createElement("div");
-    cartel.className = "cartel";
-    cartel.textContent = nombre;
-    new maplibre.Marker({ element: cartel }).setLngLat(lugar).addTo(mapa);
-  }
   contenedor.append(leyenda());
   cargarPorSectores(mapa, indice, arbolesDe);
 

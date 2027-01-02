@@ -94,21 +94,27 @@ export function interesesDe(
   };
 }
 
-export function votoDe(concejal: Concejal, estado: Estado, ordenanza: Ordenanza): boolean {
+/** Lo que pesa en el voto de un concejal. La pantalla muestra esta misma cuenta. */
+export function cuentaDelVoto(concejal: Concejal, estado: Estado, ordenanza: Ordenanza) {
   const comprometido = estado.compromisos.some(
     (c) => c.concejalId === concejal.id && c.ordenanza === claveDe(ordenanza) && !c.votado,
   );
-  if (comprometido) return true;
   const { pesoAprobacion, pesoInteres, puntosParaVotarAFavor } = config.concejo;
   const { favorece, perjudica } = interesesDe(ordenanza, estado);
   // El PRO sigue a la aprobación más que el resto.
   const peso = concejal.partido === "pro" ? config.concejo.pesoAprobacionDelPro : pesoAprobacion;
-  let puntos = estado.lealtades[concejal.id];
-  puntos += (estado.aprobacion - 50) * peso;
-  if (favorece.includes(concejal.interes)) puntos += pesoInteres;
-  if (perjudica.includes(concejal.interes)) puntos -= pesoInteres;
-  return puntos >= puntosParaVotarAFavor;
+  const lealtad = estado.lealtades[concejal.id];
+  const aprobacion = (estado.aprobacion - 50) * peso;
+  const interes =
+    (favorece.includes(concejal.interes) ? pesoInteres : 0) -
+    (perjudica.includes(concejal.interes) ? pesoInteres : 0);
+  const total = lealtad + aprobacion + interes;
+  const necesita = puntosParaVotarAFavor;
+  return { comprometido, lealtad, aprobacion, interes, total, necesita, aFavor: comprometido || total >= necesita };
 }
+
+export const votoDe = (concejal: Concejal, estado: Estado, ordenanza: Ordenanza): boolean =>
+  cuentaDelVoto(concejal, estado, ordenanza).aFavor;
 
 /**
  * `sinQuorum` indica que, si la oposición no baja al recinto, no se llega a sesionar. Que falte es una

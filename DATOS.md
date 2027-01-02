@@ -349,3 +349,14 @@ descuenta las tarjetas de tierra repetidas.
 | Obras barriales (1.000) | 52 % | 57 % |
 | Mixta (1.000) | 18 % | 23 % |
 | Gasto y deuda (300) | 0 % | 0 % |
+
+## F2. Que se entienda (2/1/2027)
+- **Gasto por área, por año y por mes:** sale de `ORGANIGRAMA.md` (Presupuesto 2027, Ordenanza 7283/2026). Lo que no es sueldos
+  es el mismo monto de `src/data/areas.json`. La Tesorería va dentro de Hacienda.
+- **Qué hace cada área y cada dirección** (`src/data/funciones.json`): **resumen del juego**, escrito a partir del nombre y el gasto.
+  El articulado de la Ordenanza 7021/2024 no se pudo leer
+  (https://concejosantarosa.gob.ar/normativas/ordenanza-7021-2024 no trae el texto).
+- **Por qué es de la Provincia:** campos `porque` y `fuente` de cada reclamo ajeno en `src/data/reclamos.json`, tomados de
+  `PROBLEMAS-2026.md`. Donde el motivo no está documentado, la pantalla lo dice. Que la policía es provincial es conocimiento general, no
+  sale de esas notas.
+- **Reglas:** F2 no cambia ninguna; los porcentajes de reelección de las estrategias de R5b quedan como en F1.

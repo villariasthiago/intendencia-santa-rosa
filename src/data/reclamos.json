@@ -94,6 +94,8 @@
     "anio": 2026,
     "ajeno": true,
     "heredado": true,
+    "porque": "La obra de agua, cloacas y pluviales es provincial: el proyecto lo paga el Consejo Federal de Inversiones.",
+    "fuente": "La Arena, 15/12/2026",
     "opciones": [
       {
         "id": "asistir",
@@ -160,6 +162,8 @@
     "anio": 2026,
     "ajeno": true,
     "heredado": true,
+    "porque": "El acueducto del Río Colorado es provincial y el agua la opera Aguas del Colorado.",
+    "fuente": "Diario Textual, 21/8/2026",
     "opciones": [
       {
         "id": "puntos",
@@ -338,6 +342,8 @@
     "anio": 2026,
     "ajeno": true,
     "heredado": true,
+    "porque": "El pedido se hizo en la Legislatura provincial. El reparto exacto con el municipio no está documentado.",
+    "fuente": "Plan B, 5/11/2026",
     "opciones": [
       {
         "id": "calles",
@@ -404,6 +410,8 @@
     "anio": 2026,
     "ajeno": true,
     "heredado": true,
+    "porque": "Los desagües del sector son una obra provincial. Por qué quedó a cargo de la Provincia no está documentado.",
+    "fuente": "Plan B, 19/11/2026",
     "opciones": [
       {
         "id": "bocas",
@@ -438,6 +446,8 @@
     "anio": 2026,
     "ajeno": true,
     "heredado": true,
+    "porque": "La renovación de las redes se contrató desde la Provincia.",
+    "fuente": "La Pampa Día x Día, 23/6/2026",
     "opciones": [
       {
         "id": "reparar",
@@ -785,6 +795,8 @@
     "base": "opinion",
     "anio": 2026,
     "ajeno": true,
+    "porque": "Dos bloques del Concejo señalan que falta agua. Qué parte le toca a cada uno no está documentado.",
+    "fuente": "Plan B, 16/12/2026",
     "opciones": [
       {
         "id": "cisterna",
@@ -1231,6 +1243,8 @@
     "base": "reclamo",
     "anio": 2026,
     "ajeno": true,
+    "porque": "La policía es provincial, y el pedido fue a las autoridades de la Provincia.",
+    "fuente": "Diario Textual, 22/2/2026",
     "opciones": [
       {
         "id": "luces",
@@ -1326,6 +1340,8 @@
     "base": "hecho",
     "anio": 2026,
     "ajeno": true,
+    "porque": "Son casas que terminó la Provincia después de que Nación las dejara paradas.",
+    "fuente": "La Arena, diciembre de 2026",
     "opciones": [
       {
         "id": "desmalezar",
@@ -1401,6 +1417,8 @@
     "base": "trabajo",
     "anio": 2026,
     "ajeno": true,
+    "porque": "Las calles se cortan por obras sanitarias provinciales.",
+    "fuente": "Plan B, 18/10/2026",
     "opciones": [
       {
         "id": "desvios",
@@ -1471,6 +1489,8 @@
     "anio": 2026,
     "ajeno": true,
     "heredado": true,
+    "porque": "La plata es provincial: la Provincia la anunció para obras pluviales y cloacales.",
+    "fuente": "El Diario, octubre de 2026",
     "opciones": [
       {
         "id": "reunion",
@@ -1601,6 +1621,8 @@
     "anio": 2024,
     "heredado": true,
     "ajeno": true,
+    "porque": "El predio se usa por convenio con la concesionaria del ferrocarril. Quién es hoy titular del suelo falta verificarlo.",
+    "fuente": "Plan B, 26/10/2024",
     "opciones": [
       {
         "id": "antecedentes",

@@ -457,7 +457,7 @@ Comprobado el 2/1/2027 con el motor (commit 3cdab94).
 **Pruebas:** con drenaje bien hecho no se inunda en 300 partidas; ningún barrio repite pedido de asfalto; reclamar sin ayudar
 pierde más aprobación que hacer las dos cosas; recortar y concesionar nunca ahorra más que el gasto de lo que queda en pie.
 
-### F2. Que se entienda
+### F2. Que se entienda (hecha)
 Solo textos, cuentas a la vista y dibujo. No cambia ninguna regla.
 
 1. **Mapa:** sacar los carteles fijos "Parque Lineal" y "Laguna Don Tomás". Las zonas se siguen tocando.

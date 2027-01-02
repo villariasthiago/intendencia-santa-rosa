@@ -1216,14 +1216,6 @@ label {
 #mapa .leaflet-bottom {
   bottom: var(--tapa-abajo, 0px);
 }
-.cartel {
-  padding: 0.15rem 0.5rem;
-  border-radius: 4px;
-  background: rgb(255 255 255 / 90%);
-  font-size: 14px;
-  font-weight: 600;
-  pointer-events: none;
-}
 #mapa .leaflet-bar a,
 #mapa .maplibregl-ctrl-group button {
   width: 44px;
@@ -1976,5 +1968,56 @@ button.dato {
 @media (max-width: 999px) {
   [data-juego="campania"] #panel {
     bottom: 0;
+  }
+}
+
+/* Pedírselo a la Provincia: de a dos, para que entre todo. */
+.provincia {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.provincia h3 {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 1rem;
+}
+.provincia > button:only-of-type {
+  grid-column: 1 / -1;
+}
+.por-que {
+  font-size: 14px;
+}
+.cuenta-del-voto {
+  font-size: 14px;
+}
+/* Plata por año y qué hace cada área. */
+.por-anio,
+.que-hace {
+  display: block;
+  font-size: 14px;
+  color: var(--suave);
+}
+.area .que-hace,
+.area .del-area {
+  grid-column: 1 / -1;
+}
+.del-area {
+  font-size: 14px;
+}
+@media (max-width: 999px) and (max-height: 700px) {
+  .reclamo > * + * {
+    margin-top: 0.2rem;
+  }
+  #panel .opciones-de-reclamo,
+  .provincia {
+    gap: 4px;
+  }
+  #panel .provincia button {
+    padding: 4px 8px;
+    line-height: 1.1;
+  }
+  .provincia h3 {
+    font-size: 14px;
   }
 }

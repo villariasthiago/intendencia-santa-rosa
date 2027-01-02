@@ -1,11 +1,11 @@
 /** La lista del Concejo: en qué grupo va cada ordenanza, qué es y cómo viene la votación. Sin DOM. */
 import { prestamoDe } from "../core/caja";
-import { votar, votosNecesarios, reglaDe } from "../core/concejo";
+import { cuentaDelVoto, votar, votosNecesarios, reglaDe } from "../core/concejo";
 import { config } from "../core/config";
 import { impedimentoDeOrdenanza } from "../core/juego";
 import { buscarObra } from "../core/obras";
 import { tocaPresupuesto } from "../core/presupuesto";
-import { obras, type Estado, type Ordenanza } from "../core/tipos";
+import { obras, type Concejal, type Estado, type Ordenanza } from "../core/tipos";
 
 export const ORDENANZAS: Ordenanza[] = [
   { tipo: "presupuesto", suba: false },
@@ -68,4 +68,27 @@ export function cuentaDelPrestamo(mes: number) {
   const { monto, cuota } = prestamoDe(mes);
   const { cuotas } = config.prestamo;
   return { monto, cuota, cuotas, total: cuota * cuotas };
+}
+
+const DE_QUE: Record<string, string> = {
+  ambiente: "el ambiente",
+  comercio: "el comercio",
+  cuentas: "las cuentas",
+  obras: "las obras",
+  servicios: "los servicios",
+};
+const numero = (n: number) => Math.abs(n).toLocaleString("es-AR", { maximumFractionDigits: 1 });
+const termino = (n: number, que: string) => (n === 0 ? "" : ` ${n < 0 ? "−" : "+"} ${que} ${numero(n)}`);
+
+/** "Lealtad 58 + tu aprobación 2,5 + le importa el comercio 15 = 75,5. Vota a favor desde 50." */
+export function textoDelVoto(c: Concejal, e: Estado, o: Ordenanza): string {
+  const v = cuentaDelVoto(c, e, o);
+  if (v.comprometido) return "Vota a favor: le prometiste una obra a cambio.";
+  const total = `${v.total < 0 ? "−" : ""}${numero(v.total)}`;
+  const cuenta =
+    `Lealtad ${numero(v.lealtad)}` +
+    termino(v.aprobacion, "tu aprobación") +
+    termino(v.interes, `le importa ${DE_QUE[c.interes] ?? c.interes}`) +
+    ` = ${total}. Vota a favor desde ${v.necesita}.`;
+  return v.aFavor ? cuenta : `${cuenta} Le faltan ${numero(v.necesita - v.total)}.`;
 }

@@ -28,6 +28,9 @@ export interface PlantillaReclamo {
   anio: number;
   /** No lo resuelve el municipio solo. */
   ajeno?: boolean;
+  /** Por qué no depende solo del municipio, y de dónde sale. */
+  porque?: string;
+  fuente?: string;
   /** Sale en los primeros meses. */
   heredado?: boolean;
   /** No entra en la agenda: llega con los temporales. */

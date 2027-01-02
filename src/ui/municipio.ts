@@ -25,13 +25,15 @@ import {
   type Unidad,
 } from "../core/municipio";
 import { partidos, type Estado } from "../core/tipos";
+import funciones from "../data/funciones.json";
 import type { Contexto } from "./contexto";
 import { boton, crear, plata } from "./dom";
+import { gastoTotal, porAnioYMes, porMesYAnio, textoDelArea } from "./gasto";
 
 let abierta: string | undefined;
 let porCerrar: string | undefined;
 
-const millones = (n: number) => plata(Number(n.toFixed(1)));
+const queHace = (de: Record<string, string>, id: string) => (de[id] ? [crear("p", de[id], "que-hace")] : []);
 
 function medida(texto: string, detalle: string, hecha: boolean, nombre: string, hacer: () => void) {
   const caja = crear("article", "", "medida-de-planta");
@@ -50,7 +52,7 @@ function planta(e: Estado, ctx: Contexto) {
     crear("h3", "Planta"),
     medida(
       "Contratos temporarios",
-      `No renovarlos ahorra ${millones(personalTotal() * c.temporariosDeTodaLaPlanta * hoy)} por mes ya. ` +
+      `No renovarlos ahorra ya ${porMesYAnio(personalTotal() * c.temporariosDeTodaLaPlanta * hoy)}. ` +
         "Conflicto gremial medio.",
       m.temporarios !== undefined,
       "No renovar",
@@ -58,7 +60,7 @@ function planta(e: Estado, ctx: Contexto) {
     ),
     medida(
       "Vacantes y jubilaciones",
-      `Congelarlas ahorra de a poco, hasta ${millones(personalTotal() * c.congelarMaximo * hoy)} por mes. ` +
+      `Congelarlas ahorra de a poco, hasta ${porMesYAnio(personalTotal() * c.congelarMaximo * hoy)}. ` +
         "Conflicto bajo.",
       m.congelado !== undefined,
       "Congelar",
@@ -66,8 +68,8 @@ function planta(e: Estado, ctx: Contexto) {
     ),
     medida(
       "Retiros voluntarios",
-      `Cuestan ${millones(costoDeRetiros())} al ofrecerlos y después ahorran ` +
-        `${millones(personalTotal() * c.retiros * hoy)} por mes.`,
+      `Cuestan ${plata(Number(costoDeRetiros().toFixed(1)))} al ofrecerlos y después ahorran ` +
+        `${porMesYAnio(personalTotal() * c.retiros * hoy)}.`,
       m.retiros !== undefined,
       "Ofrecer retiros",
       () => ctx.aplicar(retirosVoluntarios(e)),
@@ -90,7 +92,7 @@ function filaDeCargo(e: Estado, ctx: Contexto, id: string) {
   const notas: string[] = [];
   if (!c.removible) notas.push("no se puede remover");
   else {
-    notas.push(`${millones(ahorroDe(c) * factorDePrecios(e.mes))} por mes`);
+    notas.push(porMesYAnio(ahorroDe(c) * factorDePrecios(e.mes)));
     if (c.deCarrera) notas.push("de carrera: vuelve a su puesto y se ahorra la diferencia");
     const partido = aliadoDe(e, c);
     if (partido) notas.push(`de ${partidos.find((p) => p.id === partido)!.nombre}, aliado`);
@@ -114,7 +116,11 @@ function filaDeCargo(e: Estado, ctx: Contexto, id: string) {
 function filaDeDireccion(e: Estado, ctx: Contexto, u: Unidad, d: Direccion) {
   const m = municipioDe(e);
   const caja = crear("article", "", "direccion");
-  caja.append(crear("h4", d.nombre), crear("p", `${plata(d.gasto)} por año, presupuestado.`, "suave"));
+  caja.append(
+    crear("h4", d.nombre),
+    ...queHace(funciones.direcciones, d.id),
+    crear("p", `${porAnioYMes(d.gasto)}, presupuestado.`, "suave"),
+  );
   const nombreDe = (id: string) => u.direcciones.find((x) => x.id === id)!.nombre;
   if (m.cierres[d.id] !== undefined) {
     const meses = config.municipio.mesesDeDisponibilidad - (e.mes - m.cierres[d.id]);
@@ -213,11 +219,12 @@ function unidad(e: Estado, ctx: Contexto, u: Unidad) {
     u.id === "concejo"
       ? "No depende de vos"
       : [`${mios.length} cargos`, vacantes ? `${vacantes} vacantes` : ""].filter(Boolean).join(", ");
-  cabeza.append(crear("strong", u.nombre), crear("span", `${plata(u.gasto)} por año · ${resumen}`));
+  cabeza.append(crear("strong", u.nombre), crear("span", `${porAnioYMes(u.gasto)} · ${resumen}`));
   caja.append(cabeza);
   if (!abierto) return caja;
 
   const adentro = crear("div", "", "adentro");
+  adentro.append(...queHace(funciones.areas, u.id), ...textoDelArea(u.id).map((t) => crear("p", t, "del-area")));
   if (u.id === "concejo") {
     adentro.append(crear("p", "El Concejo es otro poder: lo que gasta no lo decide el intendente."));
   }
@@ -243,7 +250,7 @@ function unidad(e: Estado, ctx: Contexto, u: Unidad) {
       adentro.append(
         crear(
           "p",
-          `Gasto de personal centralizado (Tesorería General): ${plata(d.gasto)} por año. ` +
+          `Gasto de personal centralizado (Tesorería General): ${porAnioYMes(d.gasto)}. ` +
             "Puede incluir personal de toda la municipalidad: no se recorta.",
           "estado",
         ),
@@ -262,7 +269,8 @@ export function seccionDeMunicipio(e: Estado, ctx: Contexto) {
   const resumen = crear("p", "", "saldo");
   resumen.append(
     crear("span", ahorro >= 0 ? "La estructura gasta menos, por mes" : "La estructura gasta más, por mes"),
-    crear("strong", millones(Math.abs(ahorro)), ahorro >= 0 ? "sube" : "baja"),
+    crear("strong", plata(Number(Math.abs(ahorro).toFixed(1))), ahorro >= 0 ? "sube" : "baja"),
+    crear("span", `${plata(Number((Math.abs(ahorro) * 12).toFixed(1)))} por año`, "despues"),
   );
   const perdida = perdidaPorServicios(e);
   seccion.append(
@@ -280,6 +288,7 @@ export function seccionDeMunicipio(e: Estado, ctx: Contexto) {
     ),
     planta(e, ctx),
     crear("h3", "Estructura"),
+    crear("p", `Todo el municipio, Presupuesto 2027: ${porAnioYMes(gastoTotal)}.`, "estado"),
     crear("p", "Intendente: vos. Los cargos los ponés y sacás vos, sin Concejo (Ley 1597, art. 67 inc. 14).", "intendente"),
     ...unidades.map((u) => unidad(e, ctx, u)),
     boton(
@@ -291,7 +300,7 @@ export function seccionDeMunicipio(e: Estado, ctx: Contexto) {
     crear(
       "p",
       "Gasto y cargos: Presupuesto 2027 (Ordenanza 7283/2026). Sueldos, reparto de cargos, ahorros y conflicto " +
-        "son ficticios.",
+        "son ficticios. Qué hace cada área es un resumen del juego, no el texto de la Ordenanza 7021/2024.",
       "suave",
     ),
   );

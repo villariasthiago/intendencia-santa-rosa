@@ -6,7 +6,7 @@ import { ayudarDeNuevo } from "../core/juego";
 import { ayudaDe, costoDe, esperaServicio, plantillaDe } from "../core/reclamos";
 import type { Estado, Reclamo } from "../core/tipos";
 import type { Contexto } from "./contexto";
-import { conLasDos, opcionesDe, porUrgencia, salidasDe, sinAyudar, type Decision } from "./decisiones";
+import { conLasDos, esDeLaProvincia, opcionesDe, porUrgencia, salidasDe, sinAyudar, type Decision } from "./decisiones";
 import { boton, crear, meses, plata } from "./dom";
 import { icono } from "./iconos";
 import { enMarcha, motivoDeVuelta, sinDecidir } from "./linea";
@@ -85,10 +85,20 @@ function marcar(r: Reclamo, d: Decision, ctx: Contexto) {
 
 function opciones(e: Estado, r: Reclamo, ctx: Contexto) {
   const lista = crear("div", "", "opciones-de-reclamo");
-  for (const d of opcionesDe(e, r)) {
+  const botonDeOpcion = (d: Decision) => {
     const b = opcion(e, `opcion:${r.id}:${d.id}`, d.titulo, d.costo, d.aprobacion, d.plazo, () => marcar(r, d, ctx));
     b.setAttribute("aria-pressed", String(estaMarcada(r, d)));
-    lista.append(b);
+    return b;
+  };
+  const todas = opcionesDe(e, r);
+  lista.append(...todas.filter((d) => !d.provincia).map(botonDeOpcion));
+  const pedidos = todas.filter((d) => d.provincia);
+  if (pedidos.length) {
+    const bloque = crear("div", "", "provincia");
+    bloque.setAttribute("role", "group");
+    bloque.setAttribute("aria-label", "Pedírselo a la Provincia");
+    bloque.append(crear("h3", "Pedírselo a la Provincia"), ...pedidos.map(botonDeOpcion));
+    lista.append(bloque);
   }
   if (plantillaDe(r).tipo === "calles de tierra" && deTierra[r.barrio]) {
     const b = boton("", () => ctx.asfaltar(r.barrio), "opcion", `opcion:${r.id}:cuadras`);
@@ -175,7 +185,7 @@ function salidas(e: Estado, r: Reclamo, ctx: Contexto) {
   return caja;
 }
 
-/** La hoja que sube con Rechazar, Patear y Derivar. */
+/** La hoja que sube con Rechazar y Patear. */
 export function menuDeDecirQueNo(e: Estado, ctx: Contexto) {
   const r = e.reclamos.find((x) => x.id === menuDeSalidas && !x.arreglo);
   if (!r) return;
@@ -203,10 +213,17 @@ function tarjeta(e: Estado, r: Reclamo, ctx: Contexto) {
   if (r.gravedad !== "nuevo") siNo.append(crear("b", `${GRAVEDAD[r.gravedad]}. `, "gravedad"));
   siNo.append(`Si no hacés nada: −${config.reclamos.castigo[r.gravedad]} por mes${empeora}.`);
   t.append(crear("p", p.descripcion, "descripcion"), siNo, opciones(e, r, ctx));
+  const porque = p.porque ? crear("p", `${p.porque} (${p.fuente})`, "por-que") : undefined;
+  // En compu va a la vista; en el celular no entra, así que queda a un toque.
+  if (porque && !ctx.celu) t.insertBefore(porque, t.querySelector(".si-no"));
   const datos = crear("details", "", "mas-datos");
-  const titulo = crear("summary", "Más datos");
+  const tituloDeDatos = !porque || !ctx.celu
+    ? "Más datos"
+    : esDeLaProvincia(r) ? "Por qué es de la Provincia y más" : "Por qué no depende solo de vos y más";
+  const titulo = crear("summary", tituloDeDatos);
   titulo.dataset.foco = `datos:${r.id}`;
-  datos.append(titulo, crear("p", p.descripcion, "solo-baja"), crear("p", `${ORIGEN[p.base]} en ${p.anio}.`, "suave"));
+  datos.append(titulo, ...(porque && ctx.celu ? [porque] : []));
+  datos.append(crear("p", p.descripcion, "solo-baja"), crear("p", `${ORIGEN[p.base]} en ${p.anio}.`, "suave"));
   t.append(datos);
   if (!ctx.celu) t.append(salidas(e, r, ctx), confirmar(e, r, ctx));
   return t;
@@ -244,7 +261,7 @@ export function reclamoEnMarcha(e: Estado, r: Reclamo, ctx: Contexto) {
   } else {
     donde.append(`${r.barrio} (sin ubicación en el mapa)`);
   }
-  const que = r.derivado && r.arreglo!.gestion ? "En la Provincia" : r.arreglo!.gestion ? "En gestión" : "En obra";
+  const que = r.derivado && r.arreglo!.gestion ? "Nota en la Provincia" : r.arreglo!.gestion ? "En gestión" : "En obra";
   t.append(titulo, donde, crear("p", `${que}: falta ${meses(r.arreglo!.mesesRestantes)}.`, "estado"));
   if (r.arreglo!.gestion && esperaServicio(r)) t.append(ayudaMientras(e, r, ctx));
   return t;
