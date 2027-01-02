@@ -10,7 +10,7 @@ import { abrirSector, superficie, type Compacto } from "../maqueta/edificios";
 import { unirPorNombre, type Calle } from "../maqueta/entorno";
 import { sectorDe, sectoresEn, ZONA } from "../maqueta/zona";
 import { poligonosDe as poligonosDeUno } from "./lugares";
-import { cargarGeo, PLAZA_SIN_NOMBRE, vestirMarcador, type CrearVista, type Vista } from "./vista";
+import { cargarGeo, corrimiento, crearRotulo, PLAZA_SIN_NOMBRE, vestirMarcador, type CrearVista, type Vista } from "./vista";
 
 // MapLibre prepara los datos en segundo plano con un archivo aparte, que Vite tiene que publicar.
 maplibre.setWorkerUrl(archivoAuxiliar);
@@ -486,6 +486,9 @@ export const crearVista3D: CrearVista = async (contenedor, capas, alTocar, alFal
   const limites = (puntos: Punto[]) =>
     puntos.reduce((caja, p) => caja.extend(p), new maplibre.LngLatBounds(puntos[0], puntos[0]));
 
+  const cartelDelBarrio = crearRotulo();
+  const rotulo = new maplibre.Marker({ element: cartelDelBarrio, anchor: "bottom", offset: [0, -8] });
+
   let libre = { top: 0, right: 0, bottom: 0, left: 0 };
 
   const vista: Vista = {
@@ -500,6 +503,14 @@ export const crearVista3D: CrearVista = async (contenedor, capas, alTocar, alFal
       mapa.setFilter("barrio-elegido", es(barrio));
       mapa.setFilter("barrio-elegido-borde", es(barrio));
       mapa.setFilter("zona-elegida", es(zona));
+    },
+    rotular(nombre, punto) {
+      if (!nombre || !punto) return void rotulo.remove();
+      cartelDelBarrio.firstElementChild!.textContent = nombre;
+      rotulo.setLngLat(punto).addTo(mapa);
+      const hasta = mapa.getContainer().clientWidth - libre.right;
+      const dx = corrimiento(mapa.project(punto).x, cartelDelBarrio.offsetWidth, libre.left, hasta);
+      rotulo.setOffset([dx, -8]);
     },
     acercarA(puntos, zoomMaximo, margen) {
       // Sin giro ni inclinación explícitos, MapLibre vuelve a mirar desde arriba.

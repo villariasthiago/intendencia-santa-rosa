@@ -21,7 +21,10 @@ Al terminar, marcar la casilla.
 - [x] R4c. Organigrama y planta
 - [x] R4d. Reelección
 - [x] R5b. Equilibrio final
-- [ ] M3 y M4. Mapa 3D (M1 y M2 hechas; ver la sección M)
+- [x] E1. Nombre del barrio en el mapa
+- [ ] E2. Tu electorado y la reelección
+- [ ] E3. Asfaltar cuadra por cuadra (reemplaza a M4)
+- [ ] M3. Detalle del mapa 3D (ver la sección M)
 
 ## R1. Reglas legales
 - Leer la Constitución de La Pampa, la ley de municipios y los apuntes de derecho público.
@@ -174,9 +177,9 @@ Ciudad en 3D con contornos reales y dibujo propio (MapLibre). No copiar el aspec
 - **M2b. Pasarlo al juego (hecha):** el 3D es el mapa del juego, con la misma interfaz `Mapa`. El mapa
   simple queda para equipos sin WebGL y se sacó la vista con imágenes de OpenStreetMap.
 - **M3. Detalle:** techos, calles de tierra y obras que se ven al terminarlas.
-- **M4. Obras por cuadra:** elegir qué calle asfaltar. Cambia reglas y costos: mostrar un plan aparte.
+- **M4. Obras por cuadra:** pasó a ser E3.
 
-No empezar M3 ni M4 sin el OK.
+No empezar M3 sin el OK.
 
 ## D. Diseño nuevo de la pantalla
 Reglas, medidas y pruebas en DISENO.md. Aprobado por Thiago el 30/12/2026.
@@ -371,6 +374,40 @@ Fuente: ORGANIGRAMA.md. No volver a buscar cargos ni montos.
 ## R5b. Equilibrio final
 - Volver a equilibrar la partida completa y repetir las pruebas de R4.
 - Revisar en celular (360 px).
+
+## E. Barrios, electorado y cuadras
+Aprobadas por Thiago el 2/1/2027. De a una, en este orden. Los efectos y puntajes son ficticios y van en `config.json`.
+
+### E1. Nombre del barrio en el mapa (hecha)
+- Al tocar un barrio, o elegirlo en la lista, aparece su nombre en un cartel. En el mapa 3D y en el simple.
+- Si el marcador elegido ya dice ese barrio, el cartel no se repite.
+
+### E2. Tu electorado y la reelección
+- Indicador nuevo de 0 a 100, "Tu electorado", al lado de la aprobación general. Se mueve al cerrar cada mes.
+- **Suma:** bajar o eliminar tasas, cerrar con superávit, recortar gasto y cargos políticos, concesionar servicios,
+  simplificar trámites, y que crezcan el empleo y la actividad.
+- **Resta:** subir tasas, déficit o caja en rojo, agrandar áreas, tomar préstamos, un año sin ninguna reforma, y que
+  caigan el empleo y la actividad.
+- Base de ideas: Pacto de Mayo (cuentas equilibradas, menos gasto, menos impuestos y trámites más simples). Anotar la
+  fuente en DATOS.md. No poner frases de personas reales.
+- **Mes 48:** con el electorado conforme, te vota completo; si no, una parte se queda en su casa aunque la aprobación sea
+  alta. La pantalla final muestra qué medidas sumaron y cuáles restaron.
+- Que no cuente dos veces lo que ya pesa en `reeleccion` (actividad y cuentas): repartirlo entre los dos.
+- Recortar de más sigue bajando la aprobación general: para ganar hacen falta las dos cosas.
+- **Pruebas:** con la misma aprobación, gobernar con reformas saca más votos que gastar y endeudarse; la estrategia
+  liberal no pasa del 86 % de reelecciones que tiene hoy; una partida guardada vieja abre con un valor inicial.
+
+### E3. Asfaltar cuadra por cuadra
+- Se tocan las cuadras de tierra en el mapa, se ve el costo total y se confirma. Al terminar, cambian de color.
+- **Costo:** $26 millones por cuadra (presupuesto 2027: 100 cuadras por $2.600 millones, en RECAUDACION.md).
+- **Ritmo:** hasta 8 por mes, valor de juego parecido a esas 100 al año.
+- **Efecto:** cada cuadra suma un poco de aprobación. Los reclamos por calles de tierra se cierran cuando el barrio llega a
+  un porcentaje asfaltado, que va en `config.json`.
+- Reemplaza al "Plan de pavimento". Las partidas guardadas que lo tengan en marcha o prometido en el Concejo lo terminan.
+- **Datos:** qué calle es de tierra sale de OpenStreetMap, no es oficial; decirlo en pantalla. Hay tramos que miden varias
+  cuadras: cortarlos en las esquinas con un script antes de programar lo demás, y mostrar el resultado.
+- Las calles sin dato no se ofrecen para asfaltar.
+- Con el mapa simple también se tiene que poder elegir cuadras.
 
 ## Planes anotados
 - **D1:** `temas.ts`, `iconos.ts`, `linea.ts` (sin DOM) y `marco.ts` (barras, menú, panel u hoja, línea de meses).

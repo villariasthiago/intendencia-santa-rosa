@@ -31,6 +31,8 @@ export interface Vista {
   /** Lleva el centro a la parte libre. Se usa al abrir la vista. */
   centrar(): void;
   resaltar(barrio?: string, zona?: string): void;
+  /** Cartel con el nombre del barrio elegido; sin datos, lo saca. */
+  rotular(nombre?: string, punto?: Punto): void;
   acercarA(puntos: Punto[], zoomMaximo: number, margen: number): void;
   irA(punto: Punto): void;
   poner(marcador: Marcador, punto: Punto, elegido: boolean, alTocar: () => void): void;
@@ -51,6 +53,23 @@ export async function cargarGeo(capa: string): Promise<FeatureCollection> {
   const respuesta = await fetch(`${import.meta.env.BASE_URL}geo/${capa}.geojson`);
   if (!respuesta.ok) throw new Error(`No se pudo cargar ${capa}: ${respuesta.status}`);
   return respuesta.json();
+}
+
+/** Cartel del barrio elegido, igual en las dos vistas. No tapa los toques. */
+export function crearRotulo(): HTMLElement {
+  const elemento = document.createElement("div");
+  elemento.className = "rotulo-de-barrio";
+  elemento.append(document.createElement("b"));
+  return elemento;
+}
+
+/** Cuánto correr el cartel para que no quede debajo del panel ni cortado en el borde. */
+export function corrimiento(x: number, anchoDelCartel: number, desde: number, hasta: number): number {
+  // Si el punto no está a la vista, el cartel tampoco.
+  if (x < desde || x > hasta) return 0;
+  const medio = anchoDelCartel / 2 + 8;
+  if (hasta - desde < medio * 2) return 0;
+  return Math.max(desde + medio, Math.min(hasta - medio, x)) - x;
 }
 
 /** Figura y texto accesible de un marcador: iguales en las dos vistas. */

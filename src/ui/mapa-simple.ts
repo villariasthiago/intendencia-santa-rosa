@@ -2,7 +2,7 @@
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { Punto } from "../core/geo";
-import { cargarGeo, PLAZA_SIN_NOMBRE, vestirMarcador, type CrearVista } from "./vista";
+import { cargarGeo, corrimiento, crearRotulo, PLAZA_SIN_NOMBRE, vestirMarcador, type CrearVista } from "./vista";
 
 const ZOOM_CALLES_CHICAS = 14;
 
@@ -100,6 +100,14 @@ export const crearVistaSimple: CrearVista = async (contenedor, capas, alTocar) =
   let barrioElegido: string | undefined;
   let zonaElegida: string | undefined;
 
+  const cartelDelBarrio = crearRotulo();
+  const rotulo = L.marker([0, 0], {
+    icon: L.divIcon({ className: "sin-tamano", html: cartelDelBarrio, iconSize: [0, 0] }),
+    interactive: false,
+    keyboard: false,
+    zIndexOffset: 9000,
+  });
+
   let tapado = { arriba: 0, derecha: 0, abajo: 0, izquierda: 0 };
   /** Corre el mapa para que el centro quede en la parte libre. */
   const centrar = () =>
@@ -120,6 +128,15 @@ export const crearVistaSimple: CrearVista = async (contenedor, capas, alTocar) =
       zonaElegida = zona;
       if (barrio) barrios.get(barrio)?.setStyle(BARRIO_ELEGIDO);
       if (zona) zonas.get(zona)?.setStyle(ZONA_ELEGIDA);
+    },
+    rotular(nombre, punto) {
+      if (!nombre || !punto) return void rotulo.remove();
+      cartelDelBarrio.firstElementChild!.textContent = nombre;
+      rotulo.setLatLng(aLatLng(punto)).addTo(mapa);
+      const { x } = mapa.latLngToContainerPoint(aLatLng(punto));
+      const hasta = mapa.getContainer().clientWidth - tapado.derecha;
+      const dx = corrimiento(x, cartelDelBarrio.offsetWidth, tapado.izquierda, hasta);
+      cartelDelBarrio.style.marginLeft = `${dx}px`;
     },
     acercarA(puntos, zoomMaximo, margen) {
       mapa.fitBounds(L.latLngBounds(puntos.map(aLatLng)), {

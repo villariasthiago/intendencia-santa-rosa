@@ -60,22 +60,35 @@ export async function crearMapa(
   let vista: Vista | undefined;
   let modo: Modo = "3d";
   let cambiando = false;
+  /** Sube con cada vista que se abre: un aviso de una vista ya cerrada no cuenta. */
+  let turno = 0;
   let tapado: Margenes = { arriba: 0, derecha: 0, abajo: 0, izquierda: 0 };
   let centrado = false;
   let barrioElegido: string | undefined;
   let zonaElegida: string | undefined;
+  let puntoDelNombre: Punto | undefined;
   const puestos = new Map<string, Puesto>();
 
-  function marcar(barrio?: string, zona?: string) {
+  /** El nombre va donde se tocó o, si se eligió de la lista, en el medio del barrio. */
+  function marcar(barrio?: string, zona?: string, tocado?: Punto) {
     barrioElegido = barrio;
     zonaElegida = zona;
+    puntoDelNombre = barrio ? (tocado ?? lugares.centroDe(barrio)) : undefined;
     vista?.resaltar(barrio, zona);
+    rotular();
+  }
+
+  /** El marcador elegido ya dice el barrio: ahí no se repite. */
+  function rotular() {
+    const repetido = [...puestos.values()].some((p) => p.elegido && p.marcador.barrio === barrioElegido);
+    if (repetido || !puntoDelNombre) vista?.rotular();
+    else vista?.rotular(barrioElegido, puntoDelNombre);
   }
 
   function tocar({ punto, plaza, zona: tocada }: Toque) {
     const barrio = lugares.barrioEn(punto);
     const zona = tocada ?? lugares.zonaEn(punto);
-    marcar(barrio, zona);
+    marcar(barrio, zona, punto);
     alElegir({ barrio, plaza, zona });
   }
 
@@ -83,6 +96,7 @@ export async function crearMapa(
 
   async function abrir(quiero: Modo): Promise<void> {
     cambiando = true;
+    const mio = ++turno;
     botonDeVista.disabled = true;
     vista?.destruir();
     vista = undefined;
@@ -91,7 +105,10 @@ export async function crearMapa(
     lienzo.replaceChildren(hoja);
     try {
       const crear = await VISTAS[quiero]();
-      vista = await crear(hoja, capas, tocar, () => void abrir("simple"));
+      vista = await crear(hoja, capas, tocar, () => {
+        // Al cerrar el 3D también se pierde su WebGL: eso no es una falla.
+        if (mio === turno) void abrir("simple");
+      });
       modo = quiero;
     } catch (error) {
       if (quiero === "simple") throw error;
@@ -104,6 +121,7 @@ export async function crearMapa(
     vista.centrar();
     vista.resaltar(barrioElegido, zonaElegida);
     for (const p of puestos.values()) poner(p);
+    rotular();
     botonDeVista.textContent = modo === "3d" ? "Mapa simple" : "Mapa 3D";
     botonDeVista.hidden = false;
     botonDeVista.disabled = false;
@@ -150,6 +168,7 @@ export async function crearMapa(
         vista?.quitar(clave);
         puestos.delete(clave);
       }
+      rotular();
     },
     encuadrarMarcadores() {
       if (puestos.size > 0) vista?.acercarA([...puestos.values()].map((p) => p.punto), 15, 28);

@@ -1,6 +1,7 @@
 /** Qué barrio o zona hay en un punto, y dónde va cada marcador. Sin DOM: lo usan las dos vistas. */
 import type { Feature } from "geojson";
-import { puntoDeZona, puntoEnBarrio, puntoEnPoligonos, type Poligono, type Punto } from "../core/geo";
+import { puntoDeZona, puntoEnBarrio, puntoInterior, puntoEnPoligonos, type Poligono, type Punto } from "../core/geo";
+import { superficie } from "../maqueta/edificios";
 
 export function poligonosDe({ geometry: g }: Feature): Poligono[] {
   if (g.type === "Polygon") return [g.coordinates as Poligono];
@@ -21,6 +22,12 @@ export function crearLugares(barrios: Feature[], zonas: Feature[]) {
     barrioEn: (punto: Punto) =>
       [...poligonos].find(([, p]) => puntoEnPoligonos(punto, p))?.[0],
     zonaEn: (punto: Punto) => bordes.find(([, p]) => puntoEnPoligonos(punto, p))?.[0],
+    /** Dónde va el nombre de un barrio: adentro de su parte más grande. */
+    centroDe(nombre: string): Punto | undefined {
+      const partes = poligonos.get(nombre);
+      if (!partes?.length) return undefined;
+      return puntoInterior(partes.reduce((a, b) => (superficie(b[0]) > superficie(a[0]) ? b : a)));
+    },
     /** Punto de un marcador; los de toda la ciudad o de lugares sin ubicación no tienen. */
     puntoDe(lugar: string, semilla: number): Punto | undefined {
       const barrio = poligonos.get(lugar);

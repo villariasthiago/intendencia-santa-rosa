@@ -1281,6 +1281,29 @@ label {
   border-color: var(--oro);
   transform: scale(1.15);
 }
+/* Nombre del barrio tocado: el mismo cartel que un marcador elegido. */
+.rotulo-de-barrio {
+  z-index: 9;
+  pointer-events: none;
+}
+.sin-tamano .rotulo-de-barrio {
+  position: absolute;
+  bottom: 8px;
+  left: 0;
+  transform: translateX(-50%);
+}
+.rotulo-de-barrio b {
+  display: block;
+  padding: 6px 14px;
+  border: 3px solid var(--oro);
+  border-radius: 20px;
+  background: var(--barra);
+  color: #fff;
+  font-size: 16px;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: 0 3px 10px rgb(18 56 63 / 45%);
+}
 
 /* Celular */
 @media (max-width: 999px) {
