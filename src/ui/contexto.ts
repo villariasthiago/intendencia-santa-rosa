@@ -28,6 +28,8 @@ export interface Contexto {
   abrirReclamo(r: Reclamo): void;
   /** Elegir sobre el mapa: el barrio de una obra, o las cuadras con "asfalto". */
   elegirEnMapa(que: string): void;
+  /** Encuadra para elegir barrio: toda la ciudad, o el barrio desde el que se vino. */
+  encuadrarParaElegir(): void;
   /** Aplica el arranque de una obra o de unas cuadras y muestra "En marcha". */
   empezarObra(resultado: Resultado): void;
   /** Abre Obras para elegir cuadras en ese barrio. */

@@ -128,6 +128,7 @@ function fila(e: Estado, obra: Obra, ctx: Contexto) {
       }
       abierta = desplegada ? undefined : obra.id;
       ctx.soltarMarcador();
+      if (!desplegada && pideBarrio(obra) && !andando(e, obra)) ctx.encuadrarParaElegir();
     },
     "renglon",
     `fila:${obra.id}`,

@@ -66,7 +66,8 @@ export function indicadores(
   const electorado = dato(
     "electorado",
     String(electoradoDe(e).valor),
-    "tu electorado",
+    crear("span", "tu ", "solo-compu"),
+    "electorado",
     crear("small", `desde ${completo} te vota completo`),
   );
 

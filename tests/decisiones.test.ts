@@ -1,7 +1,7 @@
 /** C3: lo que se puede hacer con un reclamo, antes de confirmar. */
 import { describe, expect, it } from "vitest";
 import { plantillas, type Estado, type Reclamo } from "../src/core/tipos";
-import { opcionesDe, porUrgencia, salidasDe } from "../src/ui/decisiones";
+import { cifrasDe, opcionesDe, porUrgencia, salidasDe } from "../src/ui/decisiones";
 import { estadoDe, partida } from "./ayudas";
 
 const reclamo = (plantillaId: string, extra: Partial<Reclamo> = {}): Reclamo => ({
@@ -38,5 +38,12 @@ describe("decisiones", () => {
   it("ante la Provincia están las tres formas", () => {
     const e = con(reclamo("sin-agua"));
     expect(opcionesDe(e, e.reclamos[0]).map((d) => d.id)).toEqual(["cisterna", "gestionar", "las-dos"]);
+  });
+});
+
+describe("cifras de una opción", () => {
+  it("sin costo dice Gratis y sin efecto no dice aprobación", () => {
+    expect(cifrasDe(0, 0)).toEqual({ costo: "Gratis", aprobacion: "" });
+    expect(cifrasDe(40, -1)).toEqual({ costo: "$40 M", aprobacion: "−1 aprob." });
   });
 });

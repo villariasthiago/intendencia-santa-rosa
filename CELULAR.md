@@ -1,6 +1,6 @@
 # Celular nuevo (etapas C1 a C5)
 
-Escrito el 2/1/2027 sobre el commit 3cdab94. **C1 a C5 están hechas y publicadas.**
+Escrito el 2/1/2027 sobre el commit 3cdab94. **C1 a C6 están hechas.**
 
 Maqueta: https://claude.ai/artifact/2D7VXPGiaYsUQpgpHpbdFX. Votos, aprobación y algunos montos son de ejemplo:
 en el juego salen siempre de `src/core`. Reemplaza lo que DISENO.md dice del celular y del pie. Lo demás de DISENO.md sigue igual.
@@ -10,6 +10,7 @@ en el juego salen siempre de `src/core`. Reemplaza lo que DISENO.md dice del cel
 - [x] C3. Resolver un reclamo sin bajar
 - [x] C4. Obras: con barrio y sin barrio
 - [x] C5. Concejo y Gestión
+- [x] C6. Repaso después de jugarlo
 
 **Orden con PLAN.md:** F1 es de reglas y puede ir antes o después. C1 a C5 van antes de F2, F5, F6, G3 y G4,
 porque esas etapas escriben sobre estas pantallas. No correr dos etapas a la vez.
@@ -115,3 +116,20 @@ están en una sola pestaña.
 El detalle sigue a la derecha.
 
 **Pruebas:** toda ordenanza tiene explicación y grupo; el total a devolver es cuota por cantidad de cuotas.
+
+## C6. Repaso después de jugarlo
+Visto el 2/1/2027 jugando el commit 9c876e0 en 360 × 640, 390 × 844, 844 × 390 y 1366 × 650. Sin cambios de reglas ni de `src/core`.
+
+1. **El mapa queda pegado a una cuadra.** Después de tocar un reclamo, el mapa no vuelve a alejarse. Si se elige una obra de barrio
+   se ven tres manzanas y no hay otro barrio para tocar.
+   - Al empezar a elegir barrio, mostrar toda la ciudad. Si se viene de "Hacer una obra acá", mostrar ese barrio entero.
+   - Con la tarjeta cerrada, tocar "Mapa" otra vez o un botón "Ver toda la ciudad" aleja el mapa y suelta el marcador elegido.
+2. **Cancelar a la vista.** Al elegir barrio o cuadras no hay botón para salir. Agregar una ✕ en el cartel de arriba, que vuelve a Obras.
+3. **Mientras se elige barrio**, los marcadores de reclamos no se muestran: hoy tapan el nombre del barrio tocado.
+4. **Compu, pantalla baja (1366 × 650):** en Reclamos el aviso de la Provincia y las fichas dejan a la vista una sola opción.
+   Pasar el aviso a un renglón con enlace, en lugar de texto y botón.
+5. **Textos:** "$0 M" pasa a "Gratis" y "+0 aprob." no se muestra. En el celular, "tu electorado" pasa a "electorado", que entra en un renglón.
+6. **Reclamos en celular:** separar las filas, que hoy están pegadas, y usar el mismo renglón corto del punto 4.
+
+**Pruebas:** después de ver un reclamo, elegir una obra muestra toda la ciudad; la ✕ vuelve a Obras sin gastar; en 1366 × 650 se ven
+al menos dos opciones enteras y el botón de confirmar.

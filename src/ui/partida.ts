@@ -122,6 +122,7 @@ export function iniciarPartida(mapa: Mapa, lugar: HTMLElement) {
   };
 
   function ir(nueva: Pantalla) {
+    if (nueva.seccion && nueva.seccion !== "obras") barrioParaObra = undefined;
     // Lo elegido se conserva al pasar del mapa a la lista de cuadras y al revés.
     if (nueva.enMapa !== "asfalto" && !(nueva.detalle === "asfalto" && nueva.sub === "lista")) dejarDeElegir();
     soltarDecision();
@@ -288,6 +289,20 @@ export function iniciarPartida(mapa: Mapa, lugar: HTMLElement) {
     armarPresupuesto: () => ver("presupuesto"),
   });
 
+  /** El barrio de "Hacer una obra acá", mientras se sigue en Obras. */
+  let barrioParaObra: string | undefined;
+
+  function encuadrarParaElegir() {
+    if (barrioParaObra) mapa.elegirBarrio(barrioParaObra);
+    else mapa.verCiudad();
+  }
+
+  function verTodaLaCiudad() {
+    elegido = undefined;
+    mapa.verCiudad();
+    dibujar();
+  }
+
   /** En compu se elige con el panel al costado; en el celular, con el mapa entero. */
   function elegirEnMapa(que: string) {
     if (celu) ir({ enMapa: que });
@@ -351,8 +366,10 @@ export function iniciarPartida(mapa: Mapa, lugar: HTMLElement) {
     },
     elegirEnMapa(que) {
       elegirEnMapa(que);
-      if (barrioElegido) mapa.elegirBarrio(barrioElegido);
+      if (que !== "asfalto") encuadrarParaElegir();
+      else if (barrioElegido) mapa.elegirBarrio(barrioElegido);
     },
+    encuadrarParaElegir,
     empezarObra(resultado) {
       if (!resultado.ok) return aplicar(resultado);
       abrirPestana("marcha");
@@ -533,7 +550,11 @@ export function iniciarPartida(mapa: Mapa, lugar: HTMLElement) {
     document.body.dataset.panel = panel.hidden ? "no" : !e || (seccion && ANCHAS.includes(seccion)) ? "ancho" : "angosto";
     arriba.replaceChildren(...indicadores(e, abandonar, verAcerca, () => ver("presupuesto")));
     navegacion.replaceChildren(
-      ...(jugando ? menu(e, pantalla.enMapa ? "obras" : seccion, celu, (s) => ver(!celu && s === seccion ? undefined : s)) : []),
+      ...(jugando ? menu(e, pantalla.enMapa ? "obras" : seccion, celu, (s) => {
+        // Tocar "Mapa" estando en el mapa libre lo aleja.
+        if (celu && !s && !pantalla.seccion && !pantalla.enMapa && !pantalla.tarjeta) return verTodaLaCiudad();
+        ver(!celu && s === seccion ? undefined : s);
+      }) : []),
     );
     abajo.replaceChildren(
       ...(jugando ? [meses48(e), botonDeCerrar(e, () => cerrarElMes(e))] : []),
@@ -544,19 +565,24 @@ export function iniciarPartida(mapa: Mapa, lugar: HTMLElement) {
   /** La tarjeta de lo que se tocó o se está eligiendo, y los avisos de arriba del mapa. */
   function dibujarSobreElMapa(e: Estado | undefined) {
     const enElMapa = celu && !!e && !pantalla.seccion;
-    let arribaDelMapa: HTMLElement | undefined;
+    const arribaDelMapa: HTMLElement[] = [];
     let abajoDelMapa: HTMLElement[] | undefined;
     if (enElMapa && pantalla.enMapa) {
       const obra = buscarObra(pantalla.enMapa);
-      arribaDelMapa = crear("p", obra ? `${obra.nombre}. Tocá el barrio.` : "Tocá las cuadras de tierra, en naranja.", "consigna");
+      const consigna = crear("div", "", "consigna");
+      const salir = boton("✕", atras, "cerrar-tarjeta", "cancelar");
+      salir.setAttribute("aria-label", "Cancelar y volver a Obras");
+      consigna.append(crear("p", obra ? `${obra.nombre}. Tocá el barrio.` : "Tocá las cuadras de tierra, en naranja."), salir);
+      arribaDelMapa.push(consigna);
       abajoDelMapa = tarjetaDeElegir(e, pantalla.enMapa);
     } else if (enElMapa) {
       const sueltos = sinLugar(e.reclamos, [...mapa.barrios, ...mapa.zonas]).length;
       if (sueltos) {
         const texto = `${sueltos} ${sueltos === 1 ? "reclamo" : "reclamos"} de toda la ciudad`;
-        arribaDelMapa = boton(texto, () => ver("reclamos"), "principal", "sin-lugar");
+        arribaDelMapa.push(boton(texto, () => ver("reclamos"), "principal", "sin-lugar"));
       }
       if (pantalla.tarjeta) abajoDelMapa = armarTarjeta(e, pantalla.tarjeta);
+      else arribaDelMapa.push(boton("Ver toda la ciudad", verTodaLaCiudad, "ver-ciudad", "ver-ciudad"));
     }
     // Sobre el mapa no está el panel: el motivo de un error se dice en la tarjeta.
     if (abajoDelMapa && aviso) {
@@ -564,7 +590,7 @@ export function iniciarPartida(mapa: Mapa, lugar: HTMLElement) {
       alerta.role = "alert";
       abajoDelMapa.unshift(alerta);
     }
-    sobreElMapa.replaceChildren(...(arribaDelMapa ? [arribaDelMapa] : []));
+    sobreElMapa.replaceChildren(...arribaDelMapa);
     tarjeta.replaceChildren(...(abajoDelMapa ?? []));
     tarjeta.hidden = !abajoDelMapa;
     document.body.toggleAttribute("data-tarjeta", !!abajoDelMapa);
@@ -595,6 +621,7 @@ export function iniciarPartida(mapa: Mapa, lugar: HTMLElement) {
       texto = "Hacer una obra acá";
       hacer = () => {
         barrioElegido = id;
+        barrioParaObra = id;
         ver("obras");
       };
     } else if (tipo === "obra") {
@@ -667,7 +694,9 @@ export function iniciarPartida(mapa: Mapa, lugar: HTMLElement) {
         : undefined,
     );
     // Mientras se eligen cuadras, los marcadores no tapan las calles.
-    mapa.mostrarMarcadores(e && !eligiendo ? marcadoresDe(e) : [], elegido, tocarMarcador);
+    // Eligiendo barrio en el celular, tampoco: taparían su nombre.
+    const ocultos = eligiendo || !!pantalla.enMapa;
+    mapa.mostrarMarcadores(e && !ocultos ? marcadoresDe(e) : [], elegido, tocarMarcador);
     // Cada mes se acomoda el mapa una vez para que se vean los reclamos.
     if (e && !e.fin && e.mes !== mesEncuadrado) {
       mesEncuadrado = e.mes;

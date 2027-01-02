@@ -24,6 +24,8 @@ export interface Mapa {
   mostrarMarcadores(lista: Marcador[], elegido: string | undefined, alTocar: Tocar): void;
   /** Mueve el mapa para que se vean todos los marcadores. */
   encuadrarMarcadores(): void;
+  /** Aleja hasta que entren todos los barrios y suelta el elegido. */
+  verCiudad(): void;
   irAMarcador(clave: string): void;
   /** Dibuja el asfalto pedido y, mientras se elige, las cuadras de tierra que se pueden tocar. */
   mostrarCuadras(pedidas: CuadraPedida[], seleccion?: Seleccion): void;
@@ -245,6 +247,11 @@ export async function crearMapa(
         puestos.delete(clave);
       }
       rotular();
+    },
+    verCiudad() {
+      marcar(undefined, undefined);
+      vista?.acercarA(barrios.features.flatMap((f) => puntosDe((f.geometry as any).coordinates)), 15, 12);
+      alElegir({});
     },
     encuadrarMarcadores() {
       if (puestos.size > 0) vista?.acercarA([...puestos.values()].map((p) => p.punto), 15, 28);

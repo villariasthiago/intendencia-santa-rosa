@@ -8,6 +8,7 @@ import "@fontsource/barlow-condensed/latin-600.css";
 import "@fontsource/barlow-condensed/latin-700.css";
 import "./estilos.css";
 
+const INVITACION = "Tocá un barrio, la laguna o el Parque Lineal en el mapa.";
 const lugar = document.createElement("div");
 lugar.className = "lugar";
 lugar.innerHTML = `
@@ -15,7 +16,7 @@ lugar.innerHTML = `
   <select id="barrio" data-foco="barrio" disabled>
     <option value="">Elegí un barrio o una zona</option>
   </select>
-  <p id="eleccion">Tocá un barrio, la laguna o el Parque Lineal en el mapa.</p>
+  <p id="eleccion">${INVITACION}</p>
 `;
 
 const selector = lugar.querySelector<HTMLSelectElement>("#barrio")!;
@@ -45,10 +46,12 @@ function mostrar({ barrio, plaza, zona, tocado }: Eleccion) {
   const lineas: string[] = [];
   if (zona) lineas.push(`Zona: ${zona}`);
   if (barrio) lineas.push(`Barrio: ${barrio}`);
-  if (lineas.length === 0) lineas.push("Sin barrio en ese punto.");
+  // Sin toque y sin lugar, se soltó la elección: no hay nada que avisar.
+  const soltado = !tocado && !barrio && !zona;
+  if (lineas.length === 0) lineas.push(soltado ? INVITACION : "Sin barrio en ese punto.");
   if (plaza) lineas.unshift(plaza);
   texto.textContent = lineas.join(" · ");
-  aviso.textContent = texto.textContent;
+  aviso.textContent = soltado ? "" : texto.textContent;
   clearTimeout(apagar);
   apagar = setTimeout(() => (aviso.textContent = ""), 6000);
   partida?.elegirBarrio(barrio, tocado);

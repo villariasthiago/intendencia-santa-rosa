@@ -3,7 +3,7 @@ import { config } from "../core/config";
 import { ayudarYReclamar, derivarReclamo, patearReclamo, rechazarReclamo, resolverReclamo } from "../core/juego";
 import { ayudaDe, costoDe, esperaServicio, plantillaDe, puedeDerivar, puedePatear } from "../core/reclamos";
 import type { Estado, Opcion, Reclamo, Resultado } from "../core/tipos";
-import { meses } from "./dom";
+import { meses, plata } from "./dom";
 
 export interface Decision {
   id: string;
@@ -18,6 +18,14 @@ export interface Decision {
 }
 
 const URGENCIA = { protesta: 0, grave: 1, nuevo: 2 };
+
+/** Costo y efecto, como se leen en una opción. Sin efecto, no se dice. */
+export function cifrasDe(costo: number, aprobacion: number) {
+  return {
+    costo: costo === 0 ? "Gratis" : plata(costo),
+    aprobacion: aprobacion === 0 ? "" : `${aprobacion < 0 ? "−" : "+"}${Math.abs(aprobacion)} aprob.`,
+  };
+}
 
 /** Los que faltan decidir, primero los más urgentes. */
 export const porUrgencia = (reclamos: Reclamo[]) =>

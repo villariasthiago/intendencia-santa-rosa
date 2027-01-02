@@ -2021,3 +2021,80 @@ button.dato {
     font-size: 14px;
   }
 }
+
+/* C6 */
+.aviso.corto button.enlace {
+  display: inline;
+  width: auto;
+  min-height: 0;
+  padding: 0;
+  color: var(--agua);
+}
+.lista-de-reclamos {
+  display: grid;
+  gap: 8px;
+}
+@media (max-width: 999px) {
+  .aviso-del-mapa .consigna {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 4px 4px 12px;
+  }
+  .aviso-del-mapa .consigna p {
+    flex: 1;
+    margin: 0;
+  }
+  .aviso-del-mapa .consigna button {
+    flex: none;
+    width: 44px;
+    min-height: 44px;
+    padding: 0;
+  }
+  .aviso-del-mapa button.ver-ciudad {
+    width: auto;
+    margin-top: 6px;
+    font-size: 14px;
+  }
+}
+/* Compu con poco alto: que entren al menos dos opciones y el botón. */
+@media (min-width: 1000px) and (max-height: 700px) {
+  .reclamos > * + * {
+    margin-top: 0.4rem;
+  }
+  .reclamos .fichas button {
+    flex-direction: row;
+    min-height: 44px;
+    padding-block: 4px;
+  }
+  .reclamo > * + * {
+    margin-top: 0.3rem;
+  }
+  .reclamo h2 {
+    font-size: 1.2rem;
+  }
+  .reclamo p {
+    line-height: 1.25;
+  }
+  .reclamo .descripcion,
+  .reclamo .por-que {
+    display: none;
+  }
+  .mas-datos .solo-baja {
+    display: block;
+  }
+  #panel .opciones-de-reclamo {
+    gap: 6px;
+  }
+  #panel .opciones-de-reclamo button {
+    padding-block: 5px;
+    line-height: 1.2;
+  }
+}
+@media (max-width: 999px) {
+  .aviso-del-mapa .consigna button.cerrar-tarjeta {
+    background: transparent;
+    color: #fff;
+    font-size: 20px;
+  }
+}

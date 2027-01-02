@@ -6,7 +6,7 @@ import { ayudarDeNuevo } from "../core/juego";
 import { ayudaDe, costoDe, esperaServicio, plantillaDe } from "../core/reclamos";
 import type { Estado, Reclamo } from "../core/tipos";
 import type { Contexto } from "./contexto";
-import { conLasDos, esDeLaProvincia, opcionesDe, porUrgencia, salidasDe, sinAyudar, type Decision } from "./decisiones";
+import { cifrasDe, conLasDos, esDeLaProvincia, opcionesDe, porUrgencia, salidasDe, sinAyudar, type Decision } from "./decisiones";
 import { boton, crear, meses, plata } from "./dom";
 import { icono } from "./iconos";
 import { enMarcha, motivoDeVuelta, sinDecidir } from "./linea";
@@ -54,17 +54,15 @@ function ficha(r: Reclamo, actual: boolean, ctx: Contexto) {
   return b;
 }
 
-const conSigno = (n: number) => `${n < 0 ? "−" : "+"}${Math.abs(n)} aprobación`;
 
 /** Un botón con lo que cuesta, lo que suma y lo que pasa después. */
 function opcion(e: Estado, foco: string, texto: string, costo: number, aprobacion: number, plazo: string, hacer: () => void) {
   const b = boton("", hacer, "opcion", foco);
   const datos = crear("span", "", "cifras");
-  datos.append(
-    crear("b", plata(costo)),
-    crear("b", conSigno(aprobacion).replace("aprobación", "aprob."), aprobacion < 0 ? "baja" : "sube"),
-    crear("span", plazo),
-  );
+  const cifras = cifrasDe(costo, aprobacion);
+  datos.append(crear("b", cifras.costo));
+  if (cifras.aprobacion) datos.append(crear("b", cifras.aprobacion, aprobacion < 0 ? "baja" : "sube"));
+  datos.append(crear("span", plazo));
   b.append(crear("strong", texto), datos);
   if (!alcanza(e.caja, costo)) {
     b.disabled = true;
@@ -271,11 +269,10 @@ export function reclamoEnMarcha(e: Estado, r: Reclamo, ctx: Contexto) {
 function avisoSinAyuda(e: Estado, ctx: Contexto) {
   const cuantos = enMarcha(e.reclamos).filter((r) => r.arreglo!.gestion && esperaServicio(r) && !r.ayuda).length;
   if (!cuantos) return [];
-  const texto = cuantos === 1 ? "1 reclamo espera a la Provincia sin ayuda" : `${cuantos} reclamos esperan a la Provincia sin ayuda`;
-  return [
-    crear("p", `${texto}: −${config.salidas.sinServicio} por mes cada uno.`, "aviso"),
-    boton("Ver en Obras", () => ctx.verEnMarcha(), "", "sin-ayuda"),
-  ];
+  const cada = cuantos === 1 ? "" : " cada uno";
+  const aviso = crear("p", `${cuantos === 1 ? "1 espera" : `${cuantos} esperan`} a la Provincia sin ayuda: −${config.salidas.sinServicio} por mes${cada}. `, "aviso corto");
+  aviso.append(boton("Ver en Obras", () => ctx.verEnMarcha(), "enlace", "sin-ayuda"));
+  return [aviso];
 }
 
 export function seccionDeReclamos(e: Estado, ctx: Contexto) {
