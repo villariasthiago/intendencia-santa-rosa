@@ -424,6 +424,8 @@ Lo que se agrega (servicios por barrio, rosca, medios, Código Urbano, colectivo
 - Los números propuestos son ficticios y van en `src/data/`. Si rompen el equilibrio, ajustarlos a ellos, no a la prueba.
   Si hay que aflojar una prueba vieja, frenar y preguntar.
 - Una partida guardada vieja se abre: todo campo nuevo del estado es opcional.
+- **Antes de la próxima etapa:** subir el límite de tiempo de Vitest a 60 segundos (`testTimeout`). La simulación de 1.000 partidas de
+  `equilibrio.test.ts` pasa, pero en una máquina lenta supera los 5 segundos, falla por tiempo y GitHub no publica.
 - Al terminar cada etapa, correr las estrategias de R5b y anotar en DATOS.md cuánto reelige cada una.
 
 ### F1. Fallas y salidas tramposas
