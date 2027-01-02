@@ -22,6 +22,10 @@ export interface Contexto {
   verEnMarcha(): void;
   /** Pantalla de menos de 1000 px. */
   celu: boolean;
+  /** Lo que está abierto dentro de la sección. */
+  detalle?: string;
+  abrir(detalle: string | undefined): void;
+  abrirReclamo(r: Reclamo): void;
   /** Abre Obras para elegir cuadras en ese barrio. */
   asfaltar(barrio: string): void;
   /** El selector de barrio o zona, para teclado y lector de pantalla. */
