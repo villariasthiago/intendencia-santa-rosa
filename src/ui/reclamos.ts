@@ -36,7 +36,7 @@ export function reclamoActual(e: Estado, elegido: string | undefined): Reclamo |
 
 function ficha(r: Reclamo, actual: boolean, ctx: Contexto) {
   const tema = temaDe(plantillaDe(r).tipo);
-  const b = boton("", () => ctx.verMarcador(claveDeReclamo(r), r.barrio), `ficha ${r.gravedad}`, `ficha:${r.id}`);
+  const b = boton("", () => ctx.elegirMarcador(claveDeReclamo(r), r.barrio), `ficha ${r.gravedad}`, `ficha:${r.id}`);
   b.style.setProperty("--color", tema.color);
   b.setAttribute("aria-pressed", String(actual));
   b.setAttribute("aria-label", `${plantillaDe(r).titulo}, ${r.barrio}: ${GRAVEDAD[r.gravedad]}`);

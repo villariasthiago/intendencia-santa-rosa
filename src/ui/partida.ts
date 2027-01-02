@@ -12,10 +12,12 @@ import { cuadrasElegidas, dejarDeElegir, eligiendoCuadras, empezarAElegir, tocar
 import { tapa } from "./diario";
 import { boton, crear } from "./dom";
 import { resultado } from "./final";
-import { icono } from "./iconos";
+import { plantillaDe } from "../core/reclamos";
+import { buscarObra } from "../core/obras";
 import type { Mapa } from "./mapa";
 import { ANCHAS, botonDeCerrar, indicadores, menu, meses48, SECCIONES, type Seccion } from "./marco";
 import { claveDeReclamo, marcadoresDe, type Marcador } from "./marcadores";
+import { sinLugar, volver, type Pantalla } from "./navegacion";
 import { siguienteSinDecidir } from "./linea";
 import { abrirObra, seccionDeObras } from "./obras";
 import { seccionDeMunicipio } from "./municipio";
@@ -56,12 +58,23 @@ export function iniciarPartida(mapa: Mapa, lugar: HTMLElement) {
 
   let barrioElegido: string | undefined;
   let elegido: string | undefined;
-  /** La sección abierta; sin ninguna, se ve todo el mapa. */
-  let seccion: Seccion | undefined = "reclamos";
-  let dibujada: Seccion | undefined;
+  // El celular tiene el mapa como pantalla de inicio; la compu, los reclamos al lado del mapa.
+  const medio = window.matchMedia("(max-width: 999px)");
+  let celu = medio.matches;
+  const deInicio = (): Pantalla => (celu ? {} : { seccion: "reclamos" });
+  let pantalla = deInicio();
+  let dibujada = "";
+  /** Dónde quedó cada lista, para volver al mismo lugar. */
+  const alturas = new Map<string, number>();
   let ordenanza = claveDe(ORDENANZAS[0]);
   let mensaje = "";
   let mesEncuadrado: number | undefined;
+
+  const tarjeta = crear("div", "", "tarjeta-del-mapa");
+  const sobreElMapa = crear("div", "", "aviso-del-mapa");
+  zonaDelMapa.parentElement!.append(sobreElMapa, tarjeta);
+  const clave = (p: Pantalla) => `${p.seccion}|${p.detalle}|${p.sub}`;
+  const cuerpo = () => panel.querySelector<HTMLElement>(".cuerpo");
 
   // El diario y el final se muestran por encima de todo.
   const dialogo = crear("dialog", "", "ventana");
@@ -71,10 +84,12 @@ export function iniciarPartida(mapa: Mapa, lugar: HTMLElement) {
     const cerrar = boton(textoDelBoton, () => {
       dialogo.close();
       alCerrar?.();
+      sincronizarAtras();
     }, "principal");
     dialogo.replaceChildren(contenido, cerrar);
     if (!dialogo.open) dialogo.showModal();
     dialogo.scrollTop = 0;
+    sincronizarAtras();
   }
 
   const verDiario = () => abrir(tapa(estado!.resumen!), "Seguir");
@@ -87,29 +102,74 @@ export function iniciarPartida(mapa: Mapa, lugar: HTMLElement) {
     abrir(acercaDelJuego(), "Volver al juego");
   };
 
-  function ver(nueva: Seccion | undefined) {
+  function ir(nueva: Pantalla) {
     dejarDeElegir();
-    seccion = nueva;
+    pantalla = nueva;
     mensaje = "";
     dibujar();
   }
+  const ver = (seccion: Seccion | undefined) => ir({ seccion });
+
+  function atras() {
+    ir(volver(pantalla) ?? {});
+  }
+
+  // El "atrás" del teléfono: mientras haya algo abierto, queda una entrada de más en el historial.
+  let empujada = false;
+  let saliendo = false;
+  function sincronizarAtras() {
+    if (saliendo) return;
+    const hay = celu && !!estado && !estado.fin && (dialogo.open || !!volver(pantalla) || eligiendoCuadras());
+    if (hay && !empujada) {
+      history.pushState({ juego: true }, "");
+      empujada = true;
+    } else if (!hay && empujada) {
+      saliendo = true;
+      history.back();
+    }
+  }
+  window.addEventListener("popstate", () => {
+    empujada = false;
+    if (saliendo) {
+      saliendo = false;
+      return sincronizarAtras();
+    }
+    if (dialogo.open) {
+      dialogo.close();
+      sincronizarAtras();
+    } else if (eligiendoCuadras()) ver("obras");
+    else atras();
+  });
+  dialogo.addEventListener("cancel", () => setTimeout(sincronizarAtras));
 
   function mostrarEnPanel(selector: string) {
     panel.querySelector(selector)?.scrollIntoView({ block: "nearest" });
   }
 
+  const reclamoDe = (claveDeMarcador: string) =>
+    estado?.reclamos.find((r) => claveDeReclamo(r) === claveDeMarcador);
+
+  /** Abre donde se decide un reclamo o se mira una obra. */
+  function abrirMarcador(m: string) {
+    const [tipo, id] = m.split(":");
+    elegido = m;
+    // Lo que ya está en marcha, obra o reclamo resuelto, se ve en Obras.
+    const resuelto = !!reclamoDe(m)?.arreglo;
+    if (tipo === "obra") abrirObra(id);
+    ir({ seccion: tipo === "obra" || resuelto ? "obras" : "reclamos" });
+    if (tipo === "obra") mostrarEnPanel(`[data-obra="${id}"]`);
+    else if (resuelto) mostrarEnPanel(`[data-reclamo="${id}"]`);
+    else if (cuerpo()) cuerpo()!.scrollTop = 0;
+  }
+
   function tocarMarcador(m: Marcador) {
     dejarDeElegir();
     elegido = m.clave;
-    const [tipo, id] = m.clave.split(":");
-    // Lo que ya está en marcha, obra o reclamo resuelto, se ve en Obras.
-    const resuelto = tipo === "reclamo" && !!estado?.reclamos.find((r) => r.id === Number(id))?.arreglo;
-    seccion = tipo === "obra" || resuelto ? "obras" : "reclamos";
-    if (tipo === "obra") abrirObra(id);
-    mapa.elegirBarrio(m.barrio, false); // redibuja el panel
-    if (tipo === "obra") mostrarEnPanel(`[data-obra="${id}"]`);
-    else if (resuelto) mostrarEnPanel(`[data-reclamo="${id}"]`);
-    else panel.scrollTop = 0;
+    mapa.elegirBarrio(m.barrio, false);
+    if (!celu) return abrirMarcador(m.clave);
+    // En el celular sale una tarjeta chica y el marcador queda a la vista, arriba de ella.
+    ir({ tarjeta: m.clave });
+    mapa.irAMarcador(m.clave);
   }
 
   function cambiar(nuevo: Estado | undefined) {
@@ -131,8 +191,9 @@ export function iniciarPartida(mapa: Mapa, lugar: HTMLElement) {
   const asumirGobierno = (gobierno: Gobierno) => {
     dejarDeElegir();
     mesEncuadrado = undefined;
-    seccion = "reclamos";
-    dibujada = undefined;
+    pantalla = deInicio();
+    dibujada = "";
+    alturas.clear();
     cambiar(nuevaPartida(mapa.barrios, Math.floor(Math.random() * 2 ** 32), gobierno));
     abrir(loQueHeredas(), "Empezar a gobernar");
   };
@@ -158,7 +219,7 @@ export function iniciarPartida(mapa: Mapa, lugar: HTMLElement) {
   const volverAElegir = () => {
     dejarDeElegir();
     campania.reiniciar();
-    seccion = "reclamos";
+    pantalla = deInicio();
     cambiar(undefined);
   };
 
@@ -175,6 +236,7 @@ export function iniciarPartida(mapa: Mapa, lugar: HTMLElement) {
     mapa,
     elegido,
     barrio: barrioElegido,
+    celu,
     lugar,
     cambiar,
     aplicar,
@@ -185,7 +247,7 @@ export function iniciarPartida(mapa: Mapa, lugar: HTMLElement) {
       const proximo = resultado.estado.reclamos.find((x) => x.id === siguiente);
       elegido = proximo && claveDeReclamo(proximo);
       cambiar(resultado.estado);
-      panel.scrollTop = 0;
+      if (cuerpo()) cuerpo()!.scrollTop = 0;
       // El foco sigue al que viene; si no queda ninguno, queda en "Cerrar mes".
       const destino = proximo
         ? `[data-foco="ficha:${proximo.id}"]`
@@ -204,26 +266,33 @@ export function iniciarPartida(mapa: Mapa, lugar: HTMLElement) {
     },
     verEnMarcha() {
       ver("obras");
-      panel.scrollTop = 0;
+      if (cuerpo()) cuerpo()!.scrollTop = 0;
     },
     asfaltar(barrio) {
       ver("obras");
       empezarAElegir();
       mapa.elegirBarrio(barrio);
     },
-    verMarcador(clave, barrio) {
-      elegido = clave;
+    elegirMarcador(claveDeMarcador, barrio) {
+      elegido = claveDeMarcador;
       mapa.elegirBarrio(barrio, false);
-      mapa.irAMarcador(clave);
+      mapa.irAMarcador(claveDeMarcador);
+    },
+    verMarcador(claveDeMarcador, barrio) {
+      elegido = claveDeMarcador;
+      mapa.elegirBarrio(barrio, false);
+      if (celu) ir({ tarjeta: claveDeMarcador });
+      else dibujar();
+      mapa.irAMarcador(claveDeMarcador);
     },
   });
 
   function cerrarElMes(e: Estado) {
     dejarDeElegir();
-    seccion = "reclamos";
+    pantalla = deInicio();
+    alturas.clear();
     elegido = undefined;
     aplicar(cerrarMes(e));
-    panel.scrollTop = 0;
     if (estado?.fin) verResultado();
     else verDiario();
   }
@@ -277,80 +346,183 @@ export function iniciarPartida(mapa: Mapa, lugar: HTMLElement) {
     } else if (cual === "diario") {
       caja.append(crear("h2", "Diario"));
       caja.append(e.resumen ? tapa(e.resumen) : crear("p", "Todavía no cerraste ningún mes."));
-    } else if (cual === "mas") {
-      caja.append(
-        crear("h2", "Más"),
-        boton("Municipio", () => ver("municipio"), "", "mas:municipio"),
-        boton("Diario", () => ver("diario"), "", "mas:diario"),
-        boton("Acerca del juego", verAcerca, "", "mas:acerca"),
-        meses48(e),
-        boton("Abandonar partida", abandonar, "secundario", "mas:abandonar"),
-      );
+    } else if (cual === "calendario") {
+      caja.append(crear("h2", SECCIONES.calendario), meses48(e));
+    } else if (cual === "gestion") {
+      caja.append(crear("h2", "Gestión"), ...deGestion());
     } else {
-      const lista = seccionDeReclamos(e, contexto());
-      lista.append(botonDeCerrar(e, () => cerrarElMes(e), "cerrar:panel"));
-      return lista;
+      return seccionDeReclamos(e, contexto());
     }
     return caja;
   }
 
+  function deGestion() {
+    const fila = (titulo: string, detalle: string, foco: string, tocar: () => void) => {
+      const b = boton("", tocar, "fila-de-lista", `gestion:${foco}`);
+      b.append(crear("strong", titulo), crear("span", detalle));
+      return b;
+    };
+    return [
+      fila("Presupuesto y tasas", "Lo que entra, lo que sale y cuánto cobrás", "presupuesto", () => ver("presupuesto")),
+      fila("Municipio", "Secretarías, cargos y empleados", "municipio", () => ver("municipio")),
+      fila("Diario", "El último resumen del mes", "diario", () => ver("diario")),
+      fila("Calendario del mandato", "Temporales, presupuesto, obras y elección", "calendario", () => ver("calendario")),
+      fila("Acerca del juego", "Qué es real y qué es ficticio", "acerca", verAcerca),
+      fila("Abandonar partida", "Borra esta partida", "abandonar", abandonar),
+    ];
+  }
+
+  /** Arriba del panel, para volver un paso; y abajo, fijo, el botón principal. */
+  function marcoDePanel(e: Estado, contenidoDelCuerpo: HTMLElement[]) {
+    const hijos: HTMLElement[] = [];
+    const antes = volver(pantalla);
+    if (celu && antes?.seccion) {
+      const b = boton(`‹ ${SECCIONES[antes.seccion]}`, atras, "enlace volver", "volver");
+      const fila = crear("div", "", "fila-volver");
+      fila.append(b);
+      hijos.push(fila);
+    }
+    const caja = crear("div", "", "cuerpo");
+    caja.append(...contenidoDelCuerpo);
+    hijos.push(caja);
+    if (celu && pantalla.seccion === "reclamos") {
+      const pie = crear("div", "", "pie-fijo");
+      pie.append(botonDeCerrar(e, () => cerrarElMes(e), "cerrar:panel"));
+      hijos.push(pie);
+    }
+    return hijos;
+  }
+
   function dibujarPanel() {
     const e = estado;
-    const alto = dibujada === seccion ? panel.scrollTop : 0;
-    dibujada = seccion;
-    const hijos: HTMLElement[] = [];
+    const antes = cuerpo()?.scrollTop ?? 0;
+    alturas.set(dibujada, antes);
+    const ahora = clave(pantalla);
+    // Al volver a una lista, queda donde estaba; un detalle se abre desde arriba.
+    const alto = ahora === dibujada ? antes : pantalla.detalle ? 0 : (alturas.get(ahora) ?? 0);
+    dibujada = ahora;
+    const alertas: HTMLElement[] = [];
     if (aviso) {
       const alerta = crear("p", aviso, "aviso");
       alerta.role = "alert";
-      hijos.push(alerta);
+      alertas.push(alerta);
     }
+    let hijos: HTMLElement[] = [];
+    const enCurso = (contenidoDelCuerpo: HTMLElement[]) => {
+      const caja = crear("div", "", "cuerpo");
+      caja.append(...alertas, ...contenidoDelCuerpo);
+      return [caja];
+    };
     if (!e) {
-      hijos.push(campania.pantalla());
+      hijos = enCurso([campania.pantalla()]);
     } else if (e.fin) {
-      hijos.push(boton("Ver el resultado", verResultado, "principal"), boton("Jugar de nuevo", volverAElegir));
-    } else if (seccion) {
-      const bajar = boton("", () => ver(undefined), "bajar", "bajar");
-      bajar.setAttribute("aria-label", "Volver al mapa");
-      bajar.append(icono("bajar", 22));
-      hijos.push(bajar, ...avisos(e), contenido(e, seccion));
+      hijos = enCurso([boton("Ver el resultado", verResultado, "principal"), boton("Jugar de nuevo", volverAElegir)]);
+    } else if (pantalla.seccion) {
+      hijos = marcoDePanel(e, [...alertas, ...avisos(e), contenido(e, pantalla.seccion)]);
     }
     const jugando = !!e && !e.fin;
+    const seccion = pantalla.seccion;
     document.body.toggleAttribute("data-eligiendo", eligiendoCuadras());
     panel.hidden = jugando && !seccion;
     panel.setAttribute("aria-label", jugando && seccion ? SECCIONES[seccion] : "Decisiones");
     panel.replaceChildren(...hijos);
-    panel.scrollTop = alto;
+    if (cuerpo()) cuerpo()!.scrollTop = alto;
+    // En el celular una sección ocupa todo: el mapa de atrás no se toca ni se lee.
+    zonaDelMapa.inert = celu && !panel.hidden && !eligiendoCuadras();
 
     document.body.dataset.juego = e ? (e.fin ? "fin" : "si") : "campania";
     document.body.dataset.panel = panel.hidden ? "no" : !e || (seccion && ANCHAS.includes(seccion)) ? "ancho" : "angosto";
     arriba.replaceChildren(...indicadores(e, abandonar, verAcerca));
-    navegacion.replaceChildren(...(jugando ? menu(e, seccion, (s) => ver(s === seccion ? undefined : s)) : []));
-    abajo.replaceChildren(
-      ...(jugando ? [meses48(e)] : []),
-      ...(jugando ? [botonDeCerrar(e, () => cerrarElMes(e))] : []),
+    navegacion.replaceChildren(
+      ...(jugando ? menu(e, seccion, celu, (s) => ver(!celu && s === seccion ? undefined : s)) : []),
     );
+    abajo.replaceChildren(
+      ...(jugando ? [meses48(e), botonDeCerrar(e, () => cerrarElMes(e))] : []),
+    );
+    dibujarSobreElMapa(jugando ? e : undefined);
+  }
+
+  /** La tarjeta de lo que se tocó y el aviso de los reclamos que no tienen lugar en el mapa. */
+  function dibujarSobreElMapa(e: Estado | undefined) {
+    const enElMapa = celu && !!e && !pantalla.seccion && !eligiendoCuadras();
+    const sueltos = enElMapa ? sinLugar(e.reclamos, [...mapa.barrios, ...mapa.zonas]).length : 0;
+    sobreElMapa.replaceChildren(
+      ...(sueltos
+        ? [boton(`${sueltos} ${sueltos === 1 ? "reclamo" : "reclamos"} de toda la ciudad`, () => ver("reclamos"), "principal", "sin-lugar")]
+        : []),
+    );
+    const contenidoDeTarjeta = enElMapa && pantalla.tarjeta ? armarTarjeta(e, pantalla.tarjeta) : undefined;
+    tarjeta.replaceChildren(...(contenidoDeTarjeta ?? []));
+    tarjeta.hidden = !contenidoDeTarjeta;
+    document.body.toggleAttribute("data-tarjeta", !!contenidoDeTarjeta);
+  }
+
+  function armarTarjeta(e: Estado, que: string): HTMLElement[] | undefined {
+    const [tipo, id, barrio] = que.split(":");
+    let titulo: string;
+    let detalle = "";
+    let texto: string;
+    let hacer: () => void;
+    if (tipo === "barrio") {
+      titulo = id;
+      texto = "Hacer una obra acá";
+      hacer = () => {
+        barrioElegido = id;
+        ver("obras");
+      };
+    } else if (tipo === "obra") {
+      const obra = buscarObra(id);
+      if (!obra) return;
+      titulo = obra.nombre;
+      detalle = barrio;
+      texto = "Ver la obra";
+      hacer = () => abrirMarcador(que);
+    } else {
+      const r = e.reclamos.find((x) => claveDeReclamo(x) === que);
+      if (!r) return;
+      titulo = plantillaDe(r).titulo;
+      detalle = `${r.barrio}. Le toca a ${plantillaDe(r).responsable}.`;
+      texto = r.arreglo ? "Ver la obra" : "Resolver";
+      hacer = () => abrirMarcador(que);
+    }
+    const cabeza = crear("div", "", "cabeza");
+    const nombre = crear("div");
+    nombre.append(crear("h2", titulo), crear("p", detalle, "suave"));
+    const cerrar = boton("✕", () => ir({}), "cerrar-tarjeta", "tarjeta:cerrar");
+    cerrar.setAttribute("aria-label", "Cerrar");
+    cabeza.append(nombre, cerrar);
+    return [cabeza, boton(texto, hacer, "principal", "tarjeta:abrir")];
   }
 
   /** Cuánto del mapa tapan el menú y el panel. */
   function ajustarMapa() {
     const m = zonaDelMapa.getBoundingClientRect();
     const tapado = { arriba: 0, derecha: 0, abajo: 0, izquierda: 0 };
-    const p = panel.hidden ? undefined : panel.getBoundingClientRect();
-    const n = navegacion.getBoundingClientRect();
-    if (n.height > n.width) tapado.izquierda = Math.round(n.right - m.left);
-    if (p) {
-      if (p.width < m.width * 0.9) tapado.izquierda = Math.round(p.right - m.left);
-      else tapado.abajo = Math.max(0, Math.round(m.bottom - p.top));
+    if (celu) {
+      // El mapa se encuadra con toda la pantalla: las secciones no cuentan, solo lo que va encima.
+      tapado.arriba = 54;
+      const encima = eligiendoCuadras() && !panel.hidden ? panel : !tarjeta.hidden ? tarjeta : undefined;
+      if (encima) {
+        const p = encima.getBoundingClientRect();
+        if (p.width < m.width * 0.75) tapado.izquierda = Math.round(p.right - m.left);
+        else tapado.abajo = Math.max(0, Math.round(m.bottom - p.top));
+      }
+    } else {
+      const p = panel.hidden ? undefined : panel.getBoundingClientRect();
+      const n = navegacion.getBoundingClientRect();
+      if (n.height > n.width) tapado.izquierda = Math.round(n.right - m.left);
+      if (p) {
+        if (p.width < m.width * 0.9) tapado.izquierda = Math.round(p.right - m.left);
+        else tapado.abajo = Math.max(0, Math.round(m.bottom - p.top));
+      }
     }
-    // En el celular los botones del mapa ocupan la franja de arriba.
-    if (window.innerWidth < 1000) tapado.arriba = 54;
     mapa.margenes(tapado);
   }
 
   function dibujarMapa() {
     const e = estado;
     // El reclamo abierto en el panel también se destaca en el mapa.
-    if (e && !e.fin && seccion === "reclamos") {
+    if (e && !e.fin && pantalla.seccion === "reclamos") {
       const actual = reclamoActual(e, elegido);
       elegido = actual && claveDeReclamo(actual);
     }
@@ -385,6 +557,7 @@ export function iniciarPartida(mapa: Mapa, lugar: HTMLElement) {
       const destino = document.querySelector<HTMLElement>(`[data-foco="${foco}"]`);
       (destino?.offsetParent ? destino : panel).focus({ preventScroll: true });
     }
+    sincronizarAtras();
   }
 
   document.addEventListener("keydown", (ev) => {
@@ -394,18 +567,30 @@ export function iniciarPartida(mapa: Mapa, lugar: HTMLElement) {
       menuChico.open = false;
       return;
     }
-    if (!estado || estado.fin || !seccion) return;
-    const cual = seccion;
-    ver(undefined);
-    navegacion.querySelector<HTMLElement>(`[data-foco="pestana:${cual}"]`)?.focus();
+    if (!estado || estado.fin || !volver(pantalla)) return;
+    const cual = pantalla.seccion;
+    atras();
+    if (!pantalla.seccion) navegacion.querySelector<HTMLElement>(`[data-foco="pestana:${cual ?? "mapa"}"]`)?.focus();
   });
   window.addEventListener("resize", ajustarMapa);
+  medio.addEventListener("change", () => {
+    celu = medio.matches;
+    // Al agrandar la ventana vuelve el panel al costado; al achicarla, se sigue donde estaba.
+    if (!celu && !pantalla.seccion) pantalla = { seccion: "reclamos" };
+    if (!celu && (pantalla.seccion === "gestion" || pantalla.seccion === "calendario")) pantalla = { seccion: "reclamos" };
+    dibujar();
+  });
 
   dibujar();
   if (estado?.fin) verResultado();
   return {
-    elegirBarrio(barrio: string | undefined) {
+    elegirBarrio(barrio: string | undefined, tocado?: boolean) {
       barrioElegido = barrio;
+      // Un toque en el mapa del celular abre la tarjeta del barrio.
+      if (tocado && celu && estado && !estado.fin && !pantalla.seccion && !eligiendoCuadras()) {
+        elegido = undefined;
+        pantalla = barrio ? { tarjeta: `barrio:${barrio}` } : {};
+      }
       dibujar();
     },
   };

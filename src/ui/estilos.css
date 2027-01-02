@@ -295,9 +295,8 @@ main {
   bottom: 0;
   z-index: 20;
   width: 432px;
-  padding: 18px 20px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
   background: #fff;
   box-shadow: 4px 0 16px rgb(18 56 63 / 28%);
 }
@@ -315,7 +314,46 @@ main {
   left: 0;
 }
 
-#panel > * + *,
+/* El cuerpo se desplaza; la fila de volver y el botón de abajo quedan fijos. */
+.cuerpo {
+  flex: 1;
+  min-height: 0;
+  padding: 18px 20px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.fila-volver {
+  flex: none;
+  padding: 2px 16px;
+  border-bottom: 1px solid var(--borde);
+}
+button.enlace.volver {
+  color: var(--agua);
+  text-decoration: none;
+}
+.pie-fijo {
+  flex: none;
+  padding: 8px 16px;
+  border-top: 1px solid var(--borde);
+}
+#panel button.fila-de-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 14px;
+  text-align: left;
+}
+.fila-de-lista span {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--suave);
+}
+.capas,
+.tarjeta-del-mapa[hidden] {
+  display: none;
+}
+
+.cuerpo > * + *,
 #panel section > * + * {
   margin-top: 0.6rem;
 }
@@ -425,9 +463,7 @@ button.cerrar.listo {
   width: 100%;
 }
 
-#panel .bajar,
-.solo-celu,
-#menu .solo-celu {
+.solo-celu {
   display: none;
 }
 
@@ -1340,12 +1376,8 @@ label {
   color: var(--suave);
 }
 
-/* Celular */
+/* Celular: el mapa es una pantalla más y cada sección ocupa todo. */
 @media (max-width: 999px) {
-  body {
-    grid-template-rows: auto minmax(0, 1fr) auto;
-  }
-
   #arriba {
     display: grid;
     grid-template-columns: 1.3fr 1fr 1fr 1fr;
@@ -1420,63 +1452,33 @@ label {
   [data-panel="ancho"] #panel {
     left: 0;
     right: 0;
-    top: auto;
+    top: 0;
     bottom: 72px;
     width: auto;
-    max-height: 55dvh;
-    padding: 12px 16px 16px;
-    border-radius: 18px 18px 0 0;
-    box-shadow: 0 -4px 16px rgb(18 56 63 / 30%);
-  }
-  [data-panel="ancho"] #panel {
-    height: calc(100% - 72px - 76px);
-    max-height: none;
+    box-shadow: none;
   }
   [data-juego="campania"] #panel,
   [data-juego="fin"] #panel {
     bottom: 0;
   }
-  [data-juego="campania"] #panel {
-    height: calc(100% - 76px);
-  }
-
-  #panel {
-    padding-top: 0 !important;
+  .cuerpo {
+    padding: 12px 16px;
   }
   .saldo,
   .estimacion-fija {
-    top: 44px;
-  }
-  /* Barra fija arriba de la hoja, para bajarla sin tapar nada. */
-  #panel .bajar {
-    position: sticky;
-    top: 0;
-    z-index: 2;
-    display: grid;
-    place-items: center;
-    margin: 0 0 4px;
-    padding: 0;
-    border: 0;
-    border-bottom: 1px solid var(--borde);
-    border-radius: 0;
-    background: #fff;
-  }
-  #panel button.cerrar {
-    display: block;
+    top: -12px;
   }
 
   #abajo {
     min-height: 0;
     padding: 0;
   }
-  #abajo .meses {
-    display: none;
-  }
+  #abajo .meses,
   #abajo button.cerrar {
     display: none;
   }
-  /* Con la hoja baja, "Cerrar mes" queda a mano sobre el mapa. */
-  [data-panel="no"] #abajo button.cerrar {
+  /* En el mapa, "Cerrar mes" queda a mano. */
+  [data-panel="no"]:not([data-tarjeta]) #abajo button.cerrar {
     position: fixed;
     display: block;
     right: 12px;
@@ -1485,22 +1487,109 @@ label {
     min-width: 180px;
     box-shadow: 0 3px 10px rgb(18 56 63 / 40%);
   }
+  #panel .pie-fijo button.cerrar {
+    display: block;
+  }
 
-  .solo-compu,
-  #menu .solo-compu {
+  .tarjeta-del-mapa {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: 98px;
+    z-index: 25;
+    padding: 12px 14px 14px;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 4px 16px rgb(18 56 63 / 40%);
+  }
+  .tarjeta-del-mapa > * + * {
+    margin-top: 10px;
+  }
+  .tarjeta-del-mapa h2 {
+    font-size: 1.15rem;
+  }
+  .tarjeta-del-mapa .cabeza {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  button.cerrar-tarjeta {
+    flex: none;
+    width: 44px;
+    border: 0;
+  }
+  .aviso-del-mapa {
+    position: absolute;
+    left: 10px;
+    top: 10px;
+    z-index: 5;
+  }
+  .aviso-del-mapa button {
+    width: auto;
+    font-size: 14px;
+  }
+
+  /* El mapa se mueve con los dedos: los botones de zoom sobran y tapan. */
+  #mapa .maplibregl-ctrl-group,
+  #mapa .leaflet-control-zoom,
+  #mapa .tocado {
     display: none;
   }
+  #mapa .capas {
+    position: absolute;
+    right: 10px;
+    top: 10px;
+    z-index: 1001;
+    display: block;
+    width: auto;
+    font-size: 14px;
+  }
+  #mapa:not(.con-capas) .cambiar-vista,
+  #mapa:not(.con-capas) .leyenda {
+    display: none;
+  }
+  #mapa .cambiar-vista {
+    top: 62px;
+    right: 10px;
+  }
+  #mapa .leyenda {
+    top: 114px;
+    right: 10px;
+    z-index: 1000;
+    max-height: calc(100% - 180px);
+  }
+
+  .ficha svg {
+    display: none;
+  }
+  #panel button.ficha {
+    min-height: 52px;
+  }
+  .reclamo h2 {
+    font-size: 1.3rem;
+  }
+  .cifras {
+    grid-template-columns: auto auto 1fr;
+  }
+  .saldo {
+    padding: 4px 0;
+    font-size: 14px;
+  }
+  .saldo strong {
+    font-size: 1.4rem;
+  }
+  .saldo .despues {
+    font-size: 14px;
+  }
+
+  .solo-compu,
+  #menu .solo-compu,
   .detalle .solo-compu {
     display: none;
   }
   .solo-celu {
     display: block;
-  }
-  #menu button.solo-celu {
-    display: flex;
-  }
-  #menu span.solo-celu {
-    display: inline;
   }
   .meses .tira {
     background: var(--barra);
@@ -1515,98 +1604,74 @@ label {
   .meses .claves span {
     color: var(--suave);
   }
+
+  /* Eligiendo cuadras, el panel es una hoja baja para tocar las calles. */
+  [data-eligiendo] #panel {
+    top: auto;
+    max-height: 40%;
+    border-radius: 18px 18px 0 0;
+    box-shadow: 0 -4px 16px rgb(18 56 63 / 30%);
+  }
 }
 
-/* Celular acostado: la hoja va al costado. */
+/* Celular acostado: el mismo menú, al costado. */
 @media (max-width: 999px) and (orientation: landscape) {
   #arriba {
     min-height: 48px;
     padding-block: 2px;
   }
-  .dato {
-    display: flex;
-  }
+  .dato,
   .dato.cuando {
     display: flex;
   }
+  main {
+    flex-direction: row;
+  }
   #menu {
-    height: 52px;
+    order: -1;
+    display: flex;
+    flex-direction: column;
+    width: 88px;
+    height: auto;
     padding: 4px;
   }
   #menu button {
-    flex-direction: row;
+    flex: 1 1 0;
     min-height: 44px;
+  }
+  #menu button svg {
+    width: 22px;
+    height: 22px;
+  }
+  .cuenta {
+    right: 10px;
   }
   #panel,
   [data-panel="ancho"] #panel {
-    top: 0;
-    right: auto;
-    bottom: 52px;
-    width: min(50%, 420px);
-    height: auto;
-    max-height: none;
-    border-radius: 0 14px 14px 0;
-    box-shadow: 4px 0 16px rgb(18 56 63 / 28%);
-  }
-  [data-panel="ancho"] #panel {
-    width: 68%;
+    left: 88px;
+    bottom: 0;
   }
   [data-juego="campania"] #panel,
   [data-juego="fin"] #panel {
-    bottom: 0;
-    height: auto;
+    left: 0;
   }
-  [data-panel="no"] #abajo button.cerrar {
-    bottom: 82px;
-  }
-}
-
-/* En el celular la hoja es baja: fichas y opciones más apretadas. */
-@media (max-width: 999px) {
-  /* El mapa se mueve con los dedos: los botones de zoom sobran y tapan. */
-  #mapa .maplibregl-ctrl-group,
-  #mapa .leaflet-control-zoom {
-    display: none;
-  }
-  #mapa .cambiar-vista {
-    right: 10px;
-  }
-  .leyenda {
-    top: 10px;
-    right: auto;
-    left: 10px;
-  }
-  #panel button.ficha {
-    min-height: 52px;
-  }
-  .ficha svg {
-    display: none;
-  }
-  .reclamo h2 {
-    font-size: 1.3rem;
-  }
-  .cifras {
-    grid-template-columns: auto auto 1fr;
-  }
-}
-
-/* En el celular el saldo fijo ocupa poco, para que se vea lo que se toca. */
-@media (max-width: 999px) {
-  .saldo {
-    padding: 4px 0;
-    font-size: 14px;
-  }
-  .saldo strong {
-    font-size: 1.4rem;
-  }
-  .saldo .despues {
-    font-size: 14px;
-  }
-}
-
-/* Eligiendo cuadras, la hoja baja para dejar ver las calles. */
-@media (max-width: 999px) and (orientation: portrait) {
   [data-eligiendo] #panel {
-    max-height: 40dvh;
+    top: 0;
+    right: auto;
+    width: 44%;
+    max-height: none;
+    border-radius: 0 14px 14px 0;
+  }
+  .tarjeta-del-mapa {
+    left: 98px;
+    right: auto;
+    bottom: 26px;
+    width: min(420px, 60%);
+  }
+  .aviso-del-mapa {
+    left: 98px;
+  }
+  [data-panel="no"]:not([data-tarjeta]) #abajo button.cerrar {
+    bottom: 26px;
   }
 }

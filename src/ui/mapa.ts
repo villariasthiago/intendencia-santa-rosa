@@ -11,6 +11,8 @@ export interface Eleccion {
   plaza?: string;
   /** Lugar que no es un barrio: la laguna, el Parque Lineal o las vías. */
   zona?: string;
+  /** Lo tocó el jugador en el mapa; no vino de la lista ni de un botón. */
+  tocado?: boolean;
 }
 
 export interface Mapa {
@@ -148,7 +150,7 @@ export async function crearMapa(
     const barrio = lugares.barrioEn(punto);
     const zona = tocada ?? lugares.zonaEn(punto);
     marcar(barrio, zona, punto);
-    alElegir({ barrio, plaza, zona });
+    alElegir({ barrio, plaza, zona, tocado: true });
   }
 
   const poner = (p: Puesto) => vista?.poner(p.marcador, p.punto, p.elegido, p.tocar);
@@ -190,7 +192,15 @@ export async function crearMapa(
   botonDeVista.addEventListener("click", () => {
     if (!cambiando) void abrir(modo === "3d" ? "simple" : "3d");
   });
-  contenedor.replaceChildren(lienzo, botonDeVista);
+  const capasDeMapa = document.createElement("button");
+  capasDeMapa.type = "button";
+  capasDeMapa.className = "capas";
+  capasDeMapa.textContent = "Capas";
+  capasDeMapa.setAttribute("aria-expanded", "false");
+  capasDeMapa.addEventListener("click", () =>
+    capasDeMapa.setAttribute("aria-expanded", String(contenedor.classList.toggle("con-capas"))),
+  );
+  contenedor.replaceChildren(lienzo, capasDeMapa, botonDeVista);
   await abrir("3d");
 
   return {

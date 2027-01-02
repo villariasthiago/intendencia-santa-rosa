@@ -6,6 +6,7 @@ import type { Estado } from "../core/tipos";
 import { boton, crear, fecha, mesLargo, plata } from "./dom";
 import { icono } from "./iconos";
 import { lineaDeMeses, sinDecidir } from "./linea";
+import { DE_GESTION } from "./navegacion";
 
 export const SECCIONES = {
   reclamos: "Reclamos",
@@ -14,7 +15,8 @@ export const SECCIONES = {
   presupuesto: "Presupuesto",
   municipio: "Municipio",
   diario: "Diario",
-  mas: "Más",
+  gestion: "Gestión",
+  calendario: "Calendario del mandato",
 };
 export type Seccion = keyof typeof SECCIONES;
 export const ANCHAS: Seccion[] = ["concejo", "presupuesto", "municipio"];
@@ -77,16 +79,17 @@ export function indicadores(e: Estado | undefined, abandonar: () => void, acerca
   return [nombre, caja, aprobacion, electorado, cuando, bancas, opciones];
 }
 
-/** En el celular entran cinco: Municipio y Diario pasan a "Más", y Presupuesto dice "Plata". */
-export function menu(e: Estado, abierta: Seccion | undefined, tocar: (s: Seccion) => void) {
-  return (Object.keys(SECCIONES) as Seccion[]).map((id) => {
-    const clase = id === "municipio" || id === "diario" ? "solo-compu" : id === "mas" ? "solo-celu" : "";
-    const b = boton("", () => tocar(id), clase, `pestana:${id}`);
-    b.setAttribute("aria-pressed", String(id === abierta));
-    b.append(icono(id, 28));
-    if (id === "presupuesto") {
-      b.append(crear("span", "Presupuesto", "solo-compu"), crear("span", "Plata", "solo-celu"));
-    } else b.append(crear("span", SECCIONES[id]));
+/** En el celular son cinco: Mapa, Reclamos, Obras, Concejo y Gestión. El mapa es no tener sección. */
+export function menu(e: Estado, abierta: Seccion | undefined, celu: boolean, tocar: (s: Seccion | undefined) => void) {
+  const ids: (Seccion | undefined)[] = celu
+    ? [undefined, "reclamos", "obras", "concejo", "gestion"]
+    : ["reclamos", "obras", "concejo", "presupuesto", "municipio", "diario"];
+  // En el celular, lo de Gestión deja marcada su pestaña.
+  const marcada = celu && abierta && DE_GESTION.includes(abierta) ? "gestion" : abierta;
+  return ids.map((id) => {
+    const b = boton("", () => tocar(id), "", `pestana:${id ?? "mapa"}`);
+    b.setAttribute("aria-pressed", String(id === marcada));
+    b.append(icono(id ?? "mapa", 28), crear("span", id ? SECCIONES[id] : "Mapa"));
     const cuantos = id === "reclamos" ? sinDecidir(e.reclamos).length : 0;
     if (cuantos) b.append(crear("span", String(cuantos), "cuenta"));
     return b;

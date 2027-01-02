@@ -1,14 +1,14 @@
 /** Íconos de línea propios, en una grilla de 24 × 24. */
 const DIBUJOS: Record<string, string> = {
   // Menú
+  mapa: "M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2V6ZM9 4v14M15 6v14",
+  gestion: "M9 3h6v5H9V3ZM3 16h6v5H3v-5ZM15 16h6v5h-6v-5ZM12 8v4M6 16v-4h12v4",
   reclamos: "M4 5h16v11H9l-5 4V5ZM8 9h8M8 12h5",
   obras: "M3 20h18M6 20V8l7-4v16M13 10h5v10M9 10v1M9 14v1",
   concejo: "M4 20h16M5 9h14L12 4 5 9ZM7 9v8M12 9v8M17 9v8",
   presupuesto: "M4 20V10M10 20V4M16 20v-7M21 20H3",
   municipio: "M9 3h6v5H9V3ZM3 16h6v5H3v-5ZM15 16h6v5h-6v-5ZM12 8v4M6 16v-4h12v4",
   diario: "M4 4h13v16H6a2 2 0 0 1-2-2V4ZM17 9h3v9a2 2 0 0 1-2 2M7 8h7M7 12h7M7 16h4",
-  mas: "M5 7h14M5 12h14M5 17h14",
-  bajar: "M5 9l7 7 7-7",
   opciones: "M5 12h.01M12 12h.01M19 12h.01",
   // Temas
   calle: "M8 3 4 21M16 3l4 18M12 4v3M12 11v3M12 18v3",

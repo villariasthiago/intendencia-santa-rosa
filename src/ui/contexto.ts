@@ -14,12 +14,16 @@ export interface Contexto {
   decidir(reclamo: Reclamo, resultado: Resultado): void;
   soltarMarcador(): void;
   verConcejo(clave: string): void;
-  /** Lleva el mapa al reclamo. */
+  /** Marca un reclamo como el abierto y lo muestra en el mapa de fondo, sin cambiar de pantalla. */
+  elegirMarcador(clave: string, barrio: string): void;
+  /** Lleva al mapa con ese marcador a la vista. */
   verMarcador(clave: string, barrio: string): void;
-  /** Abre Obras para elegir cuadras en ese barrio. */
-  asfaltar(barrio: string): void;
   /** Abre Obras, donde está "En marcha". */
   verEnMarcha(): void;
+  /** Pantalla de menos de 1000 px. */
+  celu: boolean;
+  /** Abre Obras para elegir cuadras en ese barrio. */
+  asfaltar(barrio: string): void;
   /** El selector de barrio o zona, para teclado y lector de pantalla. */
   lugar: HTMLElement;
 }

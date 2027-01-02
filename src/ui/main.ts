@@ -40,7 +40,7 @@ let apagar: ReturnType<typeof setTimeout>;
 
 let partida: ReturnType<typeof iniciarPartida> | undefined;
 
-function mostrar({ barrio, plaza, zona }: Eleccion) {
+function mostrar({ barrio, plaza, zona, tocado }: Eleccion) {
   selector.value = barrio ?? (zona ? DE_ZONA + zona : "");
   const lineas: string[] = [];
   if (zona) lineas.push(`Zona: ${zona}`);
@@ -51,7 +51,7 @@ function mostrar({ barrio, plaza, zona }: Eleccion) {
   aviso.textContent = texto.textContent;
   clearTimeout(apagar);
   apagar = setTimeout(() => (aviso.textContent = ""), 6000);
-  partida?.elegirBarrio(barrio);
+  partida?.elegirBarrio(barrio, tocado);
 }
 
 try {
