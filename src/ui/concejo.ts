@@ -19,6 +19,7 @@ import {
   proyectoVigente,
   tasas,
   valorCon,
+  textoDeValor,
 } from "../core/areas";
 import { factorDePrecios } from "../core/caja";
 import { bienesDe, direccionDe, personalDe } from "../core/municipio";
@@ -62,7 +63,7 @@ function detalleDe(estado: Estado, ordenanza: Ordenanza): string[] {
         .map((a) => `${a.nombre}: ${Math.round(proyecto.areas[a.id] * 100)}% sobre 2027.`),
       ...tasas
         .filter((t) => Math.abs(proyecto.tasas[t.id] - pasosDe(estado, t.id)) > 1e-6)
-        .map((t) => `${t.nombre}: ${Math.round(valorCon(t, proyecto.tasas[t.id]) * 100)}% del valor de 2027.`),
+        .map((t) => `${t.nombre}: ${textoDeValor(t, valorCon(t, proyecto.tasas[t.id]))}.`),
     ];
     const gasto = ajusteDeAreas(proyecto.areas, estado) - ajusteDeAreas(estado.areas, estado);
     if (cambios.length && Math.abs(gasto) >= 1) {

@@ -26,7 +26,7 @@ const provincial = plantillas
 
 describe("rechazar", () => {
   it("se puede con cualquier reclamo aunque no haya plata", () => {
-    for (const p of plantillas) {
+    for (const p of plantillas.filter((x) => !x.sinSalidas)) {
       const r = rechazarReclamo({ ...con(reclamo(p.id)), caja: -100 }, 900);
       expect(r.ok, p.id).toBe(true);
     }
@@ -55,7 +55,10 @@ describe("rechazar", () => {
     for (let semilla = 1; semilla <= 40; semilla++) {
       let e = partida(semilla);
       while (!e.fin) {
-        for (const r of e.reclamos) e = estadoDe(rechazarReclamo(e, r.id));
+        for (const r of e.reclamos) {
+          const rechazado = rechazarReclamo(e, r.id);
+          if (rechazado.ok) e = rechazado.estado;
+        }
         e = estadoDe(cerrarMes(e));
       }
       expect(e.fin.motivo).toBe("aprobacion");

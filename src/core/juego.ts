@@ -13,6 +13,7 @@ import {
   nivelDe,
   proyectoVigente,
 } from "./areas";
+import { prometerBaja, revisarEstaciones, sostenerTasa } from "./estaciones";
 import { cerrarElectorado } from "./electorado";
 import { eventosDelMes } from "./eventos";
 import { avanzarObras, buscarObra, cuotaDe, ponerEnMarcha } from "./obras";
@@ -27,6 +28,7 @@ import {
   empeorar,
   generarReclamos,
   loResuelveLaObra,
+  opcionesDelReclamo,
   plantillaDe,
   puedeDerivar,
   puedePatear,
@@ -92,8 +94,10 @@ export function resolverReclamo(
   const reclamo = estado.reclamos.find((r) => r.id === reclamoId);
   if (!reclamo) return no("Ese reclamo no existe.");
   if (reclamo.arreglo) return no("Ese reclamo ya se está atendiendo.");
-  const opcion = plantillaDe(reclamo).opciones.find((o) => o.id === opcionId);
+  const opcion = opcionesDelReclamo(reclamo).find((o) => o.id === opcionId);
   if (!opcion) return no("Esa opción no existe.");
+  if (opcion.id === "bajar" || opcion.id === "aceptar") return si(prometerBaja(estado, reclamo, opcion.id));
+  if (reclamo.plantillaId === "estaciones" && opcion.id === "sostener") return si(sostenerTasa(estado, reclamo));
   const conControl = control && opcion.id === "drenaje";
   const costo = costoDe(opcion, reclamo, estado.mes, conControl);
   if (!alcanza(estado.caja, costo)) return no("No alcanza la caja.");
@@ -107,6 +111,7 @@ export function resolverReclamo(
       ...(pateado && { pateado }),
       ...(derivado && { derivado }),
       ...(malaObra && { malaObra }),
+      ...(opcion.id === "mesa" && reclamo.plantillaId === "estaciones" && { pedido: true }),
       plantillaId,
       barrio,
       gravedad: empeorar(gravedad),
@@ -183,6 +188,7 @@ export function rechazarReclamo(estado: Estado, reclamoId: number): Resultado {
   const r = salida(estado, reclamoId);
   if (!r) return no("Ese reclamo no existe.");
   if (r.arreglo) return no("Ese reclamo ya se está atendiendo.");
+  if (plantillaDe(r).sinSalidas) return no("Ese reclamo no se puede rechazar.");
   const texto = `Rechazaste: ${plantillaDe(r).titulo} (${r.barrio}).`;
   return si({
     ...estado,
@@ -526,7 +532,7 @@ export function cerrarMes(estado: Estado): Resultado {
   const porObra =
     reclamos.reclamos.length - quedan.length + estado.pendientes.length - pendientes.length;
 
-  const aprobacion = acotar(
+  let aprobacion = acotar(
     estado.aprobacion +
       obras.aprobacion +
       asfalto.aprobacion +
@@ -590,6 +596,12 @@ export function cerrarMes(estado: Estado): Resultado {
     nuevo.proyecto = undefined;
     nuevo.aprobacion = acotar(nuevo.aprobacion + aplicado.aprobacion);
   }
+
+  // Se mira con el mes que empieza, que es cuando rige el presupuesto nuevo.
+  Object.assign(nuevo, revisarEstaciones({ ...nuevo, mes: estado.mes + 1 }), { mes: nuevo.mes });
+  aprobacion = nuevo.aprobacion;
+  nuevo.resumen!.aprobacion = aprobacion;
+  nuevo.resumen!.cambioDeAprobacion = aprobacion - estado.aprobacion;
 
   nuevo.electorado = cerrarElectorado(nuevo);
 

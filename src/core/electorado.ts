@@ -58,8 +58,13 @@ export function detalleDelElectorado(e: Estado): { nombre: string; puntos: numbe
     (e.caja < 0 ? c.cuentas.enRojo : 0) -
     Math.min(c.cuentas.maximoPorDeuda, h.conDeuda * c.cuentas.porMesConDeuda);
 
+  // Haber sostenido la tasa de las estaciones pesa un año.
+  const sostenida = e.estacionesSostenidas;
+  const porEstaciones =
+    sostenida !== undefined && e.mes - sostenida < config.estaciones.mesesSinVolver ? config.estaciones.electorado : 0;
+
   return [
-    { nombre: "Tasas", puntos: entre(rebajasDe(e) / c.tasas.millonesPorPunto, c.tasas.maximo) },
+    { nombre: "Tasas", puntos: entre(rebajasDe(e) / c.tasas.millonesPorPunto, c.tasas.maximo) - porEstaciones },
     { nombre: "Gasto y cargos", puntos: entre(gasto, c.gasto.maximo) },
     { nombre: "Reformas", puntos: reformas },
     { nombre: "Cuentas", puntos: cuentas },

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { partidos, obras, plantillas } from "../src/core/tipos";
 import candidatos from "../src/data/candidatos.json";
+import { opcionesDelReclamo } from "../src/core/reclamos";
 
 const unicos = (ids: string[]) => new Set(ids).size === ids.length;
 
@@ -12,7 +13,8 @@ describe("datos del juego", () => {
   });
 
   it("cada reclamo tiene 2 o 3 opciones, de la más barata a la más cara", () => {
-    for (const { opciones } of plantillas) {
+    for (const { id } of plantillas) {
+      const opciones = opcionesDelReclamo({ id: 1, plantillaId: id, barrio: "Centro", gravedad: "nuevo" });
       expect([2, 3]).toContain(opciones.length);
       // Gestionar ante otro cuesta poco, pero tarda y puede fallar.
       const costos = opciones.filter((o) => !("gestion" in o)).map((o) => o.costo);

@@ -9,7 +9,7 @@ import { config } from "./config";
 import { abstencion, detalleDelElectorado, electoradoDe } from "./electorado";
 import { removibles, municipioDe } from "./municipio";
 import { deuda, obrasTerminadas } from "./puntaje";
-import { tasas, valorDe } from "./economia";
+import { baseDe, tasas, valorDe } from "./economia";
 import type { Estado, PartidoId } from "./tipos";
 
 export interface Reeleccion {
@@ -97,7 +97,9 @@ export function reelegir(e: Estado): Reeleccion {
 export function antesYDespues(e: Estado) {
   const gasto = Object.values(detalleDeGastos(e)).reduce((a, b) => a + b, 0) / factorDePrecios(e.mes);
   const { personal, bienesYServicios, transferencias, deuda: servicio } = config.gastos;
-  const tasaMedia = tasas.reduce((n, t) => n + valorDe(e, t), 0) / tasas.length;
+  // Pesa cada tasa según lo que recauda.
+  const tasaMedia =
+    tasas.reduce((n, t) => n + baseDe(t) * valorDe(e, t), 0) / tasas.reduce((n, t) => n + baseDe(t), 0);
   return {
     gasto: [personal + bienesYServicios + transferencias + servicio, gasto],
     tasas: [100, Math.round(tasaMedia * 100)],

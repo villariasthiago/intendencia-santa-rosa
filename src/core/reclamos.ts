@@ -160,11 +160,19 @@ export function generarReclamos(estado: Estado): Estado {
   };
 }
 
+/** Las opciones que se ofrecen hoy: al volver de la mesa, las estaciones traen un pedido. */
+export function opcionesDelReclamo(r: Reclamo) {
+  const todas = plantillaDe(r).opciones;
+  if (r.plantillaId !== "estaciones") return todas;
+  const fuera = r.pedido ? ["bajar", "mesa"] : ["aceptar"];
+  return todas.filter((o) => !fuera.includes(o.id));
+}
+
 const gratis = (r: Reclamo) => plantillaDe(r).opciones.filter((o) => o.costo === 0);
 
 /** Una vez por reclamo, y no si la tarjeta ya deja estirarlo gratis (dar un cronograma). */
 export const puedePatear = (r: Reclamo) =>
-  !r.arreglo && !r.pateado && !gratis(r).some((o) => o.vuelveEn);
+  !r.arreglo && !r.pateado && !plantillaDe(r).sinSalidas && !gratis(r).some((o) => o.vuelveEn);
 
 /** Solo lo que es de la Provincia, y no si la tarjeta ya deja reclamarle gratis. */
 export function puedeDerivar(r: Reclamo): boolean {
@@ -202,6 +210,11 @@ export function avanzarReclamos(reclamos: Reclamo[], semilla = 0, mes = 0) {
     const donde = `${plantillaDe(r).titulo} (${r.barrio})`;
     const conAyuda = (r.ayuda ?? 0) > 0;
     const ayuda = conAyuda ? r.ayuda! - 1 : r.ayuda;
+    // Se cierra o se reabre según lo que pase con la tasa.
+    if (r.arreglo?.vence !== undefined) {
+      quedan.push(r);
+      continue;
+    }
     if (r.arreglo) {
       // Mientras se reclama sin ayudar, la gente sigue sin el servicio.
       if (r.arreglo.gestion && esperaServicio(r) && !conAyuda) aprobacion -= config.salidas.sinServicio;

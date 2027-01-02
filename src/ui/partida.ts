@@ -30,7 +30,7 @@ import { sinLugar, volver, type Pantalla } from "./navegacion";
 import { siguienteSinDecidir } from "./linea";
 import { abrirObra, abrirPestana, botonDeEmpezar, impedimentoDeObra, seccionDeObras } from "./obras";
 import { seccionDeMunicipio } from "./municipio";
-import { accionesDeProyecto, seccionDePresupuesto } from "./presupuesto";
+import { abrirTasas, accionesDeProyecto, seccionDePresupuesto } from "./presupuesto";
 import {
   accesosDeReclamo,
   cerrarMenuDeSalidas,
@@ -351,6 +351,11 @@ export function iniciarPartida(mapa: Mapa, lugar: HTMLElement) {
       // Sin marcador elegido, la fila que se abre no queda atada al anterior.
       elegido = undefined;
       dibujar();
+    },
+    verTasa(id) {
+      abrirTasas();
+      ver("presupuesto");
+      document.querySelector(`[data-tasa="${id}"]`)?.scrollIntoView({ block: "center" });
     },
     verConcejo(clave) {
       verOrdenanza(clave);

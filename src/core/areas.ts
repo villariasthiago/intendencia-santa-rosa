@@ -2,7 +2,7 @@
 import areasJson from "../data/areas.json";
 import { config } from "./config";
 import { desgasteDeEstructura, parteEnPie } from "./municipio";
-import { costoDeRebajas, pasosDe, pasosPara, tasas, valorDe } from "./economia";
+import { baseDe, cobradoCon, costoDeRebajas, pasosDe, pasosPara, tasas, textoDeValor, valorDe } from "./economia";
 import { sigueEnPie, sortearCon } from "./reclamos";
 import { plantillas, type Estado, type Proyecto, type Suceso } from "./tipos";
 
@@ -154,14 +154,17 @@ export function aplicarProyecto(estado: Estado, proyecto: Proyecto, desde: numbe
     ? [...(estado.cambiosDeTasas ?? []), desde]
     : estado.cambiosDeTasas;
   const sucesos: Suceso[] = cambian.map((t) => {
-    const valor = Math.round(valorDe({ ...estado, rebajas }, t) * 100);
-    const diferencia = Math.round(t.porMes * (proyecto.tasas[t.id] - pasosDe(estado, t.id)));
+    const antes = valorDe(estado, t);
+    const ahora = valorDe({ ...estado, rebajas }, t);
+    const diferencia = Math.round(baseDe(t) * (cobradoCon(antes) - cobradoCon(ahora)));
+    const quien = t.beneficia.toLowerCase();
+    const a = `${t.nombre} pasa a ${textoDeValor(t, ahora)}: `;
     const texto =
-      diferencia >= 0
-        ? `${t.nombre} pasa al ${valor}%: quedan $${diferencia} M más por mes en manos de ` +
-          `${t.beneficia.toLowerCase()}, que en unos meses pueden mover la actividad.`
-        : `${t.nombre} pasa al ${valor}%: salen $${-diferencia} M más por mes de manos de ` +
-          `${t.beneficia.toLowerCase()}, que van a gastar e invertir menos.`;
+      ahora < antes
+        ? `${a}quedan $${diferencia} M más por mes en manos de ${quien}, que en unos meses pueden mover la actividad.`
+        : diferencia > 0
+          ? `${a}es tan alta que muchos dejan de pagar o cierran: entran $${diferencia} M menos por mes.`
+          : `${a}salen $${-diferencia} M más por mes de manos de ${quien}, que van a gastar e invertir menos.`;
     return { tipo: "economia", texto, detalle: t.nombre };
   });
   return { areas: proyecto.areas, rebajas, aprobacion, cambiosDeTasas, sucesos };

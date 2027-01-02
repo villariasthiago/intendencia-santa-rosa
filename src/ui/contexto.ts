@@ -14,6 +14,8 @@ export interface Contexto {
   decidir(reclamo: Reclamo, resultado: Resultado): void;
   soltarMarcador(): void;
   verConcejo(clave: string): void;
+  /** Abre Presupuesto en la tarjeta de esa tasa. */
+  verTasa(id: string): void;
   /** Marca un reclamo como el abierto y lo muestra en el mapa de fondo, sin cambiar de pantalla. */
   elegirMarcador(clave: string, barrio: string): void;
   /** Lleva al mapa con ese marcador a la vista. */

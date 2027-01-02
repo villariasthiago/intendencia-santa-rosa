@@ -489,7 +489,7 @@ Solo textos, cuentas a la vista y dibujo. No cambia ninguna regla.
 
 **Pruebas:** la tabla suma el total de ORGANIGRAMA.md; la cuenta mostrada da el mismo voto que el motor en todos los casos.
 
-### F3. Tasas en su valor real
+### F3. Tasas en su valor real (hecha)
 Reemplaza la barra de "100 = como en 2027". Montos y normas: RECAUDACION.md. Por dentro se siguen guardando los "pasos".
 
 | Tasa | Lo que ve y mueve el jugador | Sobre qué se cobra |

@@ -2,7 +2,12 @@
 import {
   ajusteDeAreas,
   areas,
-  costoDeRebajas,
+  casoDe,
+  cobradoCon,
+  perdidaCon,
+  textoDeValor,
+  topeDe,
+  baseDe,
   montoEnPie,
   montoMovible,
   moverPlata,
@@ -31,6 +36,7 @@ import { gastoTotal, porAnioYMes, porMesYAnio, textoDelArea } from "./gasto";
 let mover = { de: "cultura", a: "obras" };
 type Solapa = "resumen" | "areas" | "tasas" | "economia";
 let solapa: Solapa | undefined;
+export const abrirTasas = () => (solapa = "tasas");
 
 const porciento = (nivel: number) => `${nivel > 0 ? "+" : ""}${Math.round(nivel * 100)}%`;
 
@@ -40,7 +46,7 @@ function margenes(e: Estado) {
   const pasos = Object.fromEntries(tasas.map((t) => [t.id, pasosDe(e, t.id)]));
   const cambio =
     (ajusteDeAreas(e.areas, e) - ajusteDeAreas(proyecto.areas, e) -
-      (costoDeRebajas(proyecto.tasas) - costoDeRebajas(pasos))) *
+      (perdidaCon(proyecto.tasas) - perdidaCon(pasos))) *
     factorDePrecios(e.mes);
   const hoy = ingresos(e) - gastosFijos(e) - cuotas(e);
   return { hoy, conCambios: hoy + cambio };
@@ -192,57 +198,59 @@ function seccionDeAreas(e: Estado, ctx: Contexto) {
 
 const unaCifra = (n: number) => n.toLocaleString("es-AR", { maximumFractionDigits: 1 });
 
-/** Las alícuotas reales cambian todas en la misma proporción. */
-function textoDeAlicuota(t: Tasa, valor: number) {
-  const { desde, hasta, sobre } = t.alicuota!;
-  const escala = (v: number) =>
-    `${(desde * v).toLocaleString("es-AR", { maximumFractionDigits: 2 })} % a ` +
-    `${(hasta * v).toLocaleString("es-AR", { maximumFractionDigits: 2 })} %`;
-  return `Hoy ${escala(1)} ${sobre}. Elegida: ${escala(valor)}.`;
-}
-
 function tarjetaDeTasa(e: Estado, ctx: Contexto, t: Tasa) {
   const proyecto = proyectoVigente(e);
   const hoy = factorDePrecios(e.mes);
-  const ahora = Math.round(valorDe(e, t) * 100);
-  const nuevo = Math.round(valorCon(t, proyecto.tasas[t.id]) * 100);
-  const tope = Math.round(config.tasas.topeDeSuba * 100);
+  const ahora = valorDe(e, t);
+  const nuevo = valorCon(t, proyecto.tasas[t.id]);
   const tarjeta = crear("article", "", "tasa");
+  tarjeta.dataset.tasa = t.id;
   tarjeta.append(
     crear("h4", t.nombre),
     crear("p", `${t.paga} Si se saca: ${t.deja.charAt(0).toLowerCase()}${t.deja.slice(1)}`, "suave"),
-    crear("p", `Hoy recauda ${porMesYAnio(recaudacionDe(e, t) * hoy)} (${ahora}% del valor de 2027).`),
+    crear("p", `Hoy: ${textoDeValor(t, ahora)} ${t.sobre}. Recauda ${porMesYAnio(recaudacionDe(e, t) * hoy)}.`),
   );
-  if (t.alicuota) tarjeta.append(crear("p", textoDeAlicuota(t, nuevo / 100)));
 
+  const redondo = (n: number) => String(Math.round(n * 1000) / 1000);
   const controles = crear("div", "", "valor-de-tasa");
   const control = (tipo: "range" | "number", etiqueta: string) => {
     const campo = crear("input");
-    Object.assign(campo, { type: tipo, min: "0", max: String(tope), step: "1", value: String(nuevo) });
+    Object.assign(campo, {
+      type: tipo,
+      min: "0",
+      max: redondo(t.real * topeDe(t)),
+      step: tipo === "range" ? String(t.pasoReal) : "any",
+      value: redondo(t.real * nuevo),
+    });
     campo.setAttribute("aria-label", etiqueta);
     campo.dataset.foco = `tasa:${t.id}:${tipo}`;
     campo.addEventListener("change", () => {
-      if (campo.value !== "") ctx.cambiar(fijarTasa(e, t.id, Number(campo.value) / 100));
+      if (campo.value !== "") ctx.cambiar(fijarTasa(e, t.id, Number(campo.value) / t.real));
     });
     return campo;
   };
-  const barraDeValor = control("range", `${t.nombre}: porcentaje del valor de 2027`);
-  const numero = control("number", `${t.nombre}: porcentaje escrito`);
+  const barraDeValor = control("range", `${t.nombre}: valor`);
+  const numero = control("number", `${t.nombre}: valor escrito`);
   barraDeValor.addEventListener("input", () => (numero.value = barraDeValor.value));
-  controles.append(barraDeValor, numero, crear("span", "%"));
-  tarjeta.append(controles);
+  controles.append(barraDeValor, numero, crear("span", t.unidad));
+  tarjeta.append(controles, crear("p", casoDe(t, nuevo), "caso"));
 
-  const cambia = t.porMes * (proyecto.tasas[t.id] - pasosDe(e, t.id)) * hoy;
+  const cambia = baseDe(t) * (cobradoCon(ahora) - cobradoCon(nuevo)) * hoy;
   if (Math.abs(cambia) > 0.05) {
     tarjeta.append(
       crear(
         "p",
-        cambia > 0
+        cambia > 0 && nuevo > ahora
+          ? `En el proyecto: tan cara, muchos no pagan. Entran ${porMesYAnio(cambia)} menos.`
+          : cambia > 0
           ? `En el proyecto: el municipio deja de cobrar ${porMesYAnio(cambia)}.`
           : `En el proyecto: el municipio cobra más: ${porMesYAnio(-cambia)}.`,
         cambia > 0 ? "estado" : "aviso",
       ),
     );
+  }
+  if (nuevo > config.tasas.cumplimientoDesde + 1e-6) {
+    tarjeta.append(crear("p", "Es más del doble que hoy: cada vez paga menos gente y cierran locales.", "aviso"));
   }
   return tarjeta;
 }
@@ -252,13 +260,14 @@ function seccionDeTasas(e: Estado, ctx: Contexto) {
   caja.append(
     crear(
       "p",
-      "Elegí cada tasa: 100 es como en 2027 y 0 es no cobrarla. Se vota con el presupuesto y rige desde " +
-        `enero. Cambiarlas pide ${MAYORIA} votos (Ley 1597, arts. 110 y 111).`,
+      "Escribí cada tasa como figura en la Tarifaria. Se vota con el presupuesto y rige desde enero. " +
+        `Cambiarlas pide ${MAYORIA} votos (Ley 1597, arts. 110 y 111).`,
     ),
     crear(
       "p",
       "Las tasas por servicios tienen un límite legal: el costo más hasta 30 % (art. 109). El costo real no " +
-        `se conoce; el tope del ${Math.round(config.tasas.topeDeSuba * 100)}% es del juego.`,
+        `se conoce; el tope de ${config.tasas.topeDeSuba.toLocaleString("es-AR")} veces es del juego, como los demás. ` +
+        "Los ejemplos en pesos usan el módulo de 2026.",
       "suave",
     ),
     ...tasas.map((t) => tarjetaDeTasa(e, ctx, t)),

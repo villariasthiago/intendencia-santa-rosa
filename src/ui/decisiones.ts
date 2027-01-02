@@ -1,7 +1,7 @@
 /** Lo que se puede hacer con un reclamo: cada salida con su costo, su efecto y cómo aplicarla. Sin DOM. */
 import { config } from "../core/config";
 import { ayudarYReclamar, derivarReclamo, patearReclamo, rechazarReclamo, resolverReclamo } from "../core/juego";
-import { ayudaDe, costoDe, esperaServicio, plantillaDe, puedeDerivar, puedePatear } from "../core/reclamos";
+import { ayudaDe, costoDe, esperaServicio, opcionesDelReclamo, plantillaDe, puedeDerivar, puedePatear } from "../core/reclamos";
 import type { Estado, Opcion, Reclamo, Resultado } from "../core/tipos";
 import { meses, plata } from "./dom";
 
@@ -59,13 +59,20 @@ export function opcionesDe(e: Estado, r: Reclamo): Decision[] {
       plazo,
       aplicar: () => resolverReclamo(e, r.id, o.id, control),
     });
-  for (const o of p.opciones) {
+  const estaciones = r.plantillaId === "estaciones";
+  const plazosDeEstaciones: Record<string, string> = {
+    bajar: "Va al proyecto. Se cierra si se aprueba",
+    aceptar: `Compromiso: si no baja, −${config.estaciones.castigoPorIncumplir} de aprobación`,
+    sostener: `No vuelve por ${meses(config.estaciones.mesesSinVolver)}. Baja tu electorado`,
+  };
+  for (const o of opcionesDelReclamo(r)) {
     if (o.id === "drenaje") {
       sumar(o, o.id, o.texto, `${plazoDe(o)}. Falla ${config.obrasMalas.probabilidad * 10} de 10`);
       sumar(o, "drenaje-control", "Drenaje con control de obra", `${plazoDe(o)}. No falla`, true);
     } else {
       // Con costo, es un proyecto; gratis, se deja su texto.
-      sumar(o, o.id, provincial && o.gestion && o.costo > 0 ? "Presentar un proyecto" : o.texto, espera && o.gestion ? `${plazoDe(o)}. Sin ayuda, ${sinAyudar}` : plazoDe(o));
+      const plazo = (estaciones && plazosDeEstaciones[o.id]) || plazoDe(o);
+      sumar(o, o.id, provincial && o.gestion && o.costo > 0 ? "Presentar un proyecto" : o.texto, espera && o.gestion ? `${plazo}. Sin ayuda, ${sinAyudar}` : plazo);
     }
   }
   if (espera) {
@@ -114,6 +121,7 @@ export function opcionesDe(e: Estado, r: Reclamo): Decision[] {
 export function salidasDe(e: Estado, r: Reclamo): Decision[] {
   const { rechazar, patear } = config.salidas;
   const p = plantillaDe(r);
+  if (p.sinSalidas) return [];
   const repite = p.porTemporal || p.porCalendario;
   const lista: Decision[] = [
     {

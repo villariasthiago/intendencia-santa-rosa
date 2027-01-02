@@ -23,6 +23,8 @@ export interface PlantillaReclamo {
   descripcion: string;
   /** Barrios del mapa, o zonas sin ubicación. Cada uno da una tarjeta. */
   lugares: string[];
+  /** No se puede rechazar ni patear. */
+  sinSalidas?: boolean;
   responsable: string;
   base: "hecho" | "reclamo" | "plan" | "trabajo" | "opinion";
   anio: number;
@@ -106,7 +108,16 @@ export interface Reclamo {
   barrio: string;
   gravedad: Gravedad;
   /** Presente cuando ya se decidió el arreglo y todavía no terminó. */
-  arreglo?: { mesesRestantes: number; aprobacion: number; gestion?: boolean; opcion?: string };
+  arreglo?: {
+    mesesRestantes: number;
+    aprobacion: number;
+    gestion?: boolean;
+    opcion?: string;
+    /** Espera que la tasa baje por presupuesto: mes en que vence la espera. */
+    vence?: number;
+  };
+  /** Vuelve de la mesa de trabajo con un valor pedido. */
+  pedido?: boolean;
   /** Meses que todavía dura la ayuda dada mientras se reclama a la Provincia. */
   ayuda?: number;
   /** La obra anterior falló: rehacerla cuesta la mitad. */
@@ -131,6 +142,7 @@ export interface Mejora {
 
 /** Un parche que todavía aguanta: el reclamo vuelve en `vuelveMes`. */
 export interface Pendiente {
+  pedido?: boolean;
   plantillaId: string;
   barrio: string;
   gravedad: Gravedad;
@@ -293,6 +305,8 @@ export interface Estado {
   electorado?: Electorado;
   /** Mes en que se aprobó la simplificación de trámites. */
   tramites?: number;
+  /** Mes en que se sostuvo la tasa de las estaciones. */
+  estacionesSostenidas?: number;
   /** El módulo tributario quedó congelado en este mes. */
   mtmDesde?: number;
   /** Desgaste acumulado por área; al llenarse, pasa algo. */

@@ -118,6 +118,8 @@ export function confirmar(e: Estado, r: Reclamo, ctx: Contexto) {
       if (!d) return;
       soltarDecision();
       ctx.decidir(r, d.aplicar());
+      // Bajar la tasa se termina en Presupuesto.
+      if (d.id === "bajar") ctx.verTasa("combustibles");
     },
     "principal confirmar",
     `confirmar:${r.id}`,
@@ -165,7 +167,7 @@ export function accesosDeReclamo(r: Reclamo, ctx: Contexto) {
     menuDeSalidas = r.id;
     ctx.dibujar();
   }, "que-no", "decir-que-no");
-  return ubicadoEnElMapa(r, ctx) ? [botonDeMapa(r, ctx), que] : [que];
+  return [...(ubicadoEnElMapa(r, ctx) ? [botonDeMapa(r, ctx)] : []), ...(plantillaDe(r).sinSalidas ? [] : [que])];
 }
 
 /** Decir que no: en compu, a la vista; en el celular, en un menú. */
@@ -205,6 +207,8 @@ function tarjeta(e: Estado, r: Reclamo, ctx: Contexto) {
   const motivo = motivoDeVuelta(e, r);
   if (r.malaObra) {
     t.append(crear("p", "Obra mala: falló el drenaje. Rehacerlo cuesta la mitad.", "estado"));
+  } else if (r.pedido) {
+    t.append(crear("p", `La mesa pide bajarla a ${config.estaciones.pedido.toLocaleString("es-AR")} %.`, "estado"));
   } else if (motivo) t.append(crear("p", motivo, "estado"));
   const empeora = r.gravedad === "protesta" ? "" : " y empeora";
   const siNo = crear("p", "", "suave si-no");
@@ -223,7 +227,7 @@ function tarjeta(e: Estado, r: Reclamo, ctx: Contexto) {
   datos.append(titulo, ...(porque && ctx.celu ? [porque] : []));
   datos.append(crear("p", p.descripcion, "solo-baja"), crear("p", `${ORIGEN[p.base]} en ${p.anio}.`, "suave"));
   t.append(datos);
-  if (!ctx.celu) t.append(salidas(e, r, ctx), confirmar(e, r, ctx));
+  if (!ctx.celu) t.append(...(p.sinSalidas ? [] : [salidas(e, r, ctx)]), confirmar(e, r, ctx));
   return t;
 }
 
@@ -260,7 +264,11 @@ export function reclamoEnMarcha(e: Estado, r: Reclamo, ctx: Contexto) {
     donde.append(`${r.barrio} (sin ubicación en el mapa)`);
   }
   const que = r.derivado && r.arreglo!.gestion ? "Nota en la Provincia" : r.arreglo!.gestion ? "En gestión" : "En obra";
-  t.append(titulo, donde, crear("p", `${que}: falta ${meses(r.arreglo!.mesesRestantes)}.`, "estado"));
+  const estado =
+    r.arreglo!.vence === undefined
+      ? `${que}: falta ${meses(r.arreglo!.mesesRestantes)}.`
+      : "Espera el presupuesto: se cierra si la tasa baja.";
+  t.append(titulo, donde, crear("p", estado, "estado"));
   if (r.arreglo!.gestion && esperaServicio(r)) t.append(ayudaMientras(e, r, ctx));
   return t;
 }

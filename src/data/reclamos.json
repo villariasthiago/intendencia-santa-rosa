@@ -307,6 +307,7 @@
     "base": "reclamo",
     "anio": 2026,
     "heredado": true,
+    "sinSalidas": true,
     "opciones": [
       {
         "id": "mesa",
@@ -320,8 +321,22 @@
         "id": "sostener",
         "texto": "Sostener la tasa",
         "costo": 0,
-        "aprobacion": -2,
-        "meses": 1
+        "aprobacion": 0,
+        "meses": 0
+      },
+      {
+        "id": "bajar",
+        "texto": "Bajar la tasa",
+        "costo": 0,
+        "aprobacion": 3,
+        "meses": 0
+      },
+      {
+        "id": "aceptar",
+        "texto": "Aceptar el pedido: 1,2 %",
+        "costo": 0,
+        "aprobacion": 3,
+        "meses": 0
       }
     ]
   },

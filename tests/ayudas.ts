@@ -11,7 +11,7 @@ import {
   proponerOrdenanza,
   resolverReclamo,
 } from "../src/core/juego";
-import { costoDe, esperaServicio, plantillaDe } from "../src/core/reclamos";
+import { costoDe, esperaServicio, opcionesDelReclamo } from "../src/core/reclamos";
 import { obras, type Estado, type Gobierno, type Resultado } from "../src/core/tipos";
 
 export const BARRIOS = ["Centro", "Norte", "Sur", "Este", "Oeste"];
@@ -72,7 +72,7 @@ export const prudente: Estrategia = (estado) => {
   const orden = { protesta: 0, grave: 1, nuevo: 2 };
   for (const r of [...e.reclamos].sort((a, b) => orden[a.gravedad] - orden[b.gravedad])) {
     if (r.arreglo) continue;
-    const opciones = plantillaDe(r).opciones;
+    const opciones = opcionesDelReclamo(r);
     const elegida = [opciones[1], opciones[0]].find((o) => e.caja - costoDe(o, r, e.mes) >= 0);
     if (elegida) e = estadoDe(resolverReclamo(e, r.id, elegida.id));
   }
@@ -89,7 +89,7 @@ export const derrochona: Estrategia = (estado) => {
   let e = asistir(presentarPresupuesto(estado));
   for (const r of e.reclamos) {
     if (r.arreglo) continue;
-    const caras = [...plantillaDe(r).opciones].reverse();
+    const caras = [...opcionesDelReclamo(r)].reverse();
     const elegida = caras.find((o) => alcanza(e.caja, costoDe(o, r, e.mes)));
     if (elegida) e = estadoDe(resolverReclamo(e, r.id, elegida.id));
   }
@@ -105,7 +105,7 @@ function siempre(indice: 0 | -1): Estrategia {
     let e = presentarPresupuesto(estado);
     for (const r of e.reclamos) {
       if (r.arreglo) continue;
-      const opcion = plantillaDe(r).opciones.at(indice)!;
+      const opcion = opcionesDelReclamo(r).at(indice)!;
       if (alcanza(e.caja, costoDe(opcion, r, e.mes))) {
         e = estadoDe(resolverReclamo(e, r.id, opcion.id));
       }
@@ -123,7 +123,7 @@ export const mixta: Estrategia = (estado) => {
   const orden = { protesta: 0, grave: 1, nuevo: 2 };
   for (const r of [...e.reclamos].sort((a, b) => orden[a.gravedad] - orden[b.gravedad])) {
     if (r.arreglo) continue;
-    const [barata, deFondo] = plantillaDe(r).opciones;
+    const [barata, deFondo] = opcionesDelReclamo(r);
     const opcion = e.caja >= costoDe(deFondo, r, e.mes) ? deFondo : barata;
     if (alcanza(e.caja, costoDe(opcion, r, e.mes))) {
       e = estadoDe(resolverReclamo(e, r.id, opcion.id));

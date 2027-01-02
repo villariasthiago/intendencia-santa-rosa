@@ -128,7 +128,17 @@
     "maximoDeSubas": 2,
     "topeDeSuba": 1.5,
     "millonesPorPuntoDeSuba": 30,
-    "castigoMaximoPorSuba": 12
+    "castigoMaximoPorSuba": 12,
+    "topeDeLasDemas": 3,
+    "cumplimientoDesde": 2,
+    "caidaDelCobro": 4
+  },
+  "estaciones": {
+    "pedido": 1.2,
+    "aprobacion": 3,
+    "castigoPorIncumplir": 6,
+    "mesesSinVolver": 12,
+    "electorado": 3
   },
   "actividad": {
     "mesesDeRampa": 12,

@@ -360,3 +360,14 @@ descuenta las tarjetas de tierra repetidas.
   `PROBLEMAS-2026.md`. Donde el motivo no está documentado, la pantalla lo dice. Que la policía es provincial es conocimiento general, no
   sale de esas notas.
 - **Reglas:** F2 no cambia ninguna; los porcentajes de reelección de las estrategias de R5b quedan como en F1.
+
+## F3. Tasas en su valor real
+
+- **Valores que se muestran:** Tarifaria 2027 (Ordenanza 7284/2026), según la tabla A de `RECAUDACION.md`, consultada el 30/12/2026.
+- **Recaudación base de supermercados, espacio público y estacionamiento:** Presupuesto 2027 (Ordenanza 7283/2026) dividido
+  por 12. Estacionamiento está en el rubro "Tasas"; supermercados y espacio público, en "Otros ingresos propios".
+- **Módulo:** $210 desde el 1/4/2026 (Res. 203/2026). Para 2027, y para agua, habilitaciones y estacionamiento, no se encontró.
+- **Topes:** servicios y agua, 1,5 veces (del juego; la ley limita las tasas por servicios, Ley 1597, art. 109).
+  Seguridad e higiene y combustibles, 10 %. El resto, 3 veces.
+- **Ficticio:** la recaudación de combustibles ($20 M por mes, restados de seguridad e higiene), la curva de cobro pasado el
+  doble del valor actual y el reclamo de las estaciones (pedido de 1,2 %, plazos y efectos).
