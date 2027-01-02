@@ -8,6 +8,8 @@ import type { Contexto } from "./contexto";
 import { eligiendoCuadras, panelDeCuadras, tarjetaDeCuadras } from "./cuadras";
 import { boton, crear, plata } from "./dom";
 import { icono } from "./iconos";
+import { enMarcha as resueltos } from "./linea";
+import { reclamoEnMarcha } from "./reclamos";
 
 let abierta: string | undefined;
 export const abrirObra = (id: string | undefined) => (abierta = id);
@@ -125,15 +127,18 @@ function mantenimiento(e: Estado, ctx: Contexto) {
 export function seccionDeObras(e: Estado, ctx: Contexto) {
   if (eligiendoCuadras()) return panelDeCuadras(e, ctx);
   const seccion = crear("section", "", "obras");
-  const marcha = (o: Obra) => (e.obras.some((x) => x.obraId === o.id && !x.terminada) ? 0 : 1);
+  const visibles = obras.filter((o) => !o.retirada || e.obras.some((x) => x.obraId === o.id));
+  const andando = (o: Obra) => e.obras.some((x) => x.obraId === o.id && !x.terminada);
+  const marcha = [
+    ...visibles.filter(andando).map((o) => fila(e, o, ctx)),
+    ...resueltos(e.reclamos).map((r) => reclamoEnMarcha(e, r, ctx)),
+  ];
+  seccion.append(crear("h2", "Obras"));
+  if (marcha.length) seccion.append(crear("h3", "En marcha", "grupo"), ...marcha, crear("h3", "Para empezar", "grupo"));
   seccion.append(
-    crear("h2", "Obras"),
     ctx.lugar,
     tarjetaDeCuadras(e, ctx),
-    ...obras
-      .filter((o) => !o.retirada || e.obras.some((x) => x.obraId === o.id))
-      .sort((a, b) => marcha(a) - marcha(b))
-      .map((o) => fila(e, o, ctx)),
+    ...visibles.filter((o) => !andando(o)).map((o) => fila(e, o, ctx)),
     mantenimiento(e, ctx),
   );
   return seccion;

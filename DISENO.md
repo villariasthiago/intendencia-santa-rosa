@@ -53,7 +53,8 @@ Al terminar D4, parar: no empezar R4c, M3 ni M4.
   Si el contenido no entra, se desplaza el panel, nunca la página. Tocar la sección abierta cierra el panel y deja todo el mapa.
 - Abajo, 76 px: línea de 48 meses con el mes actual, temporales, votación del presupuesto, fin de las obras en marcha y elección.
   A la derecha, "Cerrar [mes]" con los reclamos sin decidir.
-- El pie "Juego de ficción. No representa a ningún gobierno ni partido." queda visible en todas las pantallas.
+- El aviso "Juego de ficción. No representa a ningún gobierno ni partido." va al empezar la campaña y en "Acerca del juego"
+  (menú de tres puntos; en celular, dentro de "Más"). Lo cambió CELULAR.md, C1: ya no hay pie fijo.
 - "Abandonar partida" va en un menú chico arriba a la derecha, con la confirmación actual.
 - El selector de barrio o zona se conserva, para teclado y lector de pantalla, en Obras y donde haga falta elegir lugar.
 

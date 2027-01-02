@@ -18,6 +18,8 @@ export interface Contexto {
   verMarcador(clave: string, barrio: string): void;
   /** Abre Obras para elegir cuadras en ese barrio. */
   asfaltar(barrio: string): void;
+  /** Abre Obras, donde está "En marcha". */
+  verEnMarcha(): void;
   /** El selector de barrio o zona, para teclado y lector de pantalla. */
   lugar: HTMLElement;
 }

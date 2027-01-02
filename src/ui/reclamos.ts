@@ -15,7 +15,7 @@ import type { Estado, Opcion, Reclamo, Resultado } from "../core/tipos";
 import type { Contexto } from "./contexto";
 import { boton, crear, meses, plata } from "./dom";
 import { icono } from "./iconos";
-import { sinDecidir } from "./linea";
+import { enMarcha, motivoDeVuelta, sinDecidir } from "./linea";
 import { claveDeReclamo } from "./marcadores";
 import { temaDe } from "./temas";
 
@@ -28,21 +28,20 @@ const ORIGEN = {
   opinion: "Postura de dos bloques del Concejo",
 };
 
-/** El que está abierto: el elegido en el mapa o en las fichas, o el primero sin decidir. */
-export const reclamoActual = (e: Estado, elegido: string | undefined): Reclamo | undefined =>
-  e.reclamos.find((r) => claveDeReclamo(r) === elegido) ?? sinDecidir(e.reclamos)[0] ?? e.reclamos[0];
+/** El que está abierto: el elegido en el mapa o en las fichas, o el primero. Solo entre los que faltan decidir. */
+export function reclamoActual(e: Estado, elegido: string | undefined): Reclamo | undefined {
+  const faltan = sinDecidir(e.reclamos);
+  return faltan.find((r) => claveDeReclamo(r) === elegido) ?? faltan[0];
+}
 
 function ficha(r: Reclamo, actual: boolean, ctx: Contexto) {
   const tema = temaDe(plantillaDe(r).tipo);
   const b = boton("", () => ctx.verMarcador(claveDeReclamo(r), r.barrio), `ficha ${r.gravedad}`, `ficha:${r.id}`);
   b.style.setProperty("--color", tema.color);
   b.setAttribute("aria-pressed", String(actual));
-  b.setAttribute("aria-label", `${plantillaDe(r).titulo}, ${r.barrio}: ${r.arreglo ? "en arreglo" : GRAVEDAD[r.gravedad]}`);
+  b.setAttribute("aria-label", `${plantillaDe(r).titulo}, ${r.barrio}: ${GRAVEDAD[r.gravedad]}`);
   b.append(icono(tema.dibujo, 26), crear("span", tema.corto));
-  const sinAyuda = r.arreglo?.gestion && esperaServicio(r) && !r.ayuda;
-  const marca = sinAyuda ? "Sin ayuda" : r.arreglo ? "En obra" : r.gravedad !== "nuevo" ? GRAVEDAD[r.gravedad] : "";
-  if (marca) b.append(crear("small", marca));
-  if (r.arreglo) b.classList.add("decidido");
+  if (r.gravedad !== "nuevo") b.append(crear("small", GRAVEDAD[r.gravedad]));
   return b;
 }
 
@@ -196,40 +195,62 @@ function tarjeta(e: Estado, r: Reclamo, ctx: Contexto) {
   donde.append(". Le toca a: ", crear("b", p.responsable), ".");
   t.append(crear("h2", p.titulo), donde);
   if (r.gravedad !== "nuevo") t.append(crear("p", GRAVEDAD[r.gravedad], "gravedad"));
-  if (r.volvio) {
-    t.append(crear("p", `Volvió: ${r.pateado ? "lo habías pateado." : "el parche no aguantó."}`, "estado"));
-  }
+  const motivo = motivoDeVuelta(e, r);
+  if (motivo) t.append(crear("p", motivo, "estado"));
   if (r.malaObra) {
     t.append(crear("p", "Obra mala: el drenaje anterior falló. Rehacerlo cuesta la mitad.", "estado"));
   }
   t.append(crear("p", p.descripcion), crear("p", `${ORIGEN[p.base]} en ${p.anio}.`, "suave"));
-  if (r.arreglo) {
-    const que = r.derivado && r.arreglo.gestion ? "En la Provincia" : "En obra";
-    t.append(crear("p", `${que}: falta ${meses(r.arreglo.mesesRestantes)}.`, "estado"));
-    if (r.arreglo.gestion && esperaServicio(r)) t.append(ayudaMientras(e, r, ctx));
-  } else {
-    t.append(opciones(e, r, ctx), decirQueNo(e, r, ctx));
-  }
+  t.append(opciones(e, r, ctx), decirQueNo(e, r, ctx));
   return t;
+}
+
+/** Un reclamo ya resuelto, con lo que le falta. Se muestra en Obras. */
+export function reclamoEnMarcha(e: Estado, r: Reclamo, ctx: Contexto) {
+  const p = plantillaDe(r);
+  const t = crear("article", "", "obra en-marcha reclamo-en-marcha");
+  t.dataset.reclamo = String(r.id);
+  const titulo = crear("h3", p.titulo);
+  titulo.prepend(icono(temaDe(p.tipo).dibujo, 24));
+  const donde = crear("p", "", "donde");
+  if (ctx.mapa.barrios.includes(r.barrio) || ctx.mapa.zonas.includes(r.barrio)) {
+    donde.append(boton(r.barrio, () => ctx.verMarcador(claveDeReclamo(r), r.barrio), "enlace", `ver:${r.id}`));
+  } else {
+    donde.append(`${r.barrio} (sin ubicación en el mapa)`);
+  }
+  const que = r.derivado && r.arreglo!.gestion ? "En la Provincia" : r.arreglo!.gestion ? "En gestión" : "En obra";
+  t.append(titulo, donde, crear("p", `${que}: falta ${meses(r.arreglo!.mesesRestantes)}.`, "estado"));
+  if (r.arreglo!.gestion && esperaServicio(r)) t.append(ayudaMientras(e, r, ctx));
+  return t;
+}
+
+/** Lo que espera a la Provincia sin ayuda resta todos los meses: no puede quedar escondido. */
+function avisoSinAyuda(e: Estado, ctx: Contexto) {
+  const cuantos = enMarcha(e.reclamos).filter((r) => r.arreglo!.gestion && esperaServicio(r) && !r.ayuda).length;
+  if (!cuantos) return [];
+  const texto = cuantos === 1 ? "1 reclamo espera a la Provincia sin ayuda" : `${cuantos} reclamos esperan a la Provincia sin ayuda`;
+  return [
+    crear("p", `${texto}: −${config.salidas.sinServicio} por mes cada uno.`, "aviso"),
+    boton("Ver en Obras", () => ctx.verEnMarcha(), "", "sin-ayuda"),
+  ];
 }
 
 export function seccionDeReclamos(e: Estado, ctx: Contexto) {
   const seccion = crear("section", "", "reclamos");
+  seccion.append(...avisoSinAyuda(e, ctx));
   const actual = reclamoActual(e, ctx.elegido);
   if (!actual) {
-    seccion.append(crear("h2", "Reclamos"), crear("p", "No hay reclamos este mes."));
+    const hay = e.reclamos.length > 0;
+    const listo = crear("p", hay ? "Ya decidiste todo. Podés cerrar el mes." : "No hay reclamos este mes.", "listo");
+    listo.role = "status";
+    seccion.append(crear("h2", "Reclamos"), listo);
     return seccion;
   }
   const fichas = crear("div", "", "fichas");
   fichas.setAttribute("role", "group");
   fichas.setAttribute("aria-label", "Reclamos del mes");
-  fichas.append(...e.reclamos.map((r) => ficha(r, r === actual, ctx)));
+  fichas.append(...sinDecidir(e.reclamos).map((r) => ficha(r, r === actual, ctx)));
   seccion.append(fichas);
-  if (sinDecidir(e.reclamos).length === 0) {
-    const listo = crear("p", "Ya decidiste todo. Podés cerrar el mes.", "listo");
-    listo.role = "status";
-    seccion.append(listo);
-  }
   seccion.append(tarjeta(e, actual, ctx));
   return seccion;
 }

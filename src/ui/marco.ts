@@ -7,8 +7,6 @@ import { boton, crear, fecha, mesLargo, plata } from "./dom";
 import { icono } from "./iconos";
 import { lineaDeMeses, sinDecidir } from "./linea";
 
-export const PIE = "Juego de ficción. No representa a ningún gobierno ni partido.";
-
 export const SECCIONES = {
   reclamos: "Reclamos",
   obras: "Obras",
@@ -22,7 +20,7 @@ export type Seccion = keyof typeof SECCIONES;
 export const ANCHAS: Seccion[] = ["concejo", "presupuesto", "municipio"];
 
 /** Nombre, fecha, caja, aprobación, electorado y bancas. */
-export function indicadores(e: Estado | undefined, abandonar: () => void): HTMLElement[] {
+export function indicadores(e: Estado | undefined, abandonar: () => void, acerca: () => void): HTMLElement[] {
   const nombre = crear("div", "", "nombre");
   nombre.append(
     crear("h1", "Intendencia Santa Rosa"),
@@ -70,7 +68,12 @@ export function indicadores(e: Estado | undefined, abandonar: () => void): HTMLE
   titulo.setAttribute("aria-label", "Más opciones");
   titulo.dataset.foco = "opciones";
   titulo.append(icono("opciones"));
-  opciones.append(titulo, boton("Abandonar partida", abandonar, "", "abandonar"));
+  const lista = crear("div");
+  lista.append(
+    boton("Acerca del juego", acerca, "", "acerca"),
+    boton("Abandonar partida", abandonar, "", "abandonar"),
+  );
+  opciones.append(titulo, lista);
   return [nombre, caja, aprobacion, electorado, cuando, bancas, opciones];
 }
 
@@ -84,7 +87,7 @@ export function menu(e: Estado, abierta: Seccion | undefined, tocar: (s: Seccion
     if (id === "presupuesto") {
       b.append(crear("span", "Presupuesto", "solo-compu"), crear("span", "Plata", "solo-celu"));
     } else b.append(crear("span", SECCIONES[id]));
-    const cuantos = id === "reclamos" ? e.reclamos.length : 0;
+    const cuantos = id === "reclamos" ? sinDecidir(e.reclamos).length : 0;
     if (cuantos) b.append(crear("span", String(cuantos), "cuenta"));
     return b;
   });

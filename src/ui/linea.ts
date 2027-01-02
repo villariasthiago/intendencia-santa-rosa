@@ -2,6 +2,7 @@
 import { config } from "../core/config";
 import { hayTemporada } from "../core/eventos";
 import { buscarObra } from "../core/obras";
+import { plantillaDe } from "../core/reclamos";
 import type { Estado, Reclamo } from "../core/tipos";
 
 export interface MesDeLinea {
@@ -39,6 +40,21 @@ export function lineaDeMeses(estado: Estado): MesDeLinea[] {
 }
 
 export const sinDecidir = (reclamos: Reclamo[]) => reclamos.filter((r) => !r.arreglo);
+
+/** Los ya resueltos que todavía no terminaron: van en Obras, "En marcha". */
+export const enMarcha = (reclamos: Reclamo[]) => reclamos.filter((r) => !!r.arreglo);
+
+/** Por qué volvió un reclamo que ya se había resuelto. Sin motivo, es uno nuevo. */
+export function motivoDeVuelta(e: Estado, r: Reclamo): string | undefined {
+  if (r.arreglo) return undefined;
+  if (r.volvio) return `Volvió: ${r.pateado ? "lo habías pateado." : "el parche no aguantó."}`;
+  if (r.derivado) return "Volvió: la Provincia no lo resolvió.";
+  const p = plantillaDe(r);
+  const fallo = `No prosperó la gestión: ${p.titulo} (${r.barrio}).`;
+  return e.resumen?.sucesos.some((s) => s.tipo === "gestionFallida" && s.texto === fallo)
+    ? "Volvió: no prosperó la gestión."
+    : undefined;
+}
 
 /** El reclamo sin decidir que sigue al recién decidido, dando la vuelta si hace falta. */
 export function siguienteSinDecidir(

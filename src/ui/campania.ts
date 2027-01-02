@@ -19,6 +19,7 @@ import {
 import { config } from "../core/config";
 import { partidos, type Concejal, type Gobierno, type PartidoId } from "../core/tipos";
 import datos from "../data/elecciones.json";
+import { AVISO_DE_FICCION } from "./acerca";
 import { bancas, boton, crear } from "./dom";
 
 const nombreDe = (id: string) =>
@@ -231,6 +232,7 @@ export function crearCampania(alAsumir: (g: Gobierno) => void, redibujar: () => 
       columnas.append(armar, seccionDeEstimacion());
       seccion.append(
         pasos(1),
+        crear("p", AVISO_DE_FICCION, "estado"),
         crear("p", "2027: sos candidato a intendente por LLA y enfrente está el PJ. Los votos son ficticios."),
         crear(
           "p",

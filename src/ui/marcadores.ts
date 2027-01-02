@@ -42,7 +42,7 @@ function deReclamo(r: Reclamo): Marcador {
     dibujo: temaDe(p.tipo).dibujo,
     clase: `reclamo-${r.gravedad}${r.arreglo ? " en-arreglo" : ""}`,
     texto: `${p.titulo}, ${r.barrio}: ${situacion}`,
-    orden: r.arreglo ? 1 : ORDEN[r.gravedad],
+    orden: r.arreglo ? 0 : ORDEN[r.gravedad],
   };
 }
 

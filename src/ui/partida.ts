@@ -4,6 +4,7 @@ import { deserializar, serializar } from "../core/guardado";
 import { cerrarMes, nuevaPartida, proponerOrdenanza, recuento } from "../core/juego";
 import { tocaPresupuesto } from "../core/presupuesto";
 import type { Estado, Gobierno, Resultado } from "../core/tipos";
+import { acercaDelJuego } from "./acerca";
 import { crearCampania } from "./campania";
 import { ORDENANZAS, seccionDeConcejo } from "./concejo";
 import type { Contexto } from "./contexto";
@@ -13,7 +14,7 @@ import { boton, crear } from "./dom";
 import { resultado } from "./final";
 import { icono } from "./iconos";
 import type { Mapa } from "./mapa";
-import { ANCHAS, botonDeCerrar, indicadores, menu, meses48, PIE, SECCIONES, type Seccion } from "./marco";
+import { ANCHAS, botonDeCerrar, indicadores, menu, meses48, SECCIONES, type Seccion } from "./marco";
 import { claveDeReclamo, marcadoresDe, type Marcador } from "./marcadores";
 import { siguienteSinDecidir } from "./linea";
 import { abrirObra, seccionDeObras } from "./obras";
@@ -71,7 +72,7 @@ export function iniciarPartida(mapa: Mapa, lugar: HTMLElement) {
       dialogo.close();
       alCerrar?.();
     }, "principal");
-    dialogo.replaceChildren(contenido, cerrar, crear("p", PIE, "pie"));
+    dialogo.replaceChildren(contenido, cerrar);
     if (!dialogo.open) dialogo.showModal();
     dialogo.scrollTop = 0;
   }
@@ -79,6 +80,12 @@ export function iniciarPartida(mapa: Mapa, lugar: HTMLElement) {
   const verDiario = () => abrir(tapa(estado!.resumen!), "Seguir");
   const verResultado = () =>
     abrir(resultado(estado!), "Jugar de nuevo", () => volverAElegir());
+
+  const verAcerca = () => {
+    const menuChico = arriba.querySelector<HTMLDetailsElement>("details[open]");
+    if (menuChico) menuChico.open = false;
+    abrir(acercaDelJuego(), "Volver al juego");
+  };
 
   function ver(nueva: Seccion | undefined) {
     dejarDeElegir();
@@ -95,10 +102,13 @@ export function iniciarPartida(mapa: Mapa, lugar: HTMLElement) {
     dejarDeElegir();
     elegido = m.clave;
     const [tipo, id] = m.clave.split(":");
-    seccion = tipo === "obra" ? "obras" : "reclamos";
+    // Lo que ya está en marcha, obra o reclamo resuelto, se ve en Obras.
+    const resuelto = tipo === "reclamo" && !!estado?.reclamos.find((r) => r.id === Number(id))?.arreglo;
+    seccion = tipo === "obra" || resuelto ? "obras" : "reclamos";
     if (tipo === "obra") abrirObra(id);
     mapa.elegirBarrio(m.barrio, false); // redibuja el panel
     if (tipo === "obra") mostrarEnPanel(`[data-obra="${id}"]`);
+    else if (resuelto) mostrarEnPanel(`[data-reclamo="${id}"]`);
     else panel.scrollTop = 0;
   }
 
@@ -192,6 +202,10 @@ export function iniciarPartida(mapa: Mapa, lugar: HTMLElement) {
       ordenanza = clave;
       ver("concejo");
     },
+    verEnMarcha() {
+      ver("obras");
+      panel.scrollTop = 0;
+    },
     asfaltar(barrio) {
       ver("obras");
       empezarAElegir();
@@ -268,6 +282,7 @@ export function iniciarPartida(mapa: Mapa, lugar: HTMLElement) {
         crear("h2", "Más"),
         boton("Municipio", () => ver("municipio"), "", "mas:municipio"),
         boton("Diario", () => ver("diario"), "", "mas:diario"),
+        boton("Acerca del juego", verAcerca, "", "mas:acerca"),
         meses48(e),
         boton("Abandonar partida", abandonar, "secundario", "mas:abandonar"),
       );
@@ -308,11 +323,10 @@ export function iniciarPartida(mapa: Mapa, lugar: HTMLElement) {
 
     document.body.dataset.juego = e ? (e.fin ? "fin" : "si") : "campania";
     document.body.dataset.panel = panel.hidden ? "no" : !e || (seccion && ANCHAS.includes(seccion)) ? "ancho" : "angosto";
-    arriba.replaceChildren(...indicadores(e, abandonar));
+    arriba.replaceChildren(...indicadores(e, abandonar, verAcerca));
     navegacion.replaceChildren(...(jugando ? menu(e, seccion, (s) => ver(s === seccion ? undefined : s)) : []));
     abajo.replaceChildren(
       ...(jugando ? [meses48(e)] : []),
-      crear("p", PIE, "pie"),
       ...(jugando ? [botonDeCerrar(e, () => cerrarElMes(e))] : []),
     );
   }

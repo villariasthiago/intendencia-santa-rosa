@@ -77,7 +77,8 @@ El mapa es el fondo de la pantalla. Arriba, los indicadores; el menú, a la izqu
 celular; la decisión, en un panel o una hoja sobre el mapa. Medidas y colores en DISENO.md.
 Tiene que andar en 360 px de ancho y en compu.
 Botones grandes, texto legible, contraste alto. Identidad neutra, sin colores ni
-logos partidarios. Pie visible: "Juego de ficción. No representa a ningún gobierno ni partido."
+logos partidarios. El aviso "Juego de ficción. No representa a ningún gobierno ni partido." va una vez al empezar la campaña
+y en "Acerca del juego", junto con qué es real, qué es ficticio y que los nombres de concejales son inventados.
 
 ## Fases
 1 a 5 hechas (base, mapa, motor, reclamos y obras, Concejo y diario). Mandato de 48 meses hecho.

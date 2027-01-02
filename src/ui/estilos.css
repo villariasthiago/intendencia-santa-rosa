@@ -206,11 +206,15 @@ select {
 .opciones summary::-webkit-details-marker {
   display: none;
 }
-.opciones button {
+.opciones > div {
   position: absolute;
   right: 0;
   top: 50px;
+  display: grid;
+  gap: 6px;
   width: 14rem;
+}
+.opciones button {
   color: var(--texto);
   box-shadow: 0 4px 14px rgb(18 56 63 / 35%);
 }
@@ -332,16 +336,6 @@ main {
 #abajo .meses {
   flex: 1;
   min-width: 0;
-}
-
-#abajo > .pie {
-  flex: 1;
-  font-size: 14px;
-}
-
-#abajo .meses + .pie {
-  flex: 0 1 15rem;
-  color: #bcd3d3;
 }
 
 .tira {
@@ -1097,11 +1091,6 @@ label {
 .ventana > button:focus-visible {
   outline: 3px solid var(--oro);
 }
-.ventana > .pie {
-  font-size: 14px;
-  color: var(--suave);
-  text-align: center;
-}
 .cabecera {
   padding-bottom: 0.25rem;
   font: 700 1.9rem var(--numeros);
@@ -1273,8 +1262,19 @@ label {
   font: 700 15px/16px Barlow, system-ui, sans-serif;
   text-align: center;
 }
+/* Lo que ya está en marcha: chico y apagado, sin competir con lo que falta decidir. */
 .pin.en-arreglo span {
-  opacity: 0.55;
+  min-width: 26px;
+  height: 26px;
+  border-width: 2px;
+  opacity: 0.6;
+}
+.pin.en-arreglo svg {
+  width: 14px;
+  height: 14px;
+}
+.pin.en-arreglo b {
+  display: none;
 }
 .pin.obra-en-marcha span {
   border-style: dashed;
@@ -1282,6 +1282,9 @@ label {
 }
 .pin.obra-terminada span {
   border-radius: 6px;
+}
+.pin.elegido.en-arreglo span {
+  opacity: 1;
 }
 .pin.elegido span {
   border-color: var(--oro);
@@ -1464,18 +1467,10 @@ label {
 
   #abajo {
     min-height: 0;
-    justify-content: center;
-    padding: 3px 8px;
-    text-align: center;
+    padding: 0;
   }
   #abajo .meses {
     display: none;
-  }
-  #abajo > .pie,
-  #abajo .meses + .pie {
-    flex: 1;
-    color: #fff;
-    line-height: 1.2;
   }
   #abajo button.cerrar {
     display: none;
@@ -1485,7 +1480,7 @@ label {
     position: fixed;
     display: block;
     right: 12px;
-    bottom: 134px;
+    bottom: 100px;
     width: auto;
     min-width: 180px;
     box-shadow: 0 3px 10px rgb(18 56 63 / 40%);
