@@ -297,3 +297,12 @@ Consultado el 2026-12-30. Áreas, direcciones, gasto y cargos: `ORGANIGRAMA.md`.
 **Ficticio o estimado:** sueldos de los funcionarios; qué dirección tiene cada director, subdirector o asesor; quién
 es de carrera o de un partido aliado; el personal de cada dirección (se reparte según su gasto); los temporarios, los
 ahorros, retiros, indemnizaciones, costo de la concesión, personal que pasa a la empresa, conflicto y paros.
+
+## Tu electorado (E2)
+- **Base de ideas:** Acta de Mayo (Pacto de Mayo, firmado el 9/7/2024): equilibrio fiscal, menos gasto público y una
+  reforma tributaria que baje la carga y simplifique. Fuente: Casa Rosada, versión en inglés,
+  https://www.casarosada.gob.ar/international/latest-news/50573-the-may-pact-was-signed (consultada el 2027-01-02).
+- Es un pacto nacional. Llevarlo a medidas municipales es una interpretación del juego, no un dato.
+- **Ficticio:** el indicador, sus puntos, cuánto se mueve por mes y cuánto voto cuesta (`config.json`, `electorado`).
+- **Equilibrio (simulación de 300 partidas por estrategia, no jugadas por una persona):** reelige liberal 82 %
+  (antes de E2, 89 %), prudente 56 %, obras 53 %, gasto 0 %. Para eso "Desgaste de gobernar" pasó de 2 a 1.

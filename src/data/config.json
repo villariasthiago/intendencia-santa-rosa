@@ -146,16 +146,24 @@
     "aprobacionNeutra": 65,
     "porPuntoDeAprobacion": 0.2,
     "cuentas": 3,
-    "porDeber": 2,
-    "porActividad": 40,
-    "actividadMaxima": 4,
     "obras": 4,
     "reclamos": 6,
     "porProtesta": 0.5,
     "parteQuePierdeElRival": 0.5,
-    "desgasteDeGobernar": 2,
+    "desgasteDeGobernar": 1,
     "lealtadPlena": 60,
     "aporteMinimo": 0.4
+  },
+  "electorado": {
+    "inicial": 50,
+    "completo": 70,
+    "pasoPorMes": 3,
+    "abstencionMaxima": 8,
+    "tasas": { "millonesPorPunto": 20, "maximo": 15 },
+    "gasto": { "millonesPorPunto": 25, "porCargo": 0.25, "porSecretarias": 2, "maximo": 15 },
+    "reformas": { "porConcesion": 4, "porTramites": 5, "maximo": 13, "mesesSinReforma": 12, "sinReforma": 8 },
+    "cuentas": { "porSuperavit": 10, "mesesMinimos": 12, "enRojo": 8, "porMesConDeuda": 0.5, "maximoPorDeuda": 8 },
+    "economia": { "porActividad": 100, "maximo": 12 }
   },
   "municipio": {
     "sueldos": {

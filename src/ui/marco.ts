@@ -1,6 +1,7 @@
 /** Lo que rodea al panel: indicadores, menú y línea de meses. No guarda estado. */
 import { cuotas, gastosFijos, ingresos } from "../core/caja";
 import { config } from "../core/config";
+import { electoradoDe } from "../core/electorado";
 import type { Estado } from "../core/tipos";
 import { boton, crear, fecha, mesLargo, plata } from "./dom";
 import { icono } from "./iconos";
@@ -20,7 +21,7 @@ export const SECCIONES = {
 export type Seccion = keyof typeof SECCIONES;
 export const ANCHAS: Seccion[] = ["concejo", "presupuesto", "municipio"];
 
-/** Nombre, fecha, caja, aprobación y bancas. */
+/** Nombre, fecha, caja, aprobación, electorado y bancas. */
 export function indicadores(e: Estado | undefined, abandonar: () => void): HTMLElement[] {
   const nombre = crear("div", "", "nombre");
   nombre.append(
@@ -52,6 +53,14 @@ export function indicadores(e: Estado | undefined, abandonar: () => void): HTMLE
   barra.append(relleno, limite);
   const aprobacion = dato("aprobacion", `${e.aprobacion}%`, "aprobación", barra, crear("small", `abajo de ${minimo} perdés`));
 
+  const { completo } = config.electorado;
+  const electorado = dato(
+    "electorado",
+    String(electoradoDe(e).valor),
+    "tu electorado",
+    crear("small", `desde ${completo} te vota completo`),
+  );
+
   const alianza = e.concejo.filter((c) => c.partido === "lla" || e.aliados.includes(c.id)).length;
   const bancas = dato("bancas", `${alianza} de ${e.concejo.length}`, "bancas de la alianza");
   const cuando = dato("cuando", fecha(e.mes, config.anioDeAsuncion), `mes ${e.mes} de ${config.mesesDeMandato}`);
@@ -62,7 +71,7 @@ export function indicadores(e: Estado | undefined, abandonar: () => void): HTMLE
   titulo.dataset.foco = "opciones";
   titulo.append(icono("opciones"));
   opciones.append(titulo, boton("Abandonar partida", abandonar, "", "abandonar"));
-  return [nombre, caja, aprobacion, cuando, bancas, opciones];
+  return [nombre, caja, aprobacion, electorado, cuando, bancas, opciones];
 }
 
 /** En el celular entran cinco: Municipio y Diario pasan a "Más", y Presupuesto dice "Plata". */

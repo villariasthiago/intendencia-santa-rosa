@@ -226,6 +226,17 @@ export type Fin =
   | { motivo: "aprobacion" }
   | { motivo: "mandato"; puntaje: number; reeleccion?: import("./reeleccion").Reeleccion };
 
+/** Historia de "Tu electorado". */
+export interface Electorado {
+  valor: number;
+  superavit: number;
+  deficit: number;
+  conDeuda: number;
+  /** Mes de la última reforma, y lo hecho hasta entonces. */
+  reforma: number;
+  marca: number[];
+}
+
 export interface Estado {
   azar: number;
   concejo: Concejal[];
@@ -251,6 +262,8 @@ export interface Estado {
   /** Meses desde los que rigieron cambios de tasas: muchos seguidos bajan la confianza. */
   cambiosDeTasas?: number[];
   municipio?: Municipio;
+  /** Sin definir hasta cerrar el primer mes, y en partidas viejas. */
+  electorado?: Electorado;
   /** Mes en que se aprobó la simplificación de trámites. */
   tramites?: number;
   /** El módulo tributario quedó congelado en este mes. */

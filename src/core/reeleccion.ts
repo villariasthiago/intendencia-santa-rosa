@@ -2,11 +2,11 @@
  * Reelección al mes 48 contra el PJ. Los votos y lo que pesa cada cosa son ficticios. Sin DOM.
  */
 import datos from "../data/elecciones.json";
-import { actividad } from "./areas";
 import { azar } from "./azar";
 import { detalleDeGastos, factorDePrecios } from "./caja";
 import { ALIADOS, PROPIO, RIVAL, type Candidatura } from "./campania";
 import { config } from "./config";
+import { abstencion, detalleDelElectorado, electoradoDe } from "./electorado";
 import { removibles, municipioDe } from "./municipio";
 import { deuda, obrasTerminadas } from "./puntaje";
 import { tasas, valorDe } from "./economia";
@@ -19,6 +19,8 @@ export interface Reeleccion {
   gestion: { nombre: string; puntos: number }[];
   /** Aliados que siguieron hasta el final. */
   aliados: PartidoId[];
+  /** Cómo quedó tu electorado y cuánto voto te costó. Falta en partidas terminadas antes. */
+  electorado?: { valor: number; abstencion: number; detalle: { nombre: string; puntos: number }[] };
 }
 
 const entre = (n: number, maximo: number) => Math.max(-maximo, Math.min(maximo, n));
@@ -32,8 +34,8 @@ export function gestionDe(e: Estado): Reeleccion["gestion"] {
   return [
     { nombre: "Desgaste de gobernar", puntos: -r.desgasteDeGobernar },
     { nombre: "Aprobación", puntos: (e.aprobacion - r.aprobacionNeutra) * r.porPuntoDeAprobacion },
-    { nombre: "Cuentas", puntos: entre(resto, 1) * r.cuentas - (deuda(e) > 0 ? r.porDeber : 0) },
-    { nombre: "Actividad privada", puntos: entre(actividad(e) * r.porActividad, r.actividadMaxima) },
+    // La deuda, el déficit y la actividad pesan en "Tu electorado".
+    { nombre: "Caja que dejás", puntos: entre(resto, 1) * r.cuentas },
     { nombre: "Obras", puntos: Math.min(1, obrasTerminadas(e) / config.puntaje.obrasDeReferencia) * r.obras },
     {
       nombre: "Reclamos",
@@ -65,7 +67,7 @@ export function estimarReeleccion(e: Estado): { candidaturas: Candidatura[]; ali
   const puntos = gestionDe(e).reduce((n, g) => n + g.puntos, 0);
   return {
     candidaturas: [
-      { id: "alianza", porcentaje: Math.max(0, propio + puntos) },
+      { id: "alianza", porcentaje: Math.max(0, propio + puntos - abstencion(e)) },
       { id: RIVAL, porcentaje: Math.max(0, caudales[RIVAL] - puntos * config.reeleccion.parteQuePierdeElRival) },
       ...solos,
     ],
@@ -87,6 +89,7 @@ export function reelegir(e: Estado): Reeleccion {
     gano: otros.every((c) => alianza.porcentaje > c.porcentaje),
     gestion: gestionDe(e),
     aliados,
+    electorado: { valor: electoradoDe(e).valor, abstencion: abstencion(e), detalle: detalleDelElectorado(e) },
   };
 }
 

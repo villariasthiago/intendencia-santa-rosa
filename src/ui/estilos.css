@@ -178,6 +178,11 @@ select {
   height: 14px;
   background: #ff9d6b;
 }
+.electorado small {
+  display: block;
+  font-size: 14px;
+  line-height: 1.1;
+}
 .aprobacion small {
   display: block;
   font-size: 14px;
@@ -1305,6 +1310,27 @@ label {
   box-shadow: 0 3px 10px rgb(18 56 63 / 45%);
 }
 
+.detalle b {
+  white-space: nowrap;
+}
+
+/* Compu angosta: con cinco datos arriba no entran las aclaraciones. */
+@media (min-width: 1000px) and (max-width: 1279px) {
+  #arriba .nombre {
+    min-width: 11.5rem;
+  }
+  #arriba .electorado small,
+  #arriba .caja .solo-compu {
+    display: none;
+  }
+  #arriba .aprobacion .detalle {
+    width: 112px;
+  }
+  #arriba .aprobacion small {
+    font-size: 12px;
+  }
+}
+
 /* Celular */
 @media (max-width: 999px) {
   body {
@@ -1313,8 +1339,8 @@ label {
 
   #arriba {
     display: grid;
-    grid-template-columns: 1.25fr 1fr 1fr;
-    gap: 8px;
+    grid-template-columns: 1.3fr 1fr 1fr 1fr;
+    gap: 6px;
     height: auto;
     min-height: 68px;
     padding: 6px 14px;

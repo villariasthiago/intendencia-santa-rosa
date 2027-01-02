@@ -38,7 +38,21 @@ function reeleccion(r: Reeleccion): HTMLElement[] {
     tablaDe(r.candidaturas.map((c) => [nombreDe(c.id), porciento(c.porcentaje)])),
     crear("p", aliados ? `Fuiste en alianza con ${aliados}.` : "Fuiste sin aliados."),
     crear("p", "Lo que sumó o restó tu gestión, en puntos (ficticio):"),
-    tablaDe(r.gestion.map((g) => [g.nombre, `${g.puntos > 0 ? "+" : ""}${g.puntos.toLocaleString("es-AR")}`])),
+    tablaDe(r.gestion.map((g) => [g.nombre, conSigno(g.puntos)])),
+    ...(r.electorado ? electorado(r.electorado) : []),
+  ];
+}
+
+const conSigno = (n: number) => `${n > 0 ? "+" : ""}${n.toLocaleString("es-AR")}`;
+
+function electorado(e: NonNullable<Reeleccion["electorado"]>): HTMLElement[] {
+  const costo = e.abstencion
+    ? `Parte de tu electorado se quedó en su casa: ${conSigno(-e.abstencion)} puntos de voto.`
+    : "Tu electorado te votó completo.";
+  return [
+    crear("p", `Tu electorado: ${e.valor} de 100. ${costo}`),
+    crear("p", "Qué medidas sumaron y cuáles restaron (ficticio):"),
+    tablaDe(e.detalle.map((f) => [f.nombre, conSigno(f.puntos)])),
   ];
 }
 

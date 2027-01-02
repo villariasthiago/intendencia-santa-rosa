@@ -12,6 +12,7 @@ import {
   nivelDe,
   proyectoVigente,
 } from "./areas";
+import { cerrarElectorado } from "./electorado";
 import { eventosDelMes } from "./eventos";
 import { avanzarObras, buscarObra, cuotaDe, ponerEnMarcha } from "./obras";
 import { cambiarDeAnio, tocaPresupuesto } from "./presupuesto";
@@ -527,6 +528,8 @@ export function cerrarMes(estado: Estado): Resultado {
     nuevo.proyecto = undefined;
     nuevo.aprobacion = acotar(nuevo.aprobacion + aplicado.aprobacion);
   }
+
+  nuevo.electorado = cerrarElectorado(nuevo);
 
   let fin: Fin | undefined;
   if (mesesEnRojo >= config.mesesConCajaNegativaParaPerder) fin = { motivo: "caja" };

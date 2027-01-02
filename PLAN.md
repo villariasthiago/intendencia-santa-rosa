@@ -22,7 +22,7 @@ Al terminar, marcar la casilla.
 - [x] R4d. Reelección
 - [x] R5b. Equilibrio final
 - [x] E1. Nombre del barrio en el mapa
-- [ ] E2. Tu electorado y la reelección
+- [x] E2. Tu electorado y la reelección
 - [ ] E3. Asfaltar cuadra por cuadra (reemplaza a M4)
 - [ ] M3. Detalle del mapa 3D (ver la sección M)
 
@@ -382,7 +382,7 @@ Aprobadas por Thiago el 2/1/2027. De a una, en este orden. Los efectos y puntaje
 - Al tocar un barrio, o elegirlo en la lista, aparece su nombre en un cartel. En el mapa 3D y en el simple.
 - Si el marcador elegido ya dice ese barrio, el cartel no se repite.
 
-### E2. Tu electorado y la reelección
+### E2. Tu electorado y la reelección (hecha)
 - Indicador nuevo de 0 a 100, "Tu electorado", al lado de la aprobación general. Se mueve al cerrar cada mes.
 - **Suma:** bajar o eliminar tasas, cerrar con superávit, recortar gasto y cargos políticos, concesionar servicios,
   simplificar trámites, y que crezcan el empleo y la actividad.
