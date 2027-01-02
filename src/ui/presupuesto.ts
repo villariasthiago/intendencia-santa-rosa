@@ -27,7 +27,8 @@ import type { Contexto } from "./contexto";
 import { boton, crear, plata } from "./dom";
 
 let mover = { de: "cultura", a: "obras" };
-let solapa: "areas" | "tasas" | "economia" = "areas";
+type Solapa = "resumen" | "areas" | "tasas" | "economia";
+let solapa: Solapa | undefined;
 
 const porciento = (nivel: number) => `${nivel > 0 ? "+" : ""}${Math.round(nivel * 100)}%`;
 
@@ -296,10 +297,26 @@ function seccionDeEconomia(e: Estado) {
   return caja;
 }
 
+/** Lo que se hace con un proyecto armado. En el celular va fijo abajo. */
+export function accionesDeProyecto(e: Estado, ctx: Contexto) {
+  if (!e.proyecto) return;
+  const acciones = crear("div", "", "acciones");
+  acciones.append(
+    boton("Llevarlo al Concejo", () => ctx.verConcejo("presupuesto"), "principal", "al-concejo"),
+    boton("Deshacer cambios", () => ctx.cambiar({ ...e, proyecto: undefined }), "", "deshacer"),
+  );
+  return acciones;
+}
+
 export function seccionDePresupuesto(e: Estado, ctx: Contexto) {
   const seccion = crear("section", "", "cuentas");
+  // En el celular las barras son una pestaña más; en compu están siempre.
+  let abierta = solapa ?? (ctx.celu ? "resumen" : "areas");
+  if (!ctx.celu && abierta === "resumen") abierta = "areas";
   const solapas = crear("div", "", "solapas");
-  for (const [id, nombre] of [["areas", "Áreas"], ["tasas", "Tasas"], ["economia", "Economía"]] as const) {
+  const nombres: [Solapa, string][] = [["areas", "Áreas"], ["tasas", "Tasas"], ["economia", "Economía"]];
+  if (ctx.celu) nombres.unshift(["resumen", "Resumen"]);
+  for (const [id, nombre] of nombres) {
     const b = boton(
       nombre,
       () => {
@@ -309,27 +326,23 @@ export function seccionDePresupuesto(e: Estado, ctx: Contexto) {
       "",
       `solapa:${id}`,
     );
-    b.setAttribute("aria-pressed", String(solapa === id));
+    b.setAttribute("aria-pressed", String(abierta === id));
     solapas.append(b);
   }
-  const acciones = crear("div", "", "acciones");
-  if (e.proyecto) {
-    acciones.append(
-      boton("Llevarlo al Concejo", () => ctx.verConcejo("presupuesto"), "principal", "al-concejo"),
-      boton("Deshacer cambios", () => ctx.cambiar({ ...e, proyecto: undefined }), "", "deshacer"),
-    );
-  }
+  const cuerpo =
+    abierta === "resumen"
+      ? barras(e)
+      : abierta === "areas"
+        ? seccionDeAreas(e, ctx)
+        : abierta === "tasas"
+          ? seccionDeTasas(e, ctx)
+          : seccionDeEconomia(e);
+  const acciones = ctx.celu ? undefined : accionesDeProyecto(e, ctx);
   seccion.append(
     crear("h2", "Presupuesto de cada mes"),
     saldo(e),
-    barras(e),
-    solapas,
-    solapa === "areas"
-      ? seccionDeAreas(e, ctx)
-      : solapa === "tasas"
-        ? seccionDeTasas(e, ctx)
-        : seccionDeEconomia(e),
-    acciones,
+    ...(ctx.celu ? [solapas, cuerpo] : [barras(e), solapas, cuerpo]),
+    ...(acciones ? [acciones] : []),
     crear(
       "p",
       "Base: Presupuesto 2027 de Santa Rosa (Ordenanza 7283/2026), dividido por 12. Son montos " +

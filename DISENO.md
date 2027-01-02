@@ -54,15 +54,18 @@ Al terminar D4, parar: no empezar R4c, M3 ni M4.
 - Abajo, 76 px: línea de 48 meses con el mes actual, temporales, votación del presupuesto, fin de las obras en marcha y elección.
   A la derecha, "Cerrar [mes]" con los reclamos sin decidir.
 - El aviso "Juego de ficción. No representa a ningún gobierno ni partido." va al empezar la campaña y en "Acerca del juego"
-  (menú de tres puntos; en celular, dentro de "Más"). Lo cambió CELULAR.md, C1: ya no hay pie fijo.
+  (menú de tres puntos; en celular, dentro de Gestión). No hay pie fijo.
 - "Abandonar partida" va en un menú chico arriba a la derecha, con la confirmación actual.
 - El selector de barrio o zona se conserva, para teclado y lector de pantalla, en Obras y donde haga falta elegir lugar.
 
-**Celular (menos de 1000 px).**
-- Arriba, caja, saldo, aprobación y fecha. Menú al pie: Reclamos, Obras, Concejo, Plata y Más (Municipio, Diario, línea de meses, abandonar).
-- La decisión sale en una hoja desde abajo, de hasta el 55% del alto, con botón para bajarla. Concejo y Plata usan casi todo el alto.
-- "Cerrar [mes]" se ve con la hoja baja y también al final de Reclamos.
-- Con el celular acostado, la hoja va al costado.
+**Celular (menos de 1000 px, parado y acostado).** Reemplaza el diseño de hoja desde abajo.
+- Arriba, caja (abre Presupuesto y tasas), aprobación, electorado y fecha. Menú al pie, o al costado si está acostado: Mapa, Reclamos, Obras, Concejo y Gestión.
+- El mapa es una pantalla más. Las otras ocupan todo el alto, con "‹ volver" y el botón "atrás" del teléfono.
+- Nada de subir y bajar para decidir: lista, tocar, pantalla propia, y el botón principal fijo abajo. Primero se elige y después se confirma.
+- Reclamos: lista por urgencia; cada uno en su pantalla, con "Decir que no…" y "Más datos".
+- Obras: En un barrio (se elige sobre el mapa; "Ver lista" para hacerlo sin tocarlo), En la ciudad y En marcha. El asfalto se elige cuadra por cuadra sobre el mapa.
+- Concejo: Plata, Servicios y trámites, y Obras grandes; cada ordenanza en su pantalla, y los concejales en otra.
+- Gestión: Presupuesto y tasas, Municipio, Diario, Calendario, Acerca del juego y Abandonar partida.
 
 ## D2. Reclamos y Obras
 - Arriba del panel, una ficha por reclamo; abajo, uno solo a la vez. Tocar un marcador abre el suyo y al revés.

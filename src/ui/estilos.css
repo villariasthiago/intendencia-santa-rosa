@@ -463,10 +463,6 @@ button.cerrar.listo {
   width: 100%;
 }
 
-.solo-celu {
-  display: none;
-}
-
 /* Contenido del panel */
 .estado,
 .puntaje {
@@ -739,9 +735,6 @@ label {
 .bancas-del-concejo .no {
   border-color: var(--baja);
   color: var(--baja);
-}
-.bancas-del-concejo .sin-voto {
-  border-color: var(--borde);
 }
 .bloque {
   display: grid;
@@ -1703,9 +1696,6 @@ button.confirmar span {
   .detalle .solo-compu {
     display: none;
   }
-  .solo-celu {
-    display: block;
-  }
   .meses .tira {
     background: var(--barra);
     padding: 6px;
@@ -1899,4 +1889,92 @@ button.confirmar span {
 }
 .grupo {
   margin-top: 1rem;
+}
+
+/* El Concejo: lista en grupos y detalle. */
+.ordenanzas .fila-de-ordenanza {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+}
+.fila-de-ordenanza .texto {
+  flex: 1;
+  min-width: 0;
+}
+.fila-de-ordenanza .texto > * {
+  display: block;
+}
+.fila-de-ordenanza .texto span {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+.fila-de-ordenanza small {
+  flex: none;
+  max-width: 6.5rem;
+  font-weight: 700;
+  text-align: right;
+}
+.fila-de-ordenanza[aria-pressed="true"] small {
+  color: inherit;
+}
+.cuentas-del-prestamo {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 12px;
+  margin: 0;
+}
+.cuentas-del-prestamo dd {
+  margin: 0;
+  font-weight: 700;
+  text-align: right;
+}
+.regla summary {
+  min-height: 44px;
+  padding-top: 10px;
+  color: var(--agua);
+  font-weight: 600;
+  cursor: pointer;
+}
+button.principal > span {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+}
+button.dato {
+  width: auto;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+@media (max-width: 999px) {
+  .cuentas .saldo {
+    position: sticky;
+    top: -18px;
+    z-index: 2;
+  }
+  .cuentas .solapas button {
+    padding-inline: 2px;
+    font-size: 14px;
+  }
+  .votacion > * + * {
+    margin-top: 0.5rem;
+  }
+}
+
+/* El final: las dos columnas de cifras no se pegan. */
+.final td + td {
+  padding-left: 10px;
+}
+/* En la campaña no hay menú: el panel llega hasta abajo. */
+@media (max-width: 999px) {
+  [data-juego="campania"] #panel {
+    bottom: 0;
+  }
 }

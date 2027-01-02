@@ -22,7 +22,12 @@ export type Seccion = keyof typeof SECCIONES;
 export const ANCHAS: Seccion[] = ["concejo", "presupuesto", "municipio"];
 
 /** Nombre, fecha, caja, aprobación, electorado y bancas. */
-export function indicadores(e: Estado | undefined, abandonar: () => void, acerca: () => void): HTMLElement[] {
+export function indicadores(
+  e: Estado | undefined,
+  abandonar: () => void,
+  acerca: () => void,
+  verPresupuesto: () => void,
+): HTMLElement[] {
   const nombre = crear("div", "", "nombre");
   nombre.append(
     crear("h1", "Intendencia Santa Rosa"),
@@ -42,6 +47,10 @@ export function indicadores(e: Estado | undefined, abandonar: () => void, acerca
   const delMes = crear("b", `${saldo >= 0 ? "+" : "−"}${plata(Math.abs(Math.round(saldo)))}`, saldo < 0 ? "baja" : "sube");
   const caja = dato("caja", plata(Math.round(e.caja)), "en caja ", delMes, crear("span", " este mes", "solo-compu"));
   if (e.caja < 0) caja.classList.add("rojo");
+  // La caja abre el presupuesto. Terminado el juego no hay nada que abrir.
+  const deCaja = boton("", verPresupuesto, caja.className, "caja");
+  deCaja.title = "Ver presupuesto y tasas";
+  if (!e.fin) deCaja.append(...caja.childNodes);
 
   const minimo = config.aprobacionMinima;
   const barra = crear("div", "", "medidor");
@@ -76,7 +85,7 @@ export function indicadores(e: Estado | undefined, abandonar: () => void, acerca
     boton("Abandonar partida", abandonar, "", "abandonar"),
   );
   opciones.append(titulo, lista);
-  return [nombre, caja, aprobacion, electorado, cuando, bancas, opciones];
+  return [nombre, e.fin ? caja : deCaja, aprobacion, electorado, cuando, bancas, opciones];
 }
 
 /** En el celular son cinco: Mapa, Reclamos, Obras, Concejo y Gestión. El mapa es no tener sección. */

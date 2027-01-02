@@ -6,7 +6,8 @@ import { tocaPresupuesto } from "../core/presupuesto";
 import type { Estado, Gobierno, Resultado } from "../core/tipos";
 import { acercaDelJuego } from "./acerca";
 import { crearCampania } from "./campania";
-import { ORDENANZAS, seccionDeConcejo } from "./concejo";
+import { botonDeVotar, seccionDeConcejo, type AccionesDeConcejo } from "./concejo";
+import { ORDENANZAS } from "./ordenanzas";
 import type { Contexto } from "./contexto";
 import {
   confirmacionDeCuadras,
@@ -29,7 +30,7 @@ import { sinLugar, volver, type Pantalla } from "./navegacion";
 import { siguienteSinDecidir } from "./linea";
 import { abrirObra, abrirPestana, botonDeEmpezar, impedimentoDeObra, seccionDeObras } from "./obras";
 import { seccionDeMunicipio } from "./municipio";
-import { seccionDePresupuesto } from "./presupuesto";
+import { accionesDeProyecto, seccionDePresupuesto } from "./presupuesto";
 import {
   accesosDeReclamo,
   cerrarMenuDeSalidas,
@@ -256,9 +257,36 @@ export function iniciarPartida(mapa: Mapa, lugar: HTMLElement) {
   };
 
   const irAlPresupuesto = () => {
-    ordenanza = "presupuesto";
-    ver("concejo");
+    verOrdenanza("presupuesto");
   };
+
+  /** En el celular cada ordenanza tiene su pantalla. */
+  function verOrdenanza(clave: string) {
+    ordenanza = clave;
+    if (celu) ir({ seccion: "concejo", detalle: clave });
+    else ver("concejo");
+  }
+
+  const accionesDeConcejo = (e: Estado): AccionesDeConcejo => ({
+    elegir(clave) {
+      mensaje = "";
+      if (celu) return verOrdenanza(clave);
+      ordenanza = clave;
+      dibujar();
+    },
+    votar(o, compeler) {
+      const r = proponerOrdenanza(e, o, compeler);
+      if (!r.ok) return aplicar(r);
+      const texto = `${r.aprobada ? "Aprobada" : "Rechazada"}: ${recuento(r.aprobada, r.votos)}.`;
+      cambiar(r.estado);
+      mensaje = texto;
+      dibujar();
+    },
+    aplicar,
+    redibujar: dibujar,
+    verConcejales: () => ir({ ...pantalla, sub: "concejales" }),
+    armarPresupuesto: () => ver("presupuesto"),
+  });
 
   /** En compu se elige con el panel al costado; en el celular, con el mapa entero. */
   function elegirEnMapa(que: string) {
@@ -310,8 +338,7 @@ export function iniciarPartida(mapa: Mapa, lugar: HTMLElement) {
       dibujar();
     },
     verConcejo(clave) {
-      ordenanza = clave;
-      ver("concejo");
+      verOrdenanza(clave);
     },
     verEnMarcha() {
       abrirPestana("marcha");
@@ -382,23 +409,7 @@ export function iniciarPartida(mapa: Mapa, lugar: HTMLElement) {
     if (cual === "obras") return seccionDeObras(e, contexto());
     if (cual === "presupuesto") return seccionDePresupuesto(e, contexto());
     if (cual === "concejo") {
-      return seccionDeConcejo(e, ordenanza, {
-        elegir(clave) {
-          ordenanza = clave;
-          mensaje = "";
-          dibujar();
-        },
-        votar(o, compeler) {
-          const r = proponerOrdenanza(e, o, compeler);
-          if (!r.ok) return aplicar(r);
-          const texto = `${r.aprobada ? "Aprobada" : "Rechazada"}: ${recuento(r.aprobada, r.votos)}.`;
-          cambiar(r.estado);
-          mensaje = texto;
-          dibujar();
-        },
-        aplicar,
-        redibujar: dibujar,
-      });
+      return seccionDeConcejo(e, ordenanza, accionesDeConcejo(e), celu ? pantalla : undefined);
     }
     const caja = crear("section", "", `seccion-${cual}`);
     if (cual === "municipio") {
@@ -445,7 +456,7 @@ export function iniciarPartida(mapa: Mapa, lugar: HTMLElement) {
       hijos.push(fila);
     } else if (celu && antes?.seccion) {
       const fila = crear("div", "", "fila-volver");
-      fila.append(boton(`‹ ${SECCIONES[antes.seccion]}`, atras, "enlace volver", "volver"));
+      fila.append(boton(pantalla.sub ? "‹ Volver" : `‹ ${SECCIONES[antes.seccion]}`, atras, "enlace volver", "volver"));
       if (reclamo) {
         fila.append(crear("span", `${faltan.indexOf(reclamo) + 1} de ${faltan.length}`, "suave"), ...accesosDeReclamo(reclamo, contexto()));
       }
@@ -454,6 +465,20 @@ export function iniciarPartida(mapa: Mapa, lugar: HTMLElement) {
     const caja = crear("div", "", "cuerpo");
     caja.append(...contenidoDelCuerpo);
     hijos.push(caja);
+    // El botón principal de una ordenanza o de un proyecto, también fijo.
+    const principal =
+      !celu || pantalla.sub
+        ? undefined
+        : pantalla.seccion === "concejo" && pantalla.detalle
+          ? botonDeVotar(e, pantalla.detalle, accionesDeConcejo(e))
+          : pantalla.seccion === "presupuesto"
+            ? accionesDeProyecto(e, contexto())
+            : undefined;
+    if (principal) {
+      const pie = crear("div", "", "pie-fijo");
+      pie.append(principal);
+      hijos.push(pie);
+    }
     if (celu && pantalla.seccion === "reclamos") {
       const pie = crear("div", "", "pie-fijo");
       pie.append(reclamo ? confirmar(e, reclamo, contexto()) : botonDeCerrar(e, () => cerrarElMes(e), "cerrar:panel"));
@@ -506,7 +531,7 @@ export function iniciarPartida(mapa: Mapa, lugar: HTMLElement) {
 
     document.body.dataset.juego = e ? (e.fin ? "fin" : "si") : "campania";
     document.body.dataset.panel = panel.hidden ? "no" : !e || (seccion && ANCHAS.includes(seccion)) ? "ancho" : "angosto";
-    arriba.replaceChildren(...indicadores(e, abandonar, verAcerca));
+    arriba.replaceChildren(...indicadores(e, abandonar, verAcerca, () => ver("presupuesto")));
     navegacion.replaceChildren(
       ...(jugando ? menu(e, pantalla.enMapa ? "obras" : seccion, celu, (s) => ver(!celu && s === seccion ? undefined : s)) : []),
     );

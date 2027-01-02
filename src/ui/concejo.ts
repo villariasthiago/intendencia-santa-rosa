@@ -20,24 +20,14 @@ import {
   tasas,
   valorCon,
 } from "../core/areas";
-import { factorDePrecios, prestamoDe } from "../core/caja";
+import { factorDePrecios } from "../core/caja";
 import { bienesDe, direccionDe, personalDe } from "../core/municipio";
 import { config } from "../core/config";
 import { impedimentoDeOrdenanza, negociar, nombreDeOrdenanza } from "../core/juego";
 import { buscarObra, cuotaDe } from "../core/obras";
 import { obras, partidos, type Concejal, type Estado, type Ordenanza, type PartidoId, type Resultado } from "../core/tipos";
 import { bancas, boton, crear, plata } from "./dom";
-
-export const ORDENANZAS: Ordenanza[] = [
-  { tipo: "presupuesto", suba: false },
-  { tipo: "prestamo" },
-  { tipo: "concesion" },
-  { tipo: "tramites" },
-  { tipo: "concesionServicio", servicio: "emsu-residuos-e-higiene-emhsu" },
-  { tipo: "concesionServicio", servicio: "emsu-transporte-urbano-emtu" },
-  { tipo: "secretarias" },
-  ...obras.filter((o) => o.grande && !o.retirada).map((o) => ({ tipo: "obra", obraId: o.id }) as const),
-];
+import { comoViene, cuentaDelPrestamo, explicacionDe, GRUPOS, grupoDe, ORDENANZAS } from "./ordenanzas";
 
 /** La mayoría que pide cada ordenanza, con su artículo de la Ley 1597. */
 function textoDeRegla(estado: Estado, ordenanza: Ordenanza, regla: Regla): string {
@@ -58,6 +48,8 @@ export interface AccionesDeConcejo {
   votar(ordenanza: Ordenanza, compeler: boolean): void;
   aplicar(resultado: Resultado): void;
   redibujar(): void;
+  verConcejales(): void;
+  armarPresupuesto(): void;
 }
 
 function detalleDe(estado: Estado, ordenanza: Ordenanza): string[] {
@@ -93,11 +85,8 @@ function detalleDe(estado: Estado, ordenanza: Ordenanza): string[] {
       `Subidas hechas: ${estado.subasDeTasas} de ${maximoDeSubas}.`,
     ];
   }
-  if (ordenanza.tipo === "prestamo") {
-    const { cuotas } = config.prestamo;
-    const { monto, cuota } = prestamoDe(estado.mes);
-    return [`Entran ${plata(monto)} y se devuelven en ${cuotas} cuotas de ${plata(cuota)}.`];
-  }
+  // El préstamo se muestra con su tabla.
+  if (ordenanza.tipo === "prestamo") return [];
   if (ordenanza.tipo === "secretarias") {
     return [
       "Desarrollo Social y Cultura pasan a ser una sola secretaría. Las fija una ordenanza (7021/2024, art. 1).",
@@ -149,75 +138,108 @@ function detalleDe(estado: Estado, ordenanza: Ordenanza): string[] {
 
 /** Bloque desplegado con "Ver concejales". */
 let bloqueAbierto: PartidoId | undefined;
+let reglaAbierta = "";
 
-export function seccionDeConcejo(estado: Estado, elegida: string, acciones: AccionesDeConcejo) {
-  const seccion = crear("section", "", "concejo");
-  const ordenanza = ORDENANZAS.find((o) => claveDe(o) === elegida) ?? ORDENANZAS[0];
-  const clave = claveDe(ordenanza);
-  const regla = reglaDe(ordenanza, estado);
-  const impedimento = impedimentoDeOrdenanza(estado, ordenanza);
-  const { votos, aprobada, sinQuorum } = votar(estado, ordenanza);
-  const aFavor = votos.filter((v) => v.aFavor).length;
-  const votoDe = (id: string) => votos.find((v) => v.concejalId === id)!.aFavor;
+const buscar = (clave: string) => ORDENANZAS.find((o) => claveDe(o) === clave) ?? ORDENANZAS[0];
 
+/** Las ordenanzas en tres grupos, cada una con qué es y cómo viene. */
+function listaDeOrdenanzas(estado: Estado, elegida: string | undefined, acciones: AccionesDeConcejo) {
   const lista = crear("div", "", "ordenanzas");
   lista.append(crear("h2", "Concejo"));
-  for (const o of ORDENANZAS) {
-    const b = boton(nombreDeOrdenanza(o), () => acciones.elegir(claveDe(o)), "", `ordenanza:${claveDe(o)}`);
-    b.setAttribute("aria-pressed", String(claveDe(o) === clave));
-    lista.append(b);
+  const alianza = estado.concejo.filter((c) => c.partido === "lla" || estado.aliados.includes(c.id)).length;
+  lista.append(crear("p", `Tu alianza tiene ${alianza} de ${estado.concejo.length} bancas.`, "suave"));
+  for (const grupo of GRUPOS) {
+    lista.append(crear("h3", grupo, "grupo"));
+    for (const o of ORDENANZAS.filter((x) => grupoDe(x) === grupo)) {
+      const { texto, alcanza } = comoViene(estado, o);
+      const b = boton("", () => acciones.elegir(claveDe(o)), "fila-de-ordenanza", `ordenanza:${claveDe(o)}`);
+      const nombre = crear("span", "", "texto");
+      nombre.append(crear("strong", nombreDeOrdenanza(o)), crear("span", explicacionDe(o)));
+      b.append(nombre, crear("small", texto, alcanza === undefined ? "suave" : alcanza ? "sube" : "baja"));
+      if (elegida !== undefined) b.setAttribute("aria-pressed", String(claveDe(o) === elegida));
+      lista.append(b);
+    }
   }
+  return lista;
+}
 
-  const detalle = crear("div", "", "votacion");
-  detalle.append(crear("h3", nombreDeOrdenanza(ordenanza)));
-  if (impedimento) {
-    detalle.append(crear("p", impedimento, "estado"));
-  } else {
-    const faltan = aprobada ? 0 : Math.max(1, votosNecesarios(regla) - aFavor);
-    const nota = faltan
-      ? `${faltan === 1 ? "Falta" : "Faltan"} ${faltan} para aprobarla`
-      : "Alcanza para aprobarla";
-    const cuenta = crear("p", "", "cuenta-de-votos");
-    cuenta.append(crear("strong", `${aFavor} a favor`), crear("span", nota, faltan ? "baja" : "sube"));
-    detalle.append(cuenta);
-  }
-  detalle.append(crear("p", textoDeRegla(estado, ordenanza, regla), "suave"));
-  detalle.append(...detalleDe(estado, ordenanza).map((l) => crear("p", l)));
+/** "Llevar a votación", o compeler si la oposición no baja. */
+export function botonDeVotar(estado: Estado, clave: string, acciones: AccionesDeConcejo) {
+  const ordenanza = buscar(clave);
+  if (impedimentoDeOrdenanza(estado, ordenanza)) return;
+  const { aprobada, sinQuorum } = votar(estado, ordenanza);
+  const texto = sinQuorum ? "Compeler la asistencia y votar" : "Llevar a votación";
+  const b = boton(texto, () => acciones.votar(ordenanza, sinQuorum), "principal", "votar");
+  if (!aprobada && !sinQuorum) b.append(crear("span", "Hoy no alcanza: se rechazaría"));
+  return b;
+}
+
+function cuentaDeVotos(estado: Estado, ordenanza: Ordenanza) {
+  const impedimento = impedimentoDeOrdenanza(estado, ordenanza);
+  if (impedimento) return [crear("p", impedimento, "estado")];
+  const { votos, sinQuorum } = votar(estado, ordenanza);
+  const aFavor = votos.filter((v) => v.aFavor).length;
+  const { texto, alcanza } = comoViene(estado, ordenanza);
+  const cuenta = crear("p", "", "cuenta-de-votos");
+  cuenta.append(crear("strong", `${aFavor} a favor`), crear("span", sinQuorum ? "Sin quórum" : texto, alcanza ? "sube" : "baja"));
 
   // Las bancas se pintan por voto, no por partido: llena, a favor; vacía, en contra.
   const bancasDelConcejo = crear("div", "", "bancas-del-concejo");
   bancasDelConcejo.setAttribute("role", "img");
-  bancasDelConcejo.setAttribute(
-    "aria-label",
-    impedimento
-      ? `${estado.concejo.length} bancas, sin votación abierta`
-      : `${aFavor} bancas a favor y ${votos.length - aFavor} en contra`,
-  );
+  bancasDelConcejo.setAttribute("aria-label", `${aFavor} bancas a favor y ${votos.length - aFavor} en contra`);
   const orden = [...votos].sort((a, b) => Number(b.aFavor) - Number(a.aFavor));
-  bancasDelConcejo.append(
-    ...orden.map((v) => {
-      const banca = crear("span", impedimento ? "" : v.aFavor ? "✓" : "✗");
-      banca.className = impedimento ? "sin-voto" : v.aFavor ? "si" : "no";
-      return banca;
-    }),
-  );
-  detalle.append(bancasDelConcejo);
+  bancasDelConcejo.append(...orden.map((v) => crear("span", v.aFavor ? "✓" : "✗", v.aFavor ? "si" : "no")));
 
-  if (!impedimento) {
-    if (sinQuorum) {
-      detalle.append(
-        crear(
-          "p",
-          `Sin quórum: la oposición no baja al recinto y hacen falta ${QUORUM} para sesionar. ` +
-            "Podés compeler su asistencia (art. 51) o sumar uno de sus votos.",
-          "aviso",
-        ),
-      );
-    }
-    const texto = sinQuorum ? "Compeler la asistencia y votar" : "Llevar a votación";
-    detalle.append(boton(texto, () => acciones.votar(ordenanza, sinQuorum), "principal", "votar"));
+  const partes: HTMLElement[] = [cuenta, bancasDelConcejo];
+  if (sinQuorum) {
+    const motivo = `Sin quórum: la oposición no baja al recinto y hacen falta ${QUORUM} para sesionar. ` +
+      "Podés compeler su asistencia (art. 51) o sumar uno de sus votos.";
+    partes.push(crear("p", motivo, "aviso"));
   }
+  return partes;
+}
 
+/** Qué es, qué entra y qué sale, y quién vota. */
+function detalleDeOrdenanza(estado: Estado, ordenanza: Ordenanza, acciones: AccionesDeConcejo) {
+  const clave = claveDe(ordenanza);
+  const partes: HTMLElement[] = [
+    crear("h3", nombreDeOrdenanza(ordenanza)),
+    crear("p", explicacionDe(ordenanza), "que-es"),
+  ];
+  if (ordenanza.tipo === "prestamo") {
+    const { monto, cuota, cuotas, total } = cuentaDelPrestamo(estado.mes);
+    const tabla = crear("dl", "", "cuentas-del-prestamo");
+    for (const [nombre, valor] of [
+      ["Entra ahora", monto],
+      [`Pagás por mes, ${cuotas} meses`, cuota],
+      ["Devolvés en total", total],
+    ] as const) {
+      tabla.append(crear("dt", nombre), crear("dd", plata(valor)));
+    }
+    partes.push(tabla);
+  } else {
+    partes.push(...detalleDe(estado, ordenanza).map((l) => crear("p", l)));
+  }
+  if (ordenanza.tipo === "presupuesto") {
+    partes.push(boton("Armarlo en Presupuesto", () => acciones.armarPresupuesto(), "", "armar"));
+  }
+  partes.push(...cuentaDeVotos(estado, ordenanza));
+
+  const regla = crear("details", "", "regla");
+  const titulo = crear("summary", "Ver la regla y su artículo");
+  titulo.dataset.foco = "regla";
+  regla.open = reglaAbierta === clave;
+  regla.addEventListener("toggle", () => (reglaAbierta = regla.open ? clave : ""));
+  regla.append(titulo, crear("p", textoDeRegla(estado, ordenanza, reglaDe(ordenanza, estado)), "suave"));
+  partes.push(regla);
+  return partes;
+}
+
+/** Quién vota qué, la negociación y las promesas. */
+function concejales(estado: Estado, ordenanza: Ordenanza, acciones: AccionesDeConcejo) {
+  const impedimento = impedimentoDeOrdenanza(estado, ordenanza);
+  const { votos } = votar(estado, ordenanza);
+  const votoDe = (id: string) => votos.find((v) => v.concejalId === id)!.aFavor;
   const disponibles = obras.filter(
     (o) =>
       !o.grande &&
@@ -307,8 +329,8 @@ export function seccionDeConcejo(estado: Estado, elegida: string, acciones: Acci
     bloques.append(fila);
     if (abierto) bloques.append(...bloque.map(filaDeConcejal));
   }
-  detalle.append(bloques);
 
+  const partes: HTMLElement[] = [bloques];
   if (estado.compromisos.length > 0) {
     const promesas = crear("ul");
     for (const c of estado.compromisos) {
@@ -320,11 +342,44 @@ export function seccionDeConcejo(estado: Estado, elegida: string, acciones: Acci
     }
     const caja = crear("div", "", "promesas");
     caja.append(crear("h3", "Tus promesas"), promesas);
-    detalle.append(caja);
+    partes.push(caja);
   }
+  return partes;
+}
 
+/** En compu, la lista y el detalle juntos; en el celular, tres pantallas. */
+export function seccionDeConcejo(
+  estado: Estado,
+  elegida: string,
+  acciones: AccionesDeConcejo,
+  celular?: { detalle?: string; sub?: string },
+) {
+  const seccion = crear("section", "", "concejo");
+  const ordenanza = buscar(celular?.detalle ?? elegida);
+  if (celular && !celular.detalle) {
+    seccion.append(listaDeOrdenanzas(estado, undefined, acciones));
+    return seccion;
+  }
+  const detalle = crear("div", "", "votacion");
+  if (celular?.sub === "concejales") {
+    detalle.append(crear("h3", nombreDeOrdenanza(ordenanza)), ...cuentaDeVotos(estado, ordenanza));
+    detalle.append(...concejales(estado, ordenanza, acciones));
+  } else {
+    detalle.append(...detalleDeOrdenanza(estado, ordenanza, acciones));
+    if (celular) {
+      detalle.append(boton("Ver concejales y negociar", () => acciones.verConcejales(), "", "concejales"));
+    } else {
+      const votarla = botonDeVotar(estado, claveDe(ordenanza), acciones);
+      if (votarla) detalle.append(votarla);
+      detalle.append(...concejales(estado, ordenanza, acciones));
+    }
+  }
+  if (celular) {
+    seccion.append(detalle);
+    return seccion;
+  }
   const columnas = crear("div", "", "columnas");
-  columnas.append(lista, detalle);
+  columnas.append(listaDeOrdenanzas(estado, claveDe(ordenanza), acciones), detalle);
   seccion.append(columnas);
   return seccion;
 }

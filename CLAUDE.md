@@ -73,8 +73,9 @@ Reclamos iniciales: baches, calles de tierra, luminarias, agua, cloacas,
 anegamientos tras lluvias, basura y microbasurales, transporte, arbolado, plazas.
 
 ## Diseño
-El mapa es el fondo de la pantalla. Arriba, los indicadores; el menú, a la izquierda en compu y al pie en
-celular; la decisión, en un panel o una hoja sobre el mapa. Medidas y colores en DISENO.md.
+Arriba, los indicadores. En compu el mapa es el fondo, el menú va a la izquierda y la decisión en un panel
+sobre el mapa. En celular el mapa es una pantalla más, el menú va al pie (Mapa, Reclamos, Obras, Concejo y
+Gestión) y cada decisión tiene su pantalla, con el botón principal fijo abajo. Medidas y colores en DISENO.md.
 Tiene que andar en 360 px de ancho y en compu.
 Botones grandes, texto legible, contraste alto. Identidad neutra, sin colores ni
 logos partidarios. El aviso "Juego de ficción. No representa a ningún gobierno ni partido." va una vez al empezar la campaña
