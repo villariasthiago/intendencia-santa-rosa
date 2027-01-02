@@ -51,6 +51,9 @@ interface Puesto {
   tocar: () => void;
 }
 
+/** Por debajo de este zoom no se puede tocar una cuadra sin errarle. */
+const ZOOM_PARA_ELEGIR = 14.5;
+
 // Cada vista se baja recién cuando se usa.
 const VISTAS = {
   "3d": async (): Promise<CrearVista> => (await import("./mapa-3d")).crearVista3D,
@@ -146,7 +149,10 @@ export async function crearMapa(
 
   function tocar({ punto, plaza, zona: tocada, cuadra }: Toque) {
     const elegida = cuadra ? cuadras?.get(cuadra) : undefined;
-    if (seleccion && elegida) return seleccion.tocar(elegida);
+    // Eligiendo cuadras con el mapa lejos, el primer toque solo acerca: las calles no se distinguen.
+    const lejos = !!seleccion && !!vista && vista.zoom() < ZOOM_PARA_ELEGIR;
+    if (lejos) vista!.irA(punto);
+    else if (seleccion && elegida) return seleccion.tocar(elegida);
     const barrio = lugares.barrioEn(punto);
     const zona = tocada ?? lugares.zonaEn(punto);
     marcar(barrio, zona, punto);

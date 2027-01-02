@@ -10,6 +10,8 @@ export interface Pantalla {
   sub?: string;
   /** Tarjeta abierta sobre el mapa: la clave de un marcador o "barrio:Nombre". */
   tarjeta?: string;
+  /** Eligiendo sobre el mapa del celular: el id de una obra de barrio o "asfalto". */
+  enMapa?: string;
 }
 
 /** En el celular, a estas se entra desde Gestión. */
@@ -17,7 +19,10 @@ export const DE_GESTION: Seccion[] = ["presupuesto", "municipio", "diario", "cal
 
 /** Un paso para atrás. Devuelve nada cuando ya se está en el mapa pelado. */
 export function volver(p: Pantalla): Pantalla | undefined {
+  // La lista para elegir sin tocar vuelve al mapa de donde salió.
+  if (p.seccion === "obras" && p.sub === "lista") return { enMapa: p.detalle };
   if (p.sub) return { seccion: p.seccion, detalle: p.detalle };
+  if (p.enMapa) return { seccion: "obras" };
   if (p.detalle) return { seccion: p.seccion };
   if (p.seccion) return DE_GESTION.includes(p.seccion) ? { seccion: "gestion" } : {};
   if (p.tarjeta) return {};

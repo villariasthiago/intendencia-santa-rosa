@@ -583,6 +583,7 @@ export const crearVista3D: CrearVista = async (contenedor, capas, alTocar, alFal
         mapa.jumpTo({ zoom: mapa.getZoom() - 0.25 });
       }
     },
+    zoom: () => mapa.getZoom(),
     irA(punto) {
       mapa.easeTo({ center: punto, zoom: Math.max(mapa.getZoom(), 16), padding: libre });
     },

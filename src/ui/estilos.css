@@ -1630,6 +1630,16 @@ button.confirmar span {
     top: 10px;
     z-index: 5;
   }
+  .aviso-del-mapa {
+    right: 90px;
+  }
+  .aviso-del-mapa .consigna {
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--barra);
+    color: #fff;
+    font-weight: 600;
+  }
   .aviso-del-mapa button {
     width: auto;
     font-size: 14px;
@@ -1762,14 +1772,6 @@ button.confirmar span {
     border: 0;
     color: #a30000;
   }
-
-  /* Eligiendo cuadras, el panel es una hoja baja para tocar las calles. */
-  [data-eligiendo] #panel {
-    top: auto;
-    max-height: 40%;
-    border-radius: 18px 18px 0 0;
-    box-shadow: 0 -4px 16px rgb(18 56 63 / 30%);
-  }
 }
 
 /* Celular bajo: las barras se achican y la explicación pasa a "Más datos". */
@@ -1851,13 +1853,6 @@ button.confirmar span {
   [data-juego="fin"] #panel {
     left: 0;
   }
-  [data-eligiendo] #panel {
-    top: 0;
-    right: auto;
-    width: 44%;
-    max-height: none;
-    border-radius: 0 14px 14px 0;
-  }
   .tarjeta-del-mapa {
     left: 98px;
     right: auto;
@@ -1895,4 +1890,13 @@ button.confirmar span {
   .fila-volver > span {
     display: none;
   }
+}
+
+/* Las pestañas de Obras. */
+.obras .solapas button {
+  padding-inline: 4px;
+  font-size: 14px;
+}
+.grupo {
+  margin-top: 1rem;
 }

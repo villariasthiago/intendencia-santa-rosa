@@ -170,6 +170,7 @@ export const crearVistaSimple: CrearVista = async (contenedor, capas, alTocar) =
         paddingBottomRight: [tapado.derecha + margen, tapado.abajo + margen],
       });
     },
+    zoom: () => mapa.getZoom(),
     irA(punto) {
       mapa.setView(aLatLng(punto), Math.max(mapa.getZoom(), 15), { animate: false });
       centrar();

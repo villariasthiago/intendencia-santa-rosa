@@ -39,6 +39,7 @@ export interface Vista {
   pintarCuadras(datos: FeatureCollection): void;
   acercarA(puntos: Punto[], zoomMaximo: number, margen: number): void;
   irA(punto: Punto): void;
+  zoom(): number;
   poner(marcador: Marcador, punto: Punto, elegido: boolean, alTocar: () => void): void;
   quitar(clave: string): void;
   destruir(): void;
